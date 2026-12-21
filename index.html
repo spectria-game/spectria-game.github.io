@@ -651,6 +651,50 @@
     .map-info{left:8px;bottom:8px;font-size:10.5px;padding:3px 8px 4px;
       max-width:calc(100% - 132px);gap:0 7px}
   }
+
+  /* ===== Celular detectado: interface compacta =====
+     Tela estreita com toque entra automaticamente neste modo, sem
+     botão de configuração. Dica flutuante, entrega, disputa/rivais,
+     contadores, botões e painel diminuem para sobrar mapa. */
+  @media(max-width:700px){
+    .wrap{padding:4px 5px calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:4px}
+    .grid{gap:5px}
+    .stage-card{padding:5px;gap:4px;border-radius:14px}
+    .counters{gap:3px}
+    .counter{padding:2px 1px;border-radius:8px}
+    .counter small{font-size:7.8px;line-height:1.15}
+    .counter b{font-size:12.5px;line-height:1.1}
+    .stage{border-width:2px;border-radius:11px}
+    .rivals-hud{left:6px;top:6px;min-width:108px;max-width:43vw;
+      padding:4px 7px 5px;border-width:1.5px;border-radius:10px}
+    .rivals-hud h3{font-size:8.5px;margin-bottom:2px;padding-right:30px}
+    .rivals-hud .rrow{gap:4px;font-size:9.8px;line-height:1.32}
+    .rivals-hud .rrow .pos{width:12px}
+    .rivals-close{top:3px;right:3px;width:28px;height:28px;min-height:28px;
+      border-width:1.5px;border-radius:8px;font-size:15px}
+    .rivals-show{left:6px;top:6px;font-size:10.5px;padding:4px 9px;min-height:32px}
+    .side-toggle{top:6px;right:6px;font-size:10.5px;padding:4px 9px;min-height:32px}
+    .side-toggle .chev{font-size:12px}
+    .combo{right:7px;top:43px;font-size:10px;padding:3px 8px;border-width:1.5px}
+    .toast{bottom:52px;max-width:82%;font-size:10.8px;line-height:1.28;
+      padding:5px 9px;border-width:1.5px;border-radius:13px}
+    .deliver-btn{bottom:7px;max-width:88%;font-size:12.5px;line-height:1.25;
+      padding:7px 11px;min-height:38px;border-radius:11px;box-shadow:0 4px 0 #b97e0e}
+    .map-info{left:6px;bottom:6px;max-width:calc(100% - 118px);
+      font-size:9px;line-height:1.35;padding:2px 6px 3px;border-radius:8px;gap:0 6px}
+    .stage-actions{gap:4px}
+    .stage-actions button{min-height:36px;padding:3px 1px;font-size:9.8px;line-height:1.15;border-radius:9px}
+    .controls-hint{font-size:9.8px;line-height:1.3}
+    .side{flex-basis:clamp(112px,20dvh,176px);border-radius:14px}
+    .tabs button{min-height:33px;padding:5px 1px;font-size:11.5px}
+    .tabpage{padding:8px 9px}
+    .tabpage h2{font-size:10.5px;margin-bottom:3px}
+    .tabpage .sub{font-size:11.5px;line-height:1.4;margin-bottom:7px}
+    .overlay{padding:10px 9px}
+    .overlay h2{font-size:13px;margin-bottom:7px}
+    .overlay .summary{font-size:13px;line-height:1.45;margin-bottom:10px}
+    .big-btn{padding:9px 13px;font-size:13px;border-radius:11px}
+  }
 </style>
 </head>
 <body>
