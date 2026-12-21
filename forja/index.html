@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spectria — A Forja</title>
+<meta name="description" content="A Forja do Spectria: crie itens para os seus Spectrims, com chances e taxas mostradas antes de qualquer gasto. Em breve.">
+<style>
+  :root{
+    --bg:#120826; --bg2:#1d0f42; --card:rgba(43,24,92,.55); --card2:rgba(58,33,120,.45);
+    --line:rgba(167,139,250,.35); --txt:#f3efff; --mut:#c4b5fd; --mut2:#a78bfa;
+    --acc:#8b5cf6; --acc2:#c084fc; --gold:#fbbf24; --green:#34d399; --blue:#60a5fa; --pink:#f472b6;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#3b1d7a 0%,var(--bg2) 45%,var(--bg) 100%);
+    color:var(--txt);line-height:1.6;min-height:100vh}
+  img{max-width:100%;display:block}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  /* ---------- topo ---------- */
+  header.top{position:sticky;top:0;z-index:50;background:rgba(18,8,38,.82);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line)}
+  .top-in{display:flex;align-items:center;gap:14px;padding:10px 20px;max-width:1120px;margin:0 auto}
+  .top-in .icone{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+  .top-in .wordmark{height:34px;width:auto}
+  .top-in nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+  .top-in nav a{color:var(--mut);text-decoration:none;font-size:.92rem;font-weight:600}
+  .top-in nav a:hover{color:#fff}
+  .badge-soon{background:linear-gradient(90deg,var(--acc),var(--pink));color:#fff;font-size:.72rem;
+    font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;white-space:nowrap}
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;text-align:center;padding:64px 20px 56px}
+  .hero .banner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:88% center;opacity:.42}
+  .hero .veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,8,38,.35),rgba(18,8,38,.88) 82%,var(--bg))}
+  .hero .conteudo{position:relative;z-index:2;max-width:820px;margin:0 auto}
+  .hero .wordmark{width:min(520px,86vw);margin:0 auto 6px;filter:drop-shadow(0 6px 24px rgba(139,92,246,.55))}
+  .swoosh{width:min(420px,70vw);height:5px;margin:2px auto 22px;border-radius:99px;
+    background:linear-gradient(90deg,transparent,#fff 18%,var(--mut) 55%,var(--acc) 85%,transparent)}
+  .hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.4rem,6vw,4rem);letter-spacing:.04em;
+    background:linear-gradient(180deg,#fff 20%,#ddd6fe 55%,var(--acc2));-webkit-background-clip:text;
+    background-clip:text;color:transparent;text-shadow:none}
+  .hero p.lead{color:#e9e4ff;font-size:clamp(1rem,2.4vw,1.2rem);max-width:640px;margin:14px auto 26px}
+  .hero .fantasminha{width:150px;height:150px;object-fit:cover;border-radius:50%;margin:0 auto 22px;
+    border:3px solid var(--line);box-shadow:0 0 46px rgba(167,139,250,.65)}
+  .btn{display:inline-block;border:none;cursor:not-allowed;font:inherit;font-weight:800;font-size:1rem;
+    padding:14px 30px;border-radius:999px;color:#fff;text-decoration:none;
+    background:linear-gradient(90deg,#6d28d9,var(--acc) 55%,var(--pink));
+    box-shadow:0 8px 28px rgba(139,92,246,.45);opacity:.92}
+  .btn.ghost{background:transparent;border:2px solid var(--line);color:var(--mut);box-shadow:none;cursor:pointer}
+  .hero .nota{margin-top:14px;color:var(--mut);font-size:.9rem}
+  /* ---------- seções ---------- */
+  section{padding:52px 0 8px}
+  h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.7rem,4vw,2.4rem);text-align:center;letter-spacing:.03em}
+  .sub{text-align:center;color:var(--mut);max-width:680px;margin:10px auto 34px}
+  .grid{display:grid;gap:18px}
+  .g3{grid-template-columns:repeat(3,1fr)} .g5{grid-template-columns:repeat(5,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+  .card{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px 20px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+  .card h3{font-size:1.12rem;margin-bottom:8px}
+  .card p{color:#ddd6fe;font-size:.96rem}
+  .passo-num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;
+    background:linear-gradient(135deg,var(--acc),var(--pink));margin-bottom:14px;box-shadow:0 0 18px rgba(192,132,252,.6)}
+  /* slots */
+  .slot{text-align:center;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+  .slot:hover{transform:translateY(-4px)}
+  .slot.ativo{border-color:#fff;box-shadow:0 0 0 2px var(--acc2),0 14px 36px rgba(139,92,246,.5)}
+  .slot .item-img{width:104px;height:104px;object-fit:cover;border-radius:18px;margin:0 auto 12px;border:1px solid var(--line)}
+  .slot .exemplo{color:#fff;font-weight:700;font-size:.92rem;margin-top:6px}
+  .slot .efeito{color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem}
+  .slot .bonus{margin-top:10px;font-size:.9rem;color:var(--mut)}
+  .slot .bonus b{color:#fff}
+  #slot-detalhe{margin-top:18px;text-align:center}
+  #slot-detalhe strong{color:#fff}
+  /* chances */
+  .chance{display:grid;grid-template-columns:150px 1fr 64px 110px;align-items:center;gap:14px;
+    padding:13px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px}
+  .chance .rar{font-weight:800;display:flex;align-items:center;gap:9px}
+  .barra{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+  .barra i{display:block;height:100%;border-radius:99px}
+  .chance .pct{font-weight:900;font-size:1.15rem;text-align:right}
+  .chance .bn{color:var(--mut);font-size:.92rem;text-align:right}
+  /* limite / calculadora */
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+  .calc label{font-weight:700;display:block;margin-bottom:8px}
+  .calc input[type=number]{width:100%;font:inherit;font-size:1.3rem;font-weight:800;color:#fff;
+    background:rgba(18,8,38,.7);border:2px solid var(--line);border-radius:14px;padding:13px 16px}
+  .calc input[type=range]{width:100%;accent-color:var(--acc2);margin-top:16px}
+  .resultado{text-align:center}
+  .resultado .grande{font-family:Georgia,serif;font-size:clamp(2.6rem,6vw,3.8rem);font-weight:700;
+    background:linear-gradient(180deg,#fff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .resultado .por-slot{color:var(--gold);font-weight:800;font-size:1.15rem}
+  .formula{text-align:center;font-size:1.05rem;color:#e9e4ff;margin-bottom:26px}
+  .formula b{color:#fff;background:rgba(139,92,246,.3);border:1px solid var(--line);
+    padding:2px 12px;border-radius:99px;white-space:nowrap}
+  /* espaços / fusão */
+  .espacos{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+  .espaco{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:1.5rem;
+    border:2px solid var(--line);background:rgba(139,92,246,.22)}
+  .espaco.bloqueado{border-style:dashed;color:var(--mut2);background:rgba(18,8,38,.55)}
+  .fusao-visual{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:16px 0 6px}
+  .fusao-visual .item{width:74px;height:74px;border-radius:18px;display:grid;place-items:center;font-size:2rem;
+    border:2px solid var(--line);background:rgba(139,92,246,.22)}
+  .fusao-visual .seta{font-size:1.8rem;color:var(--acc2);font-weight:900}
+  .fusao-visual .item.resultado{border-color:var(--gold);box-shadow:0 0 24px rgba(251,191,36,.45)}
+  .tag{display:inline-block;font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    padding:4px 11px;border-radius:999px;background:rgba(251,191,36,.16);color:var(--gold);
+    border:1px solid rgba(251,191,36,.45);margin-bottom:12px}
+  /* confirmação */
+  .confirmacao{max-width:560px;margin:0 auto;text-align:left}
+  .confirmacao .linha{display:flex;justify-content:space-between;gap:16px;padding:11px 2px;
+    border-bottom:1px dashed rgba(167,139,250,.3);color:#e9e4ff}
+  .confirmacao .linha b{color:#fff;text-align:right}
+  .confirmacao .taxa{font-size:1.12rem}
+  .confirmacao .taxa b{color:var(--gold)}
+  .confirmacao .acoes{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+  .confirmacao .acoes .btn{flex:1;text-align:center;padding:13px 16px;font-size:.95rem}
+  .aviso{margin-top:18px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);
+    border-radius:14px;padding:14px 18px;color:#fde68a;font-size:.94rem;text-align:center}
+  .cinco{border-radius:var(--radius);border:1px solid var(--line);width:100%;margin-top:8px;
+    box-shadow:0 16px 44px rgba(0,0,0,.45)}
+  footer{margin-top:64px;border-top:1px solid var(--line);padding:34px 20px 44px;text-align:center;color:var(--mut)}
+  footer .wordmark{width:min(300px,70vw);margin:0 auto 14px;opacity:.95}
+  footer p{max-width:720px;margin:0 auto 8px;font-size:.92rem}
+  @media(max-width:900px){.g5{grid-template-columns:repeat(2,1fr)}.g3,.g2,.calc{grid-template-columns:1fr}
+    .chance{grid-template-columns:118px 1fr 56px}.chance .bn{display:none}
+    .top-in nav{display:none}}
+  @media(max-width:480px){.g5{grid-template-columns:1fr 1fr}.hero{padding-top:44px}}
+body{font-size:19px} .card p,.sub{font-size:1.05rem} @media(max-width:640px){body{font-size:18px} .g5{grid-template-columns:1fr} .slot .item-img{width:150px;height:150px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <img class="icone" src="../assets/spectria-icone-oficial.jpg" alt="Fantasminha do Spectria segurando um Spectrite roxo">
+    <img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
+    <nav>
+      <a href="#slots">Slots</a><a href="#chances">Chances</a><a href="#limite">Limite</a>
+      <a href="#espacos">Espaços</a><a href="#fusao">Fusão</a><a href="#confirmacao">Confirmação</a>
+    </nav>
+    <span class="badge-soon">Em breve</span>
+  </div>
+</header>
+
+<div class="hero">
+  <img class="banner" src="../assets/spectria-hero-site-atual.jpg" alt="">
+  <div class="veu"></div>
+  <div class="conteudo">
+    <img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
+    <img class="fantasminha" src="../assets/spectria-icone-oficial.jpg" alt="Fantasminha branco do Spectria com Spectrites coloridos">
+    <h1>A FORJA</h1>
+    <p class="lead">Crie itens para os seus Spectrims e deixe cada um deles mais forte do seu jeito.
+      Na Forja, o item nasce por sorteio — e você sempre vê as chances e a taxa em Spectre
+      <strong>antes</strong> de confirmar qualquer gasto.</p>
+    <button class="btn" type="button" disabled>Em breve / aguardando aprovação</button>
+    <p class="nota">A Forja ainda não está aberta. Nenhuma compra está disponível nesta página.</p>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="como-funciona">
+    <h2>Como funciona</h2>
+    <p class="sub">Três passos simples, sem surpresa: você escolhe, você confere, e só então você confirma.</p>
+    <div class="grid g3">
+      <div class="card"><div class="passo-num">1</div><h3>Escolha o slot</h3>
+        <p>Você escolhe em qual slot quer criar o item: Cabeça, Rosto, Corpo, Flutuante ou Aura.
+           Cada slot melhora uma coisa diferente do seu Spectrim.</p></div>
+      <div class="card"><div class="passo-num">2</div><h3>Confira chances e taxa</h3>
+        <p>Antes de gastar, a tela mostra as chances de cada raridade e a taxa exata em Spectre.
+           Nada é cobrado sem essa confirmação.</p></div>
+      <div class="card"><div class="passo-num">3</div><h3>Receba o item sorteado</h3>
+        <p>O item é criado na hora, com a raridade sorteada pelas chances mostradas.
+           Quanto mais rara, maior o bônus — de +0,1 até +0,5.</p></div>
+    </div>
+  </section>
+
+  <section id="slots">
+    <h2>Cinco slots, cinco poderes</h2>
+    <p class="sub">Toque em um slot para ver o que ele faz. Todo item da Forja dá um bônus de
+      <strong>+0,1 a +0,5</strong>, conforme a raridade sorteada.</p>
+    <div class="grid g5" id="slots-grid">
+      <div class="card slot ativo" data-slot="Cabeça" data-efeito="XP"
+           data-desc="Itens de Cabeça aumentam o XP que o seu Spectrim ganha, então ele evolui mais rápido.">
+        <img class="item-img" src="../assets/item-cabeca-coroa.webp" alt="Coroa Real"><div class="exemplo">Exemplo: Coroa Real</div><h3>Cabeça</h3><div class="efeito">+ XP</div>
+        <p class="bonus">Bônus de <b>+0,1</b> a <b>+0,5</b></p></div>
+      <div class="card slot" data-slot="Rosto" data-efeito="Brilho"
+           data-desc="Itens de Rosto aumentam o brilho do seu Spectrim, deixando ele mais vistoso no mundo.">
+        <img class="item-img" src="../assets/item-rosto-oculos.webp" alt="Óculos Estrela"><div class="exemplo">Exemplo: Óculos Estrela</div><h3>Rosto</h3><div class="efeito">+ Brilho</div>
+        <p class="bonus">Bônus de <b>+0,1</b> a <b>+0,5</b></p></div>
+      <div class="card slot" data-slot="Corpo" data-efeito="Velocidade"
+           data-desc="Itens de Corpo aumentam a velocidade do seu Spectrim, para ele se mover mais rápido pelo mapa.">
+        <img class="item-img" src="../assets/item-corpo-cachecol.webp" alt="Cachecol Arcano"><div class="exemplo">Exemplo: Cachecol Arcano</div><h3>Corpo</h3><div class="efeito">+ Velocidade</div>
+        <p class="bonus">Bônus de <b>+0,1</b> a <b>+0,5</b></p></div>
+      <div class="card slot" data-slot="Flutuante" data-efeito="Ímã"
+           data-desc="Itens Flutuantes funcionam como um ímã, atraindo Spectrites de mais longe para o seu Spectrim.">
+        <img class="item-img" src="../assets/item-flutuante-lanterna.webp" alt="Lanterna Alada"><div class="exemplo">Exemplo: Lanterna Alada</div><h3>Flutuante</h3><div class="efeito">+ Ímã</div>
+        <p class="bonus">Bônus de <b>+0,1</b> a <b>+0,5</b></p></div>
+      <div class="card slot" data-slot="Aura" data-efeito="Vínculo"
+           data-desc="Itens de Aura fortalecem o vínculo entre você e o seu Spectrim.">
+        <img class="item-img" src="../assets/item-aura-halo.webp" alt="Halo Violeta"><div class="exemplo">Exemplo: Halo Violeta</div><h3>Aura</h3><div class="efeito">+ Vínculo</div>
+        <p class="bonus">Bônus de <b>+0,1</b> a <b>+0,5</b></p></div>
+    </div>
+    <div class="card" id="slot-detalhe">
+      <strong id="slot-titulo">Cabeça — + XP</strong>
+      <p id="slot-texto">Itens de Cabeça aumentam o XP que o seu Spectrim ganha, então ele evolui mais rápido.</p>
+    </div>
+  </section>
+
+  <section id="chances">
+    <h2>Chances do pacote</h2>
+    <p class="sub">As chances são as mesmas para todos os slots e ficam visíveis antes da confirmação.
+      Somando tudo: 60 + 25 + 10 + 4 + 1 = <strong>100%</strong>.</p>
+    <div class="chance"><span class="rar">Comum</span>
+      <span class="barra"><i style="width:60%;background:#e5e7eb"></i></span><span class="pct">60%</span><span class="bn">bônus +0,1</span></div>
+    <div class="chance"><span class="rar">Incomum</span>
+      <span class="barra"><i style="width:25%;background:#34d399"></i></span><span class="pct">25%</span><span class="bn">bônus +0,2</span></div>
+    <div class="chance"><span class="rar">Raro</span>
+      <span class="barra"><i style="width:10%;background:#60a5fa"></i></span><span class="pct">10%</span><span class="bn">bônus +0,3</span></div>
+    <div class="chance"><span class="rar">Épico</span>
+      <span class="barra"><i style="width:4%;background:#c084fc"></i></span><span class="pct">4%</span><span class="bn">bônus +0,4</span></div>
+    <div class="chance"><span class="rar">Lendário</span>
+      <span class="barra"><i style="width:1%;background:#fb923c;min-width:8px"></i></span><span class="pct">1%</span><span class="bn">bônus +0,5</span></div>
+    <p class="sub" style="margin-top:18px">Chance não é garantia: cada criação é um sorteio novo,
+      e nenhum resultado é prometido.</p>
+  </section>
+
+  <section id="limite">
+    <h2>Limite de itens</h2>
+    <p class="sub">O limite cresce junto com a sua coleção, para a Forja acompanhar o seu progresso.</p>
+    <p class="formula">Limite total de itens = <b>5 × os seus Spectrims</b></p>
+    <div class="card calc">
+      <div>
+        <label for="qtd-spectrins">Quantos Spectrims você tem?</label>
+        <input type="number" id="qtd-spectrins" min="0" max="100000" step="1" value="1000">
+        <input type="range" id="qtd-range" min="0" max="2000" step="10" value="1000"
+               aria-label="Ajustar a quantidade de Spectrims">
+        <p style="color:var(--mut);font-size:.92rem;margin-top:12px">
+          Exemplo: com <strong style="color:#fff">1.000 Spectrims</strong>, o limite é de
+          <strong style="color:#fff">5.000 itens</strong> no total — ou seja,
+          <strong style="color:#fff">1.000 itens em cada slot</strong>.</p>
+      </div>
+      <div class="resultado">
+        <div style="color:var(--mut);font-weight:700">Seu limite total seria</div>
+        <div class="grande" id="limite-total">5.000</div>
+        <div style="color:var(--mut)">itens no total</div>
+        <div class="por-slot" id="limite-slot">= 1.000 itens por slot</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="espacos">
+    <h2>Abrir espaços bloqueados</h2>
+    <p class="sub">Alguns espaços de item começam bloqueados. Você pode abrir esses espaços
+      para equipar mais itens nos seus Spectrims.</p>
+    <div class="grid g2">
+      <div class="card" style="text-align:center">
+        <div class="espacos">
+          <div class="espaco"><img src="../assets/item-cabeca-coroa.webp" alt="Coroa Real" style="width:100%;height:100%;object-fit:cover;border-radius:14px"></div><div class="espaco"><img src="../assets/item-rosto-oculos.webp" alt="Óculos Estrela" style="width:100%;height:100%;object-fit:cover;border-radius:14px"></div><div class="espaco"><img src="../assets/item-corpo-cachecol.webp" alt="Cachecol Arcano" style="width:100%;height:100%;object-fit:cover;border-radius:14px"></div>
+          <div class="espaco bloqueado">🔒</div><div class="espaco bloqueado">🔒</div>
+        </div>
+        <h3>Espaços abertos e bloqueados</h3>
+        <p>Os espaços com cadeado ainda não aceitam itens. Abrir um espaço libera aquele lugar
+           de forma permanente para o Spectrim.</p>
+      </div>
+      <div class="card">
+        <h3>Antes de abrir, você confere</h3>
+        <p style="margin-bottom:14px">A taxa em Spectre para abrir o espaço aparece na tela de
+           confirmação, antes de qualquer gasto. Se não quiser, é só cancelar — nada é cobrado.</p>
+        <button class="btn" type="button" disabled>Em breve / aguardando aprovação</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="fusao">
+    <h2>Fusão de itens</h2>
+    <p class="sub">Junte itens para tentar subir de raridade e alcançar um bônus maior.</p>
+    <div class="card" style="text-align:center">
+      <span class="tag">Regras finais pendentes</span>
+      <div class="fusao-visual">
+        <div class="item"><img src="../assets/item-cabeca-coroa.webp" alt="Item da Forja" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div><div class="item"><img src="../assets/item-cabeca-coroa.webp" alt="Item da Forja" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div>
+        <div class="seta">➜</div>
+        <div class="item resultado"><img src="../assets/item-aura-halo.webp" alt="Item fundido" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div>
+      </div>
+      <h3>50% de chance de pular uma raridade</h3>
+      <p style="max-width:640px;margin:0 auto 18px">Na fusão, existe <strong style="color:#fff">50% de chance</strong>
+        de o item resultante pular uma raridade inteira — por exemplo, sair de Raro direto para Lendário.
+        As regras finais da fusão ainda estão sendo fechadas e serão mostradas nesta página antes da abertura.</p>
+      <button class="btn" type="button" disabled>Em breve / aguardando aprovação</button>
+    </div>
+    <img class="cinco" src="../assets/spectria-cinco-spectrim.jpg"
+         alt="Cinco Spectrims lado a lado, do branco ao dourado, cada um segurando Spectrites">
+  </section>
+
+  <section id="confirmacao">
+    <h2>Você confirma antes de gastar</h2>
+    <p class="sub">Toda ação da Forja passa por esta tela. A taxa em Spectre aparece antes,
+      e nada acontece sem o seu toque em confirmar.</p>
+    <div class="card confirmacao">
+      <h3 style="text-align:center;margin-bottom:10px">Confirmar criação na Forja</h3>
+      <div class="linha"><span>Slot escolhido</span><b id="conf-slot">Cabeça (+ XP)</b></div>
+      <div class="linha"><span>Bônus possível</span><b>+0,1 a +0,5</b></div>
+      <div class="linha"><span>Chances</span><b>60% · 25% · 10% · 4% · 1%</b></div>
+      <div class="linha taxa"><span>Taxa total</span><b>— Spectre</b></div>
+      <p style="color:var(--mut);font-size:.9rem;margin-top:12px">O valor exato da taxa em Spectre
+        será exibido aqui antes da confirmação. Enquanto a Forja não abre, nenhum valor é cobrado.</p>
+      <div class="acoes">
+        <button class="btn ghost" type="button" id="btn-cancelar">Cancelar</button>
+        <button class="btn" type="button" disabled>Em breve / aguardando aprovação</button>
+      </div>
+      <p id="cancel-msg" style="display:none;color:var(--green);font-weight:700;margin-top:14px;text-align:center">
+        Cancelado. Nenhum Spectre foi gasto. ✓</p>
+    </div>
+    <div class="aviso">⚠️ O Spectria é um jogo. Itens da Forja melhoram a sua experiência dentro do jogo
+      e <strong>não são promessa de lucro</strong> nem de retorno financeiro.</div>
+  </section>
+
+</main>
+
+<footer>
+  <img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
+  <p>A Forja está em preparação e ainda não está aberta ao público.
+     Chances, limites e taxas mostrados nesta página podem ser ajustados antes do lançamento,
+     e qualquer mudança será publicada aqui.</p>
+  <p>Spectria — colecione Spectrims, junte Spectrites e forje o seu estilo. 👻💜</p>
+</footer>
+
+<script>
+  // Slots: toque para ver o detalhe + reflete na confirmação
+  var slots = document.querySelectorAll('.slot');
+  slots.forEach(function(el){
+    el.addEventListener('click', function(){
+      slots.forEach(function(s){ s.classList.remove('ativo'); });
+      el.classList.add('ativo');
+      document.getElementById('slot-titulo').textContent =
+        el.dataset.slot + ' — + ' + el.dataset.efeito;
+      document.getElementById('slot-texto').textContent = el.dataset.desc;
+      document.getElementById('conf-slot').textContent =
+        el.dataset.slot + ' (+ ' + el.dataset.efeito + ')';
+    });
+  });
+  // Calculadora do limite: 5 x Spectrims, dividido pelos 5 slots
+  var num = document.getElementById('qtd-spectrins');
+  var rng = document.getElementById('qtd-range');
+  function fmt(n){ return n.toLocaleString('pt-BR'); }
+  function atualizar(origem){
+    var v = Math.max(0, Math.floor(Number(origem.value) || 0));
+    if (origem !== num) num.value = v;
+    if (origem !== rng) rng.value = Math.min(v, Number(rng.max));
+    document.getElementById('limite-total').textContent = fmt(v * 5);
+    document.getElementById('limite-slot').textContent =
+      '= ' + fmt(v) + (v === 1 ? ' item por slot' : ' itens por slot');
+  }
+  num.addEventListener('input', function(){ atualizar(num); });
+  rng.addEventListener('input', function(){ atualizar(rng); });
+  atualizar(num);
+  // Cancelar da confirmação (demonstração, sem gasto)
+  document.getElementById('btn-cancelar').addEventListener('click', function(){
+    document.getElementById('cancel-msg').style.display = 'block';
+  });
+</script>
+</body>
+</html>
