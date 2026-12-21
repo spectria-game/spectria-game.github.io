@@ -20,6 +20,12 @@
     a { color: #c4b5fd; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .muted { color: #cbbce8; }
+    .egg-stage{text-align:center;padding:18px;border-radius:16px;background:radial-gradient(circle at 50% 35%,#5b21b6,#160b2a 68%);overflow:hidden}
+    .egg{font-size:92px;display:inline-block;filter:drop-shadow(0 0 22px #a78bfa)}
+    .egg.shaking{animation:shake .45s ease-in-out infinite}
+    .egg.born{animation:born 1.2s ease both}
+    @keyframes shake{0%,100%{transform:rotate(-7deg) scale(1)}50%{transform:rotate(7deg) scale(1.08)}}
+    @keyframes born{0%{transform:scale(.4);opacity:0}55%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
   </style>
 </head>
 <body>
@@ -45,7 +51,7 @@
     <div class="grid">
       <div>
         <label for="spectrimId">ID do Spectrim</label>
-        <input id="spectrimId" inputmode="numeric" value="2">
+        <input id="spectrimId" inputmode="numeric" value="3">
       </div>
       <div>
         <label for="itemId">ID do item para equipar</label>
@@ -64,7 +70,18 @@
   </section>
 
   <section class="card">
-    <h2>3. Conversão de Spectrites</h2>
+    <h2>3. Abrir ovo e nascimento do Spectrim</h2>
+    <p class="muted">Ovo NFT de teste na Saigon. Chances: comum 50%, incomum 28%, raro 14%, épico 6%, lendário 2%. Ao abrir, o ovo é queimado e um Spectrim novo nasce na sua carteira com raridade, velocidade, ímã e brilho sorteados no contrato.</p>
+    <div class="egg-stage"><div id="eggArt" class="egg">🥚</div><div id="eggCaption">Seu ovo de teste está esperando.</div></div>
+    <label for="eggId">ID do ovo</label>
+    <input id="eggId" inputmode="numeric" value="1">
+    <button id="readEgg" class="secondary">Ler ovo</button>
+    <button id="hatchEgg">Abrir ovo</button>
+    <pre id="eggState">Conecte a carteira, confira o ovo e clique em “Abrir ovo”.</pre>
+  </section>
+
+  <section class="card">
+    <h2>4. Conversão de Spectrites</h2>
     <p class="muted">Cole o recibo JSON emitido pelo servidor de teste. A carteira envia <code>PebbleConverter.convert</code> na Saigon; o contrato confere assinatura, anti-replay e teto de 2.000 Spectre líquidos por dia.</p>
     <label for="receipt">Recibo assinado pelo servidor</label>
     <textarea id="receipt" rows="9" placeholder='{"grossPoints":10,"receiptId":"0x...","expiry":1234567890,"signature":"0x..."}'></textarea>
@@ -88,6 +105,7 @@ const CONTRACTS = {
   SpectrimNFT: '0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c',
   SpectriaItems: '0xa66C2De99F9Aa7a0226180b65955eAbb2163Fb5C',
   SpectriaEquipment: '0x8CBE39584f17A611602d306DBF4aab3Db3BC9322',
+  SpectriaEgg: '0xe1590B0A63FcDaA8614f092F4d45Bdd5c0ef1BD1',
   PebbleConverter: '0x15268f1cA93D193e27f134CEbBA4795a1EdAE302'
 };
 const SELECTORS = {
@@ -106,8 +124,11 @@ const SELECTORS = {
   isApprovedForAll: '0xe985e9c5',
   equip: '0x28257532',
   unequip: '0xcdb6dd5c',
-  convert: '0xcefbe0af'
+  convert: '0xcefbe0af',
+  hatch: '0xc8c18842',
+  hatched: '0x81842d8f'
 };
+const EGG_HATCHED_TOPIC='0xa931ed2ddfb56d09dc747443937218e92e1ae45b222b463b902c37d50d58b6ed';
 const RARITIES = ['Comum', 'Incomum', 'Raro', 'Épico', 'Lendário'];
 const RARITY_WORLD = [
   { speed: 180, magnet: 50 }, { speed: 200, magnet: 70 },
@@ -337,6 +358,61 @@ async function convert() {
   const data = SELECTORS.convert + word(gross) + receiptId.slice(2) + word(expiry) + word(128) + word(65) + paddedSignature;
   return sendTransaction(CONTRACTS.PebbleConverter, data, 'conversion');
 }
+
+async function readEgg() {
+  if (!account) throw new Error('Conecte a carteira primeiro.');
+  await assertSaigon();
+  const eggId = $('eggId').value.trim();
+  const [ownerHex, hatchedHex, balanceHex] = await Promise.all([
+    call('SpectriaEgg', SELECTORS.ownerOf + word(eggId)),
+    call('SpectriaEgg', SELECTORS.hatched + word(eggId)),
+    call('SpectriaEgg', SELECTORS.balanceOf + addressWord(account)),
+  ]);
+  const owner = addressFromWord(words(ownerHex)[0]);
+  const result = { eggId, owner, ownedByConnectedWallet: owner === account.toLowerCase(), hatched: uint(words(hatchedHex)[0]) !== 0n, eggBalance: uint(words(balanceHex)[0]).toString(), contract: CONTRACTS.SpectriaEgg };
+  show('eggState', result);
+  $('eggCaption').textContent = result.ownedByConnectedWallet ? `Ovo #${eggId} pronto para abrir.` : `Ovo #${eggId} não está nesta carteira.`;
+  return result;
+}
+async function waitReceipt(hash) {
+  for (let i=0;i<60;i++) {
+    const receipt = await rpc('eth_getTransactionReceipt',[hash]);
+    if (receipt) return receipt;
+    await new Promise(r=>setTimeout(r,2000));
+  }
+  throw new Error('Transação enviada, mas confirmação demorou. Leia o estado novamente.');
+}
+async function hatchEgg() {
+  const eggId = $('eggId').value.trim();
+  const before = await readEgg();
+  if (!before.ownedByConnectedWallet) throw new Error('Este ovo não está na carteira conectada.');
+  if (before.hatched) throw new Error('Este ovo já foi aberto.');
+  $('eggArt').textContent='🥚'; $('eggArt').className='egg shaking';
+  $('eggCaption').textContent='O ovo está tremendo... aprove na carteira e aguarde o nascimento.';
+  try {
+    const hash = await sendTransaction(CONTRACTS.SpectriaEgg, SELECTORS.hatch + word(eggId), 'eggState');
+    const receipt = await waitReceipt(hash);
+    if (receipt.status !== '0x1') throw new Error('Abertura do ovo falhou na Saigon.');
+    const log = (receipt.logs||[]).find(l => l.topics && l.topics[0] === EGG_HATCHED_TOPIC);
+    let born = { transactionHash: hash, explorer: `${EXPLORER}/tx/${hash}` };
+    if (log) {
+      const dataWords = words(log.data).map(uint);
+      const rarity = Number(dataWords[0]);
+      born = { ...born, eggId, spectrimId: BigInt(log.topics[2]).toString(), rarity, rarityLabel: RARITIES[rarity], speed: Number(dataWords[1]), magnet: Number(dataWords[2]), shine: Number(dataWords[3]) };
+      $('spectrimId').value = born.spectrimId;
+    }
+    $('eggArt').textContent='👻'; $('eggArt').className='egg born';
+    $('eggCaption').textContent = born.spectrimId ? `Nasceu o Spectrim #${born.spectrimId} ${born.rarityLabel}!` : 'Spectrim nasceu. Leia o estado on-chain.';
+    show('eggState', born);
+    await readState();
+    return born;
+  } catch (error) {
+    $('eggArt').className='egg';
+    $('eggCaption').textContent='A abertura não concluiu. Confira a carteira e tente ler o ovo de novo.';
+    throw error;
+  }
+}
+
 function bind(id, fn, outputId) {
   $(id).addEventListener('click', async () => {
     try { await fn(); } catch (error) { show(outputId, `Erro: ${error.message || error}`); }
@@ -349,6 +425,8 @@ bind('approve', approve, 'state');
 bind('equip', equip, 'state');
 bind('unequip', unequip, 'state');
 bind('convert', convert, 'conversion');
+bind('readEgg', readEgg, 'eggState');
+bind('hatchEgg', hatchEgg, 'eggState');
 </script>
 </body>
 </html>
