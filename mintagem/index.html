@@ -96,7 +96,7 @@
   .revelacao{display:none;margin-top:28px}
   .revelacao.mostrar{display:block;animation:surgir .55s ease-out}
   @keyframes surgir{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
-  .revela-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:stretch}
+  .revela-grid{display:grid;grid-template-columns:minmax(0,560px);justify-content:center;gap:28px;align-items:stretch}
   .spectrim-card{text-align:center;position:relative;overflow:hidden}
   .spectrim-card .halo{position:absolute;inset:-40% -20% auto;height:70%;
     background:radial-gradient(closest-side,var(--rar-cor,#a78bfa),transparent);opacity:.35;pointer-events:none}
@@ -110,9 +110,6 @@
   .attr .rot{color:var(--mut);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .attr .num{font-size:1.6rem;font-weight:900;color:#fff;line-height:1.2}
   .attr .pontos{color:var(--gold);letter-spacing:2px;font-size:.85rem}
-  .item-card{text-align:center}
-  .item-card img{width:min(260px,78%);margin:6px auto 12px;border-radius:16px;border:1px solid var(--line)}
-  .item-card h3{font-family:Georgia,serif;font-size:1.6rem;margin-bottom:4px}
   .recibo{margin-top:22px;background:var(--card2);border:1px dashed var(--line);border-radius:14px;
     padding:14px 18px;color:var(--mut);font-size:.95rem;word-break:break-all}
   .recibo b{color:#fff}
@@ -182,7 +179,7 @@
       <div class="ovo-box" id="ovoBox">
         <img class="ovo" id="ovoImg" src="../assets/spectria-ovo-oficial.webp" alt="Ovo do Spectria, branco perolado com veios roxos e Spectrites incrustados">
       </div>
-      <p class="ovo-legenda"><b>Ovo Spectrim</b> — dentro dele nasce 1 Spectrim e vem 1 item de exemplo. As chances de raridade estão logo abaixo, antes de você confirmar.</p>
+      <p class="ovo-legenda"><b>Ovo Spectrim</b> — dentro dele nasce só 1 Spectrim — o ovo não vem com item. As chances de raridade estão logo abaixo, antes de você confirmar.</p>
     </div>
 
     <div class="card">
@@ -221,21 +218,16 @@
           <div class="attr"><div class="rot">Brilho</div><div class="num" id="attrBri">–</div><div class="pontos">&nbsp;</div></div>
         </div>
       </div>
-      <div class="card item-card">
-        <span class="raridade" id="itemRaridade" style="--rar-cor:#a78bfa;background:#a78bfa">Item de exemplo</span>
-        <img id="itemImg" src="../assets/item-cabeca-coroa.webp" alt="Item revelado junto com o Spectrim">
-        <h3 id="itemNome">Coroa Real</h3>
-        <p class="nota" id="itemDesc">Slot Cabeça · +XP</p>
-        <div class="recibo" id="recibo"></div>
-        <button class="btn btn-sec" id="btnDeNovo" type="button">Comprar e abrir outro ovo</button>
       </div>
     </div>
+    <div class="recibo" id="recibo"></div>
+    <button class="btn btn-sec" id="btnDeNovo" type="button">Comprar e abrir outro ovo</button>
   </div>
 </section>
 
 <section class="wrap" id="chances">
   <h2>Chances de raridade</h2>
-  <p class="sub">As mesmas chances valem para o Spectrim e para o item, mostradas antes de qualquer confirmação: 60 + 25 + 10 + 4 + 1 = 100%.</p>
+  <p class="sub">Chances do Spectrim que nasce do ovo, mostradas antes de qualquer confirmação: 60 + 25 + 10 + 4 + 1 = 100%.</p>
   <div class="chances">
     <div class="chance"><span class="nome">Comum</span><span class="barra"><i style="width:60%;background:#e5e7eb"></i></span><span class="pct">60%</span></div>
     <div class="chance"><span class="nome">Incomum</span><span class="barra"><i style="width:25%;background:#34d399"></i></span><span class="pct">25%</span></div>
@@ -253,7 +245,7 @@
 
 <section class="wrap">
   <div class="aviso">
-    <b>Demonstração de teste.</b> Nada aqui é venda real: nenhum pagamento é cobrado, nenhum NFT de verdade é criado e o resultado é sorteado na página só para mostrar o fluxo. O Spectria é um jogo — ovo, Spectrim e item não são promessa de lucro nem de retorno financeiro.
+    <b>Demonstração de teste.</b> Nada aqui é venda real: nenhum pagamento é cobrado, nenhum NFT de verdade é criado e o resultado é sorteado na página só para mostrar o fluxo. O Spectria é um jogo — ovo e Spectrim não são promessa de lucro nem de retorno financeiro.
   </div>
 </section>
 
@@ -271,13 +263,6 @@
     {nome:"Raro",     chance:10, cor:"#60a5fa", filtro:"hue-rotate(35deg) saturate(1.35)",  base:3, brilho:[600,749]},
     {nome:"Épico",    chance:4,  cor:"#c084fc", filtro:"hue-rotate(-25deg) saturate(1.5)",  base:4, brilho:[750,899]},
     {nome:"Lendário", chance:1,  cor:"#fbbf24", filtro:"hue-rotate(-95deg) saturate(1.7) brightness(1.12)", base:5, brilho:[900,1000]}
-  ];
-  var ITENS=[
-    {nome:"Coroa Real",     slot:"Cabeça",    bonus:"+XP",        img:"../assets/item-cabeca-coroa.webp"},
-    {nome:"Óculos Estrela", slot:"Rosto",     bonus:"+Brilho",    img:"../assets/item-rosto-oculos.webp"},
-    {nome:"Cachecol Arcano",slot:"Corpo",     bonus:"+Velocidade",img:"../assets/item-corpo-cachecol.webp"},
-    {nome:"Lanterna Alada", slot:"Flutuante", bonus:"+Ímã",       img:"../assets/item-flutuante-lanterna.webp"},
-    {nome:"Halo Violeta",   slot:"Aura",      bonus:"+Vínculo",   img:"../assets/item-aura-halo.webp"}
   ];
   var NOMES=["Lumi","Nix","Vela","Orbe","Mira","Teco","Luna","Pipo","Zéfi","Nina","Bruma","Sopro"];
   var btn=document.getElementById("btnComprarAbrir"),
@@ -344,12 +329,10 @@
     await espera(450);
     marcar("abrir","feito");
 
-    var rar=sortearRaridade(), rarItem=sortearRaridade(),
-        item=ITENS[Math.floor(Math.random()*ITENS.length)],
+    var rar=sortearRaridade(),
         nome=NOMES[Math.floor(Math.random()*NOMES.length)],
         vel=atributo(rar.base), ima=atributo(rar.base),
-        bri=rar.brilho[0]+Math.floor(Math.random()*(rar.brilho[1]-rar.brilho[0]+1)),
-        bonus=(0.1*(RARIDADES.indexOf(rarItem)+1)).toFixed(1).replace(".",",");
+        bri=rar.brilho[0]+Math.floor(Math.random()*(rar.brilho[1]-rar.brilho[0]+1));
 
     var card=document.getElementById("spectrimCard");
     card.style.setProperty("--rar-cor",rar.cor);
@@ -366,13 +349,6 @@
     document.getElementById("pontosVel").textContent=pontos(vel);
     document.getElementById("pontosIma").textContent=pontos(ima);
 
-    var seloItem=document.getElementById("itemRaridade");
-    seloItem.textContent="Item "+rarItem.nome; seloItem.style.background=rarItem.cor;
-    document.getElementById("itemImg").src=item.img;
-    document.getElementById("itemImg").alt=item.nome+" — item de exemplo do slot "+item.slot;
-    document.getElementById("itemNome").textContent=item.nome;
-    document.getElementById("itemDesc").textContent=
-      "Slot "+item.slot+" · "+item.bonus+" · bônus +"+bonus+" pela raridade "+rarItem.nome.toLowerCase()+".";
     document.getElementById("recibo").innerHTML=
       "<b>Recibo da demonstração</b><br>Ovo #"+contador+" comprado, mintado e aberto num fluxo só.<br>"+
       "Transação de teste (fictícia): "+hashDemo();
@@ -384,8 +360,7 @@
     historico.classList.add("mostrar");
     var li=document.createElement("li");
     li.innerHTML='<span class="tag" style="background:'+rar.cor+'">'+rar.nome+'</span>'+
-      "<b>"+nome+" · Spectrim #"+contador+"</b><span>Velocidade "+vel+" · Ímã "+ima+" · Brilho "+bri+
-      " · Item: "+item.nome+" ("+rarItem.nome+")</span>";
+      "<b>"+nome+" · Spectrim #"+contador+"</b><span>Velocidade "+vel+" · Ímã "+ima+" · Brilho "+bri+"</span>";
     historicoLista.prepend(li);
 
     btn.disabled=false; btnDeNovo.disabled=false; rodando=false;
