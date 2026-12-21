@@ -1,0 +1,2911 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Spectria — Coleta de Pedrinhas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#171033; --bg2:#21164a; --panel:#261b57; --panel2:#30236b;
+    --ink:#f6f2ff; --muted:#c0b7ea; --mint:#5ff2c0; --pink:#ff7ad9;
+    --yellow:#ffd94d; --cyan:#5ad7ff; --red:#ff6b7a; --line:#4b3d9e;
+    --shadow:0 10px 0 rgba(0,0,0,.28);
+  }
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 88% -10%, rgba(255,122,217,.18), transparent 60%),
+      radial-gradient(820px 540px at -12% 18%, rgba(95,242,192,.14), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 58%);
+    color:var(--ink); font-family:"Chakra Petch",system-ui,sans-serif; min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;min-height:40px}
+  button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .wrap{max-width:1220px;margin:0 auto;padding:14px 14px 28px}
+
+  .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .wallet{display:flex;align-items:center;gap:10px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 14px 8px 10px;box-shadow:var(--shadow)}
+  .wallet .dot{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--mint),var(--cyan));display:grid;place-items:center;color:#10233a;font-weight:700}
+  .wallet small{display:block;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;box-shadow:var(--shadow)}
+  .coin-ico{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#fff3b0,var(--yellow) 55%,#e8a81c);border:2px solid #b97e0e;display:inline-block;flex:none}
+  .sim-badge{color:var(--yellow);border-color:#8a6d1f;background:#33290f;font-size:12.5px}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(330px,.82fr);gap:16px;align-items:start}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .stage-card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--shadow)}
+
+  /* big counters */
+  .counters{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:9px;margin-bottom:11px}
+  .counter{background:#171238;border:2px solid var(--line);border-radius:15px;padding:9px 12px;text-align:center;min-width:0}
+  .counter small{display:block;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .counter b{font-family:"Press Start 2P",monospace;font-size:clamp(16px,3.4vw,24px);line-height:1.35;display:block}
+  .counter.stones b{color:var(--cyan)}
+  .counter.value{border-color:#8a6d1f;background:#2b230d}
+  .counter.value b{color:var(--yellow)}
+  .counter.balance b{color:var(--mint)}
+  .counter.pop{animation:pop .28s ease}
+  @keyframes pop{40%{transform:scale(1.045)}}
+  @media(prefers-reduced-motion:reduce){.counter.pop{animation:none}*{transition:none!important}}
+  @media(max-width:560px){
+    .counters{grid-template-columns:1fr 1.3fr 1fr;gap:6px}
+    .counter{padding:8px 4px}
+    .counter small{font-size:9.5px;letter-spacing:.02em;white-space:normal;line-height:1.25}
+    .counter b{font-size:15px}
+    .toast{white-space:normal;line-height:1.35}
+  }
+
+  .location-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:11px}
+  .location-bar span{background:#171238;border:2px solid var(--line);border-radius:999px;padding:5px 13px;font-weight:700;font-size:13.5px}
+  .location-bar #locArea{color:var(--mint);border-color:#1e7a5c}
+  .location-bar #locParcel{color:var(--cyan)}
+  .location-bar #locCoords{color:var(--muted);font-weight:600}
+  .location-bar .loc-map{margin-left:auto;color:var(--yellow);border-color:#8a6d1f;background:#2b230d}
+  @media(max-width:560px){.location-bar .loc-map{margin-left:0}.location-bar span{font-size:12.5px;padding:4px 10px}}
+  .stage{position:relative;border-radius:14px;overflow:hidden;border:3px solid #0d0a24;background:#241b52}
+  canvas#game{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}
+  .toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);opacity:0;pointer-events:none;
+    background:rgba(13,10,36,.94);border:2px solid var(--yellow);color:var(--ink);
+    padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;white-space:normal;line-height:1.35;width:max-content;max-width:min(94%,560px);
+    transition:opacity .25s,transform .25s;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .combo{position:absolute;left:12px;top:12px;background:rgba(13,10,36,.88);border:2px solid var(--pink);color:var(--pink);
+    border-radius:999px;padding:5px 13px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .combo.show{opacity:1}
+  .overlay{position:absolute;inset:0;display:none;place-items:center;background:rgba(13,10,36,.76);text-align:center;padding:20px}
+  .overlay.show{display:grid}
+  .overlay h2{font-family:"Press Start 2P",monospace;font-size:clamp(16px,3.6vw,24px);line-height:1.55;margin:0 0 12px;color:var(--yellow)}
+  .overlay .summary{color:var(--ink);font-size:17px;line-height:1.65;margin:0 0 18px}
+  .overlay .summary b{color:var(--mint)}
+  .btn-row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .big-btn{background:linear-gradient(180deg,#7dffd2,var(--mint));color:#0c2b1e;border:0;border-radius:14px;padding:13px 22px;font-weight:700;font-size:16px;box-shadow:0 6px 0 #1e9e72}
+  .big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1e9e72}
+  .big-btn.alt{background:var(--panel2);color:var(--ink);border:2px solid var(--line);box-shadow:0 6px 0 rgba(0,0,0,.3)}
+
+  .stage-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+  .stage-actions button{flex:1;min-width:150px;border-radius:12px;font-weight:700;font-size:15px;padding:10px}
+  .finish-btn{background:linear-gradient(180deg,#ffe27a,var(--yellow));color:#4a3200;border:0;box-shadow:0 5px 0 #b97e0e}
+  .finish-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b97e0e}
+  .plain-btn{background:#171238;color:var(--ink);border:2px solid var(--line)}
+  .controls-hint{color:var(--muted);font-size:13.5px;margin:11px 2px 0;text-align:center;line-height:1.6}
+  kbd{background:#0d0a24;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-size:12.5px;color:var(--ink)}
+
+  .dpad{display:none;margin:14px auto 2px;width:196px;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,60px);gap:8px;justify-content:center}
+  .dpad button{background:var(--panel2);border:2px solid var(--line);border-radius:16px;color:var(--ink);font-size:24px;font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.3);touch-action:none;user-select:none;-webkit-user-select:none}
+  .dpad button:active,.dpad button.held{background:var(--mint);color:#0c2b1e}
+  .dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .mid{grid-column:2;grid-row:2;display:grid;place-items:center;color:var(--muted);font-size:20px}
+  .dpad .right{grid-column:3;grid-row:2}.dpad .down{grid-column:2;grid-row:3}
+  @media(pointer:coarse){.dpad{display:grid}.controls-hint .kbd-hint{display:none}}
+
+  /* side panel */
+  .side{background:var(--panel);border:2px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;background:#171238}
+  .tabs button{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;font-size:15px;padding:13px 4px}
+  .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--mint);background:var(--panel)}
+  .tabpage{padding:16px;display:none}
+  .tabpage.show{display:block}
+  .tabpage h2{font-family:"Press Start 2P",monospace;font-size:13.5px;line-height:1.65;margin:2px 0 6px}
+  .tabpage .sub{color:var(--muted);font-size:14px;margin:0 0 14px;line-height:1.55}
+
+  .pebble-row{display:flex;align-items:center;gap:12px;background:#171238;border:2px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:9px}
+  .pebble-row canvas{width:44px;height:44px;image-rendering:pixelated;flex:none}
+  .pebble-row .info{flex:1;min-width:0}
+  .pebble-row .name{font-weight:700;font-size:15.5px}
+  .pebble-row .desc{color:var(--muted);font-size:12.5px}
+  .pebble-row .worth{text-align:right;flex:none}
+  .pebble-row .worth b{color:var(--yellow);font-size:16px;display:block}
+  .pebble-row .worth span{color:var(--muted);font-size:12.5px;font-weight:600}
+  .session-total{display:flex;justify-content:space-between;gap:10px;background:#2b230d;border:2px solid #8a6d1f;border-radius:14px;padding:12px 14px;font-weight:700;margin-top:12px;flex-wrap:wrap}
+  .session-total b{color:var(--yellow)}
+  .howto{margin:14px 0 0;padding-left:20px;color:var(--muted);line-height:1.75;font-size:14.5px}
+  .howto b{color:var(--ink)}
+
+  .msg{min-height:22px;font-size:14px;font-weight:600;margin:12px 0 0;text-align:center}
+  .msg.ok{color:var(--mint)} .msg.err{color:var(--red)}
+
+  .ghost-hero{display:flex;gap:16px;align-items:center;background:#171238;border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+  .ghost-hero canvas{width:104px;height:104px;image-rendering:pixelated;flex:none}
+  .ghost-hero h3{margin:0 0 3px;font-size:20px}
+  .ghost-hero .id{color:var(--muted);font-size:13px}
+  .score{font-family:"Press Start 2P",monospace;color:var(--pink);font-size:14px;margin-top:8px}
+  .trait{margin:0 0 11px}
+  .trait .row{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px}
+  .bar{height:12px;background:#0d0a24;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--pink) 0 10px,#e052b4 10px 20px);border-radius:99px}
+  .summon{width:100%;background:linear-gradient(180deg,#ff9ae4,var(--pink));color:#42052e;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:16px;box-shadow:0 6px 0 #b83a92;margin-top:6px}
+  .summon:active{transform:translateY(4px);box-shadow:0 2px 0 #b83a92}
+  .summon:disabled{filter:grayscale(.7);opacity:.55;cursor:not-allowed}
+  .foot{color:var(--muted);font-size:13px;text-align:center;margin-top:18px;line-height:1.6}
+
+  /* Spectria: rarities, attributes, economy */
+  :root{--r-comum:#b7bde0;--r-incomum:#5ff2c0;--r-raro:#5ad7ff;--r-epico:#ff7ad9;--r-lendario:#ffd94d}
+  .counters{grid-template-columns:1fr 1.2fr 1.1fr 1.1fr}
+  .counter.internal{border-color:#1e7a5c;background:#0f2b23}
+  .counter.internal b{color:var(--mint)}
+  .counter.spectre{border-color:#8a6d1f;background:#2b230d}
+  .counter.spectre b{color:var(--yellow)}
+  .counter small .unit{opacity:.75;text-transform:none;letter-spacing:0}
+  @media(max-width:640px){.counters{grid-template-columns:1fr 1fr}}
+  .pill.internal-pill{color:var(--mint)}
+  .rar-badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 10px;border:1.5px solid currentColor;background:rgba(13,10,36,.55);white-space:nowrap}
+  .rar-comum{color:var(--r-comum)} .rar-incomum{color:var(--r-incomum)} .rar-raro{color:var(--r-raro)}
+  .rar-epico{color:var(--r-epico)} .rar-lendario{color:var(--r-lendario)}
+  .pebble-row .name{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pebble-row.lendario{border-color:#8a6d1f;background:#2b230d}
+  .pebble-row.epico{border-color:#7a2b63}
+  .convert{background:#171238;border:2px solid #8a6d1f;border-radius:16px;padding:14px;margin-top:12px}
+  .convert h3{margin:0 0 4px;font-size:16.5px}
+  .convert .csub{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 12px}
+  .convert .csub b{color:var(--yellow)}
+  .conv-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .conv-controls input[type=number]{width:110px;background:#0d0a24;border:2px solid var(--line);border-radius:11px;color:var(--ink);font:inherit;font-weight:700;font-size:16px;padding:9px 11px}
+  .conv-controls input[type=range]{flex:1;min-width:120px;accent-color:var(--yellow);height:36px}
+  .conv-all{background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:11px;font-weight:700;padding:9px 14px}
+  .conv-rows{background:#0d0a24;border:1.5px solid var(--line);border-radius:13px;padding:10px 14px;margin:8px 0 12px}
+  .conv-rows .crow{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15px}
+  .conv-rows .crow span{color:var(--muted)}
+  .conv-rows .crow.fee b{color:var(--red)}
+  .conv-rows .crow.net{border-top:1.5px dashed var(--line);margin-top:5px;padding-top:10px;font-size:16.5px}
+  .conv-rows .crow.net span{color:var(--ink);font-weight:700}
+  .conv-rows .crow.net b{color:var(--yellow);font-size:19px}
+  .conv-btn{width:100%;background:linear-gradient(180deg,#ffe27a,var(--yellow));color:#4a3200;border:0;border-radius:13px;padding:13px;font-weight:700;font-size:16px;box-shadow:0 5px 0 #b97e0e}
+  .conv-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b97e0e}
+  .conv-btn:disabled{filter:grayscale(.7);opacity:.55;cursor:not-allowed}
+  .conv-note{color:var(--muted);font-size:12.5px;margin:9px 0 0;text-align:center;line-height:1.5}
+  .ghost-hero{border-width:3px}
+  .ghost-hero.rar-b-comum{border-color:#565d8a}.ghost-hero.rar-b-incomum{border-color:#1e7a5c}
+  .ghost-hero.rar-b-raro{border-color:#1e6f9e;box-shadow:0 0 22px rgba(90,215,255,.25)}
+  .ghost-hero.rar-b-epico{border-color:#b83a92;box-shadow:0 0 26px rgba(255,122,217,.35)}
+  .ghost-hero.rar-b-lendario{border-color:#e8a81c;box-shadow:0 0 32px rgba(255,217,77,.45)}
+  .attr{background:#171238;border:2px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:10px}
+  .attr .arow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .attr .aname{font-weight:700;font-size:15.5px}
+  .attr .agrade{font-family:"Press Start 2P",monospace;font-size:12px;color:var(--yellow)}
+  .pips{display:flex;gap:5px;margin:8px 0 6px}
+  .pips i{flex:1;height:13px;border-radius:5px;background:#0d0a24;border:1.5px solid var(--line)}
+  .pips i.on{background:linear-gradient(180deg,#7dffd2,var(--mint));border-color:#1e9e72}
+  .pips.magnet i.on{background:linear-gradient(180deg,#9ae6ff,var(--cyan));border-color:#1e7fd6}
+  .attr .afx{color:var(--muted);font-size:13.5px;line-height:1.5}
+  .attr .afx b{color:var(--ink)}
+  .ladder{margin:14px 0 4px}
+  .ladder h3{font-size:15px;margin:0 0 8px}
+  .ladder .lrow{display:flex;align-items:center;gap:10px;background:#171238;border:1.5px solid var(--line);border-radius:11px;padding:7px 12px;margin-bottom:6px;font-size:13.5px;flex-wrap:wrap}
+  .ladder .lrow .chance{margin-left:auto;color:var(--muted);font-weight:600}
+  .ladder .lrow.current{outline:2px solid var(--yellow);outline-offset:-2px}
+
+  /* ===== Fase 1: tela cheia, responsivo, toque ===== */
+  html{overscroll-behavior:none}
+  body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:1440px;height:100dvh;display:flex;flex-direction:column;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .topbar{margin-bottom:8px;flex:none}
+  .grid{flex:1;min-height:0;align-items:stretch}
+  .stage-card{display:flex;flex-direction:column;min-height:0;padding:10px}
+  .counters{margin-bottom:7px;flex:none}
+  .counter{padding:6px 8px}
+  .counter b{font-size:clamp(14px,2.2vw,21px)}
+  .location-bar{margin-bottom:7px;flex:none;flex-wrap:nowrap;overflow:hidden}
+  .location-bar span{white-space:nowrap}
+  .stage{flex:1;min-height:300px;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+  canvas#game{position:absolute;inset:0;width:100%;height:100%;cursor:default}
+  canvas#game:focus{outline:none}
+  canvas#game:focus-visible{outline:3px solid var(--mint);outline-offset:-3px}
+  .stage-actions{flex:none;margin-top:9px}
+  .stage-actions button{min-width:0;min-height:48px;padding:9px 8px;font-size:14.5px}
+  .controls-hint{flex:none;margin:8px 2px 0;font-size:13px;line-height:1.5}
+  .side{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .foot{flex:none;margin-top:8px;font-size:12.5px}
+  .pause-btn{background:#171238;color:var(--yellow);border:2px solid #8a6d1f}
+  .pause-overlay{z-index:6}
+  #overlay{z-index:8}
+  .toast,.combo{z-index:9}
+  .tabs{position:sticky;top:0;z-index:3}
+  .pause-overlay .controls-box{color:var(--muted);font-size:14.5px;line-height:1.7;margin:0 0 16px}
+  .pause-overlay .controls-box b{color:var(--ink)}
+  .sim-line{display:inline-block;color:var(--yellow);border:1.5px solid #8a6d1f;background:#33290f;border-radius:999px;padding:4px 13px;font-size:12.5px;font-weight:700;margin-bottom:14px}
+  /* dpad sobreposto no canto do mapa (celular) */
+  .dpad{position:absolute;left:10px;bottom:10px;z-index:5;margin:0;width:auto;
+    grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px}
+  .dpad button{background:rgba(48,35,107,.82);backdrop-filter:blur(2px);font-size:23px;border-radius:15px}
+  .dpad .mid{background:rgba(23,18,56,.82)}
+  /* coleção / inventário interno */
+  .collection{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+  @media(max-width:430px){.collection{grid-template-columns:1fr}}
+  .coll-card{background:#171238;border:2px solid var(--line);border-radius:15px;padding:10px;text-align:center}
+  .coll-card.active{border-color:var(--mint)}
+  .coll-card canvas{width:62px;height:62px;image-rendering:pixelated}
+  .coll-card h4{margin:4px 0 2px;font-size:15px}
+  .coll-card .cmeta{color:var(--muted);font-size:12.5px;line-height:1.55;margin-bottom:8px}
+  .coll-card button{width:100%;min-height:44px;border-radius:11px;font-weight:700;font-size:14px;
+    background:var(--panel2);color:var(--ink);border:2px solid var(--line)}
+  .coll-card button:disabled{color:#0c2b1e;background:var(--mint);border-color:#1e9e72;cursor:default}
+  .inv-note{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 12px}
+  .inv-note b{color:var(--ink)}
+  /* progresso por código */
+  .save-box{background:#171238;border:2px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+  .save-box h3{margin:0 0 4px;font-size:16.5px}
+  .save-box .ssub{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 10px}
+  .save-box textarea{width:100%;min-height:64px;resize:vertical;background:#0d0a24;border:2px solid var(--line);
+    border-radius:11px;color:var(--ink);font:600 12.5px ui-monospace,monospace;padding:9px 11px;word-break:break-all}
+  .save-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .save-btns button{flex:1;min-width:130px;min-height:48px;border-radius:11px;font-weight:700;font-size:14.5px;
+    background:var(--panel2);color:var(--ink);border:2px solid var(--line)}
+  .save-btns .primary{background:linear-gradient(180deg,#7dffd2,var(--mint));color:#0c2b1e;border:0}
+  @media(max-width:920px){
+    .wrap{height:auto;min-height:100dvh}
+    .grid{display:block}
+    .stage-card{height:calc(100dvh - 172px);min-height:520px}
+    .topbar{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .wallet{grid-column:span 2;padding:5px 11px 5px 7px}
+    .wallet .dot{width:24px;height:24px}
+    .wallet small{display:inline;margin-right:8px}
+    .pill{justify-content:center}
+    .sim-badge{grid-column:span 2;text-align:center}
+    .dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:5px;left:8px;bottom:8px}
+    .dpad button{font-size:20px;opacity:.92}
+    .toast{font-size:13px;padding:7px 12px}
+    .side{overflow:visible;margin-top:14px}
+    .topbar{gap:7px}
+    .wallet{padding:6px 11px 6px 8px}
+    .pill{padding:6px 11px;font-size:14px}
+  }
+  @media(max-width:640px){
+    .counters{grid-template-columns:repeat(4,1fr);gap:5px}
+    .counter small{font-size:9px;letter-spacing:0;white-space:normal;line-height:1.3;min-height:23px}
+    .counter b{font-size:13.5px}
+    .location-bar .loc-map{display:none}
+    .location-bar span{font-size:12.5px;padding:4px 9px}
+    .stage-actions button{flex:1 1 30%;font-size:13.5px}
+    .controls-hint{font-size:12.5px}
+    .sim-badge{font-size:11.5px}
+    .wallet b{font-size:15px;white-space:nowrap}
+    .wallet small{font-size:10px}
+  }
+  @media(pointer:coarse){
+    .dpad{display:grid}
+    .stage-actions button{min-height:52px}
+    .tabs button{min-height:52px}
+    .conv-all{min-height:48px}
+  }
+
+  /* ===== Coletor + correções de sobreposição (celular) ===== */
+  .dpad{display:none!important}
+  .collector-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 11px;flex:none}
+  .collector-bar span{background:#2b230d;border:2px solid #8a6d1f;color:var(--yellow);
+    border-radius:999px;padding:5px 13px;font-weight:700;font-size:13.5px;line-height:1.35}
+  .collector-bar #collectorTimer{background:#171238;border-color:var(--line);color:var(--ink);
+    font-variant-numeric:tabular-nums}
+  .collector-bar #collectorTimer.urgent{border-color:var(--red);color:var(--red);background:#33121c}
+  .collector-bar #collectorDist{background:#171238;border-color:var(--line);color:var(--muted);font-weight:600}
+  .deliver-btn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;
+    width:max-content;max-width:calc(100% - 24px);white-space:normal;line-height:1.35;text-align:center;
+    background:linear-gradient(180deg,#ffe27a,var(--yellow));color:#4a3200;border:0;border-radius:14px;
+    padding:13px 20px;font-weight:700;font-size:16px;box-shadow:0 6px 0 #b97e0e;min-height:52px}
+  .deliver-btn:active{transform:translateX(-50%) translateY(3px);box-shadow:0 3px 0 #b97e0e}
+  .deliver-btn[hidden]{display:none}
+  /* resumo/aviso: rola por dentro, nunca corta nem vaza do mapa */
+  .overlay{place-items:initial;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px;
+    background:rgba(13,10,36,.88)}
+  .overlay.show{display:flex}
+  .overlay>div{margin:auto;width:100%;max-width:580px}
+  .overlay h2{overflow-wrap:break-word}
+  .overlay .summary{overflow-wrap:break-word}
+  .tabpage h2{line-height:1.75;margin-bottom:10px;overflow-wrap:break-word}
+  .counter small{white-space:normal;line-height:1.3;overflow:visible;text-overflow:clip}
+  .tabs button{line-height:1.3;overflow-wrap:break-word}
+  @media(max-width:920px){
+    .wrap{height:auto;min-height:100dvh}
+    .grid{display:block}
+    /* o card cresce com o conteúdo: nada vaza por cima das abas */
+    .stage-card{height:auto;min-height:0}
+    .stage{flex:none;height:min(54dvh,520px);min-height:330px}
+    .tabs{position:static}
+    .side{overflow:visible;margin-top:16px}
+    .stage-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .stage-actions button{flex:none;min-width:0;width:100%}
+    #finishBtn{grid-column:1/-1;order:-1}
+    .controls-hint{margin-top:10px}
+    .collector-bar{margin-bottom:9px}
+    .collector-bar span{font-size:12.5px;padding:4px 10px}
+    .location-bar{flex-wrap:wrap;overflow:visible}
+    .overlay{padding:14px 12px}
+    .overlay h2{font-size:15px}
+    .overlay .summary{font-size:15.5px;line-height:1.6}
+    .big-btn{padding:12px 16px;font-size:15px}
+    .deliver-btn{bottom:10px;font-size:15px;padding:12px 16px}
+  }
+  @media(max-width:640px){
+    .tabs button{font-size:13px;padding:12px 2px}
+    .tabpage{padding:14px 12px}
+    .tabpage h2{font-size:12px}
+    .pebble-row{gap:9px;padding:9px 10px}
+    .pebble-row canvas{width:38px;height:38px}
+    .pebble-row .name{font-size:15px}
+    .pebble-row .worth b{font-size:14.5px}
+    .collector-bar span{flex:1 1 auto;text-align:center}
+    .collector-bar #collectorTimer,.collector-bar #collectorDist{flex:1 1 42%}
+    .stage{height:min(50dvh,460px);min-height:310px}
+  }
+
+  /* ===== Trava de rolagem no touch + Zuanshi laranja brilhando =====
+     Com o jogo rodando, o dedo dentro do mapa só mexe no jogo: o canvas e o
+     botão de entregar têm touch-action:none e, enquanto o toque está ativo,
+     a página fica travada (html/body.game-touch-locked). Para rolar a página
+     é preciso pausar: a tela de pausa aceita pan-y e encadeia a rolagem. */
+  :root{--r-lendario:#ff9f2e}
+  html.game-touch-locked,body.game-touch-locked{overflow:hidden!important;overscroll-behavior:none}
+  .stage{touch-action:auto}
+  canvas#game,.deliver-btn{touch-action:none;-webkit-touch-callout:none}
+  .overlay,.overlay>div{touch-action:pan-y}
+  .pause-overlay,#overlay,#collectorNotice{overscroll-behavior:auto}
+  .pebble-row.lendario{border-color:#ff8c1a;background:#33200d;box-shadow:0 0 18px rgba(255,140,26,.30)}
+  .rar-lendario,.rar.lendario{color:#ff9f2e}
+  .ghost-hero.rar-b-lendario{border-color:#ff8c1a;box-shadow:0 0 32px rgba(255,140,26,.50)}
+
+  /* ===== Correção: nada sobreposto no rodapé =====
+     A página não fica mais presa em 100dvh: se a tela for baixa, ela rola
+     em vez de espremer botões, instruções e rodapé um por cima do outro. */
+  .wrap{height:auto;min-height:100dvh}
+  .stage-actions{flex:none;position:relative;z-index:1}
+  .stage-actions button{line-height:1.35;white-space:normal;overflow-wrap:break-word}
+  .controls-hint{flex:none;position:relative;z-index:1;clear:both;
+    margin-top:14px;padding:2px 4px 4px;line-height:1.75;overflow-wrap:break-word}
+  .controls-hint kbd{display:inline-block;margin:0 1px 2px;line-height:1.5;vertical-align:baseline}
+  .foot{flex:none;position:relative;z-index:1;clear:both;
+    margin-top:16px;padding:10px 8px 6px;line-height:1.75;overflow-wrap:break-word}
+  @media(min-width:921px){
+    /* Sem altura fixa na grade: o card do jogo cresce com botões +
+       instruções e o rodapé vem sempre depois, sem vazamento.
+       O mapa tem altura própria e o painel lateral rola por dentro. */
+    .grid{flex:none;height:auto;min-height:0;align-items:start}
+    .stage-card{height:auto;overflow:visible}
+    .stage{flex:none;height:clamp(360px,50dvh,560px);min-height:340px}
+    .side{max-height:calc(100dvh - 120px);min-height:560px;overflow-y:auto}
+  }
+  @media(max-width:920px){
+    .grid{height:auto;min-height:0}
+    .stage-actions{gap:10px}
+    .stage-actions button{min-height:54px}
+    .controls-hint{margin-top:12px;line-height:1.75}
+    .foot{margin-top:14px;line-height:1.75}
+  }
+
+  /* ===== Sem barra de rolagem: tudo cabe na tela =====
+     A página fica travada em 100dvh. Topo, contadores (pedrinhas p/
+     entregar, saldos), localização/coletor, botões, instruções e rodapé
+     são faixas finas; o mapa é flexível e ocupa o que sobra. A única
+     rolagem é interna, dentro da aba do painel lateral (sem barra
+     visível) e das telas de aviso sobre o mapa. */
+  html,body{height:100%;overflow:hidden}
+  body{min-height:0;padding-bottom:0}
+  .wrap{max-width:1500px;height:100dvh;max-height:100dvh;overflow:hidden;
+    display:flex;flex-direction:column;gap:6px;
+    padding:8px 10px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .topbar{flex:none;flex-wrap:nowrap;margin:0;gap:8px}
+  .wallet{padding:4px 11px 4px 5px;border-radius:11px;gap:7px;min-width:0;box-shadow:none}
+  .wallet .dot{width:24px;height:24px;border-radius:7px;font-size:13px}
+  .wallet small{display:inline;font-size:10px;margin-right:7px}
+  .wallet b{font-size:13.5px;white-space:nowrap}
+  .pill{padding:4px 11px;font-size:13.5px;white-space:nowrap;box-shadow:none}
+  .sim-badge{margin-left:auto;font-size:11.5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .grid{flex:1;min-height:0;height:auto;gap:10px;align-items:stretch}
+  .stage-card{min-height:0;height:auto;padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+  /* contadores finos: rótulo e valor na mesma linha */
+  .counters{flex:none;margin:0;gap:6px}
+  .counter{display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 8px;border-radius:10px}
+  .counter small{font-size:10px;text-align:left;line-height:1.25}
+  .counter b{font-size:15px;line-height:1.15}
+  /* localização + coletor numa linha só */
+  .info-row{display:flex;gap:6px;flex:none;min-width:0}
+  .location-bar,.collector-bar{margin:0;flex-wrap:nowrap;overflow:hidden;gap:5px;min-width:0}
+  .location-bar{flex:0 1 auto}
+  .collector-bar{flex:1;justify-content:flex-end}
+  .location-bar span,.collector-bar span{padding:3px 10px;font-size:12px;line-height:1.45;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .location-bar .loc-map{margin-left:0}
+  #collectorTimer{flex:none}
+  .stage{flex:1;min-height:0;height:auto}
+  .stage-actions{flex:none;margin:0;gap:7px;flex-wrap:nowrap}
+  .stage-actions button{flex:1;min-width:0;width:auto;min-height:42px;padding:6px 8px;font-size:13.5px;line-height:1.25}
+  #finishBtn{flex:1.35;order:0}
+  .controls-hint{flex:none;margin:0;padding:0;font-size:12px;line-height:1.5;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hint-touch{display:none}
+  /* painel lateral: abas fixas, lista rola por dentro sem barra visível */
+  .side{min-height:0;height:auto;max-height:none;margin:0;display:flex;flex-direction:column;overflow:hidden}
+  .tabs{flex:none;position:static}
+  .tabs button{min-height:40px;padding:8px 4px;font-size:14px}
+  .tabpage{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:12px 14px;scrollbar-width:none}
+  .tabpage::-webkit-scrollbar,.overlay::-webkit-scrollbar{display:none}
+  .overlay{scrollbar-width:none}
+  .tabpage h2{font-size:12px;line-height:1.6;margin:0 0 5px}
+  .tabpage .sub{font-size:13px;line-height:1.5;margin-bottom:10px}
+  .pebble-row{padding:7px 10px;margin-bottom:7px;gap:10px}
+  .pebble-row canvas{width:36px;height:36px}
+  .pebble-row .name{font-size:14.5px}
+  .pebble-row .desc{font-size:12px}
+  .session-total{padding:9px 12px;margin-top:9px}
+  .convert{padding:11px;margin-top:9px}
+  .foot{flex:none;margin:0;padding:0;font-size:11.5px;line-height:1.45;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .location-bar .loc-map,.collector-bar .collector-note{display:none}
+  @media(pointer:coarse){
+    .hint-desktop{display:none}
+    .hint-touch{display:inline}
+    .stage-actions button{min-height:46px}
+    .tabs button{min-height:42px}
+  }
+  @media(max-width:920px){
+    .wrap{padding:6px 7px calc(5px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:5px}
+    .topbar{display:flex;gap:5px}
+    .wallet{padding:3px 9px 3px 4px}
+    .wallet small{display:none}
+    .wallet b{font-size:12.5px}
+    /* saldos já estão nos contadores: as pílulas duplicadas somem */
+    .topbar .pill{display:none}
+    .topbar .sim-badge{display:inline-flex;font-size:10.5px;padding:4px 8px}
+    .grid{display:flex;flex-direction:column;gap:7px}
+    .stage-card{flex:1 1 auto;padding:7px;gap:5px}
+    .side{flex:0 0 clamp(140px,23dvh,210px)}
+    .counters{gap:4px}
+    .counter{flex-direction:column;gap:0;padding:3px 2px}
+    .counter small{font-size:8.8px;text-align:center;line-height:1.25;min-height:0;white-space:nowrap}
+    .counter b{font-size:14px}
+    /* localização e coletor em duas linhas curtas, tudo legível */
+    .info-row{flex-direction:column;gap:4px}
+    .location-bar,.collector-bar{flex:none;justify-content:flex-start}
+    .collector-bar span{flex:none;text-align:left}
+    .collector-bar #collectorTimer{flex:none}
+    .collector-bar #collectorDist{flex:1 1 auto}
+    .location-bar span,.collector-bar span{font-size:11px;padding:3px 8px}
+    .stage-actions{display:flex;gap:5px}
+    .stage-actions button{flex:1;min-height:46px;padding:5px 2px;font-size:11px;line-height:1.2;
+      overflow-wrap:normal;word-break:normal}
+    #goConvertBtn{flex:1.2}
+    #finishBtn{flex:1.5}
+    .controls-hint{font-size:11px}
+    .hint-desktop{display:none}
+    .hint-touch{display:inline}
+    .tabs button{min-height:38px;padding:7px 2px;font-size:13px}
+    .tabpage{padding:10px 11px}
+    .foot{font-size:10.5px}
+  }
+  /* celular deitado / tela bem baixa: jogo e painel lado a lado */
+  /* escolha de raridade (primeira aba) */
+  .tabs{grid-template-columns:1.3fr .85fr 1fr}
+  .tabs button{line-height:1.3}
+  .rarity-current{display:flex;flex-wrap:wrap;gap:7px 10px;align-items:center;
+    background:#171238;border:2px solid var(--line);border-radius:14px;
+    padding:10px 13px;margin-bottom:12px;font-size:14px}
+  .rarity-current span:last-child{color:var(--muted);font-weight:600}
+  .rarity-list{display:grid;gap:9px}
+  .rarity-card{background:#171238;border:2px solid var(--line);border-radius:15px;padding:11px 12px}
+  .rarity-card.rar-card-comum{border-color:#565d8a}
+  .rarity-card.rar-card-incomum{border-color:#1e7a5c}
+  .rarity-card.rar-card-raro{border-color:#1e6f9e}
+  .rarity-card.rar-card-epico{border-color:#b83a92;box-shadow:0 0 18px rgba(255,122,217,.22)}
+  .rarity-card.rar-card-lendario{border-color:#ff8c1a;box-shadow:0 0 22px rgba(255,140,26,.32)}
+  .rarity-card.current{outline:2px solid var(--yellow);outline-offset:-2px}
+  .rarity-card .rhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:5px}
+  .rarity-card .rhead .rar-badge{font-size:13px;padding:3px 12px}
+  .rarity-card .rchance{margin-left:auto;color:var(--muted);font-size:12.5px;font-weight:600}
+  .rarity-card .rcurrent{color:var(--yellow);font-size:12.5px;font-weight:700}
+  .rarity-card .rgrades{font-weight:700;font-size:14.5px;line-height:1.5}
+  .rarity-card .rfx{color:var(--muted);font-size:13.5px;line-height:1.55;margin:2px 0 10px}
+  .rarity-card .rfx b{color:var(--ink)}
+  .rarity-card button{width:100%;min-height:48px;border-radius:11px;font-weight:700;font-size:15px;
+    background:var(--panel2);color:var(--ink);border:2px solid var(--line)}
+  .rarity-card button:active{transform:translateY(2px)}
+  .rarity-card.current button{background:linear-gradient(180deg,#7dffd2,var(--mint));
+    color:#0c2b1e;border-color:#1e9e72}
+  .rarity-card button:disabled{cursor:default;transform:none}
+  @media(max-height:540px){
+    .topbar,.foot,.controls-hint{display:none}
+    .grid{display:flex;flex-direction:row;gap:7px}
+    .stage-card{flex:1.7 1 0}
+    .side{flex:1 1 0}
+    .counter{flex-direction:row;gap:6px;padding:3px 6px}
+    .counter small{font-size:9px}
+    .counter b{font-size:14px}
+    .stage-actions button{min-height:38px;font-size:12px}
+  }
+
+  /* ===== Recolher o painel lateral (impressão de tela cheia) =====
+     O botão fica no canto superior direito do mapa e continua visível
+     com o painel recolhido, para mostrar de volta. Recolhido, o jogo
+     ocupa a largura inteira da tela (sem o teto de 1500px) e, no
+     celular, também a altura que era do painel de baixo. O canvas se
+     ajusta sozinho pelo ResizeObserver. */
+  .side-toggle{position:absolute;top:10px;right:10px;z-index:10;
+    background:linear-gradient(180deg,#ff4d4d,#d90429);color:#fff;border:2px solid #ffb3b3;
+    border-radius:999px;padding:7px 15px;font-weight:700;font-size:13.5px;line-height:1.3;
+    box-shadow:0 4px 0 #7f1d1d,0 0 16px rgba(255,45,45,.55);min-height:40px;touch-action:manipulation;white-space:nowrap}
+  .side-toggle:hover{background:linear-gradient(180deg,#ff6b6b,#e11d2e)}
+  .side-toggle:active{transform:translateY(2px);box-shadow:0 2px 0 #7f1d1d,0 0 16px rgba(255,45,45,.55)}
+  .side-toggle .chev{color:#ffe27a;font-size:15px}
+  /* o aviso do topo desce para não ficar embaixo do botão */
+  .toast{top:58px}
+  .wrap.side-collapsed{max-width:none}
+  .wrap.side-collapsed .side{display:none}
+  .wrap.side-collapsed .grid{grid-template-columns:minmax(0,1fr)}
+  @media(max-width:920px){
+    .side-toggle{top:8px;right:8px;font-size:12.5px;padding:6px 12px;min-height:38px}
+  }
+  @media(pointer:coarse){.side-toggle{min-height:44px}}
+
+  /* ===== Outros jogadores simulados (disputa) ===== */
+  .rivals-hud{position:absolute;left:10px;top:10px;z-index:6;pointer-events:none;
+    background:rgba(13,10,36,.88);border:2px solid var(--line);border-radius:14px;
+    padding:7px 11px 8px;min-width:172px;max-width:min(62vw,240px)}
+  .rivals-hud[hidden]{display:none}
+  .rivals-hud h3{margin:0 0 4px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--yellow)}
+  .rivals-hud .rrow{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;
+    line-height:1.5;white-space:nowrap}
+  .rivals-hud .rrow .pos{color:var(--muted);width:15px;text-align:right;flex:none}
+  .rivals-hud .rrow .rname{overflow:hidden;text-overflow:ellipsis}
+  .rivals-hud .rrow .rscore{margin-left:auto;color:var(--yellow);font-variant-numeric:tabular-nums}
+  .rivals-hud .rrow.me{color:var(--mint)}
+  .rivals-hud .rrow.me .rscore{color:var(--mint)}
+  .rivals-hud .rfoot{color:var(--muted);font-size:10.5px;margin-top:3px;line-height:1.4}
+  /* aviso desce para a parte de baixo do mapa, sem cobrir o ranking;
+     o combo fica no canto superior direito, abaixo do botão do painel */
+  .toast{top:auto;bottom:82px}
+  .combo{left:auto;right:12px;top:58px}
+  @media(max-width:920px){
+    .rivals-hud{left:8px;top:8px;min-width:142px;max-width:52vw;padding:6px 9px 7px}
+    .rivals-hud h3{font-size:10px}
+    .rivals-hud .rrow{font-size:11.5px;line-height:1.45}
+    .rivals-hud .rfoot{display:none}
+    .toast{bottom:76px;font-size:12.5px;max-width:88%}
+    .combo{right:10px;top:54px}
+  }
+  .rivals-box{background:#171238;border:2px solid #8a6d1f;border-radius:15px;
+    padding:12px 13px;margin-bottom:14px}
+  .rivals-box h3{margin:0 0 4px;font-size:15.5px}
+  .rivals-box p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 10px}
+  .rivals-box p b{color:var(--ink)}
+  .rival-count{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:11px}
+  .rival-count button{min-height:46px;border-radius:11px;font-weight:700;font-size:14px;
+    background:var(--panel2);color:var(--ink);border:2px solid var(--line);padding:6px 2px;line-height:1.25}
+  .rival-count button[aria-pressed="true"]{background:linear-gradient(180deg,#ffe27a,var(--yellow));
+    color:#4a3200;border-color:#b97e0e}
+  .rival-ranking .rrow{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;
+    background:rgba(13,10,36,.55);margin-bottom:5px;font-size:13.5px;font-weight:600}
+  .rival-ranking .rrow .pos{color:var(--muted);width:18px;text-align:right;flex:none}
+  .rival-ranking .rrow .rmeta{color:var(--muted);font-size:12px;font-weight:600}
+  .rival-ranking .rrow .rscore{margin-left:auto;color:var(--yellow);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rival-ranking .rrow.me{outline:2px solid #1e7a5c;color:var(--mint)}
+  .rival-ranking .rrow.me .rscore{color:var(--mint)}
+  .rival-ranking .rempty{color:var(--muted);font-size:13.5px;line-height:1.55}
+
+  /* ===== Fechar a aba da esquerda (disputa/rivais) =====
+     O × no canto da caixinha esconde o ranking e deixa só um botão
+     pequeno no mesmo canto para mostrar de volta (tecla R também). */
+  .rivals-hud h3{padding-right:40px}
+  .rivals-close{position:absolute;top:5px;right:5px;pointer-events:auto;
+    width:34px;height:34px;min-height:34px;padding:0;line-height:1;
+    background:rgba(48,35,107,.92);color:var(--ink);border:2px solid var(--line);
+    border-radius:10px;font-size:19px;font-weight:700;touch-action:manipulation}
+  .rivals-close:active{transform:translateY(2px)}
+  .rivals-show{position:absolute;left:10px;top:10px;z-index:6;
+    background:rgba(38,27,87,.92);color:var(--ink);border:2px solid var(--line);
+    border-radius:999px;padding:7px 14px;font-weight:700;font-size:13.5px;line-height:1.3;
+    box-shadow:0 4px 0 rgba(0,0,0,.35);min-height:40px;touch-action:manipulation;white-space:nowrap}
+  .rivals-show:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .rivals-show .chev{color:var(--mint);font-size:15px}
+  .rivals-show[hidden]{display:none}
+  @media(max-width:920px){
+    .rivals-show{left:8px;top:8px;font-size:12.5px;padding:6px 12px;min-height:38px}
+  }
+  @media(pointer:coarse){
+    .rivals-close{width:40px;height:40px;min-height:40px}
+    .rivals-hud h3{padding-right:46px}
+    .rivals-show{min-height:44px}
+  }
+
+  /* ===== Sem barra de cima: mapa maior =====
+     A faixa "conta interna / Spectre / saldo interno / simulado" saiu
+     (os saldos continuam nos contadores acima do mapa) e a linha de
+     localização/coletor virou uma caixinha bem pequena dentro do jogo,
+     no canto inferior esquerdo, sem cobrir o minimapa. A altura que
+     sobrou vai toda para o quadrado do mapa. */
+  .map-info{position:absolute;left:10px;bottom:10px;z-index:6;pointer-events:none;
+    display:flex;flex-wrap:wrap;gap:1px 9px;align-items:baseline;
+    max-width:min(calc(100% - 190px),520px);
+    background:rgba(13,10,36,.78);border:1.5px solid var(--line);border-radius:10px;
+    padding:4px 10px 5px;font-size:11.5px;line-height:1.5;font-weight:600}
+  .map-info span{white-space:nowrap}
+  .map-info #locArea{color:var(--mint);font-weight:700}
+  .map-info #locParcel{color:var(--cyan);font-weight:700}
+  .map-info #locCoords{color:var(--muted);font-variant-numeric:tabular-nums}
+  .map-info #collectorTimer{color:var(--yellow);font-variant-numeric:tabular-nums}
+  .map-info #collectorDist{color:var(--muted)}
+  @media(max-width:920px){
+    .map-info{left:8px;bottom:8px;font-size:10.5px;padding:3px 8px 4px;
+      max-width:calc(100% - 132px);gap:0 7px}
+  }
+
+  /* ===== Celular detectado: interface compacta =====
+     Tela estreita com toque entra automaticamente neste modo, sem
+     botão de configuração. Dica flutuante, entrega, disputa/rivais,
+     contadores, botões e painel diminuem para sobrar mapa. */
+  @media(max-width:700px){
+    .wrap{padding:4px 5px calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:4px}
+    .grid{gap:5px}
+    .stage-card{padding:5px;gap:4px;border-radius:14px}
+    .counters{gap:3px}
+    .counter{padding:2px 1px;border-radius:8px}
+    .counter small{font-size:7.8px;line-height:1.15}
+    .counter b{font-size:12.5px;line-height:1.1}
+    .stage{border-width:2px;border-radius:11px}
+    .rivals-hud{left:6px;top:6px;min-width:108px;max-width:43vw;
+      padding:4px 7px 5px;border-width:1.5px;border-radius:10px}
+    .rivals-hud h3{font-size:8.5px;margin-bottom:2px;padding-right:30px}
+    .rivals-hud .rrow{gap:4px;font-size:9.8px;line-height:1.32}
+    .rivals-hud .rrow .pos{width:12px}
+    .rivals-close{top:3px;right:3px;width:28px;height:28px;min-height:28px;
+      border-width:1.5px;border-radius:8px;font-size:15px}
+    .rivals-show{left:6px;top:6px;font-size:10.5px;padding:4px 9px;min-height:32px}
+    .side-toggle{top:6px;right:6px;font-size:10.5px;padding:4px 9px;min-height:32px}
+    .side-toggle .chev{font-size:12px}
+    .combo{right:7px;top:43px;font-size:10px;padding:3px 8px;border-width:1.5px}
+    .toast{bottom:52px;max-width:82%;font-size:10.8px;line-height:1.28;
+      padding:5px 9px;border-width:1.5px;border-radius:13px}
+    .deliver-btn{bottom:7px;max-width:88%;font-size:12.5px;line-height:1.25;
+      padding:7px 11px;min-height:38px;border-radius:11px;box-shadow:0 4px 0 #b97e0e}
+    .map-info{left:6px;bottom:6px;max-width:calc(100% - 118px);
+      font-size:9px;line-height:1.35;padding:2px 6px 3px;border-radius:8px;gap:0 6px}
+    .stage-actions{gap:4px}
+    .stage-actions button{min-height:36px;padding:3px 1px;font-size:9.8px;line-height:1.15;border-radius:9px}
+    .controls-hint{font-size:9.8px;line-height:1.3}
+    .side{flex-basis:clamp(112px,20dvh,176px);border-radius:14px}
+    .tabs button{min-height:33px;padding:5px 1px;font-size:11.5px}
+    .tabpage{padding:8px 9px}
+    .tabpage h2{font-size:10.5px;margin-bottom:3px}
+    .tabpage .sub{font-size:11.5px;line-height:1.4;margin-bottom:7px}
+    .overlay{padding:10px 9px}
+    .overlay h2{font-size:13px;margin-bottom:7px}
+    .overlay .summary{font-size:13px;line-height:1.45;margin-bottom:10px}
+    .big-btn{padding:9px 13px;font-size:13px;border-radius:11px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="grid">
+    <!-- ============ GAME ============ -->
+    <section class="stage-card" aria-label="Mapa de coleta">
+      <div class="counters">
+        <div class="counter stones" id="counterStones">
+          <small>◆ P/ entregar</small><b id="hudStones">0</b>
+        </div>
+        <div class="counter value" id="counterValue">
+          <small>A entregar</small><b id="hudValue">0</b>
+        </div>
+        <div class="counter internal" id="counterInternal">
+          <small>Saldo interno</small><b id="hudInternal">0</b>
+        </div>
+        <div class="counter spectre" id="counterSpectre">
+          <small>Saldo Spectre</small><b id="hudSpectre">40</b>
+        </div>
+      </div>
+
+      <div class="stage">
+        <canvas id="game" width="720" height="720" tabindex="0" autofocus aria-label="Mapa gigante de Spectria, 4.320 por 4.320 metros, com 36 parcelas e 9 áreas: a câmera segue o seu Spectrim enquanto ele coleta as pedrinhas coloridas. Use WASD ou as setas do teclado para andar"></canvas>
+        <div class="map-info" aria-live="off">
+          <span id="locArea">Praça do Cristal</span>
+          <span id="locParcel">Parcela D4</span>
+          <span id="locCoords">216 m · 242 m</span>
+          <span id="collectorTimer">Entrega a qualquer momento</span>
+          <span id="collectorDist">Colete e leve ao coletor mais próximo</span>
+        </div>
+        <div class="combo" id="comboBadge">Combo ×2</div>
+        <div class="rivals-hud" id="rivalsHud" aria-label="Disputa com outros jogadores simulados"></div>
+        <button class="rivals-show" id="rivalsShowBtn" type="button" hidden aria-expanded="false" aria-controls="rivalsHud" title="Mostrar a aba da disputa de novo (tecla R)">Disputa <span class="chev" aria-hidden="true">»</span></button>
+        <button class="side-toggle" id="sideToggleBtn" type="button" aria-expanded="true" aria-controls="sidePanel" title="Recolher o painel lateral e ver o jogo em tela cheia (tecla F)">Recolher painel <span class="chev" aria-hidden="true">»</span></button>
+        <div class="overlay pause-overlay" id="pauseOverlay" role="dialog" aria-label="Jogo pausado">
+          <div>
+            <span class="sim-line">Teste simulado · sem dinheiro real</span>
+            <h2>PAUSADO</h2>
+            <p class="controls-box"><b>Computador:</b> WASD ou setas para andar (o mouse não movimenta) · P ou Esc pausa<br>
+            <b>Celular:</b> arraste o dedo no mapa (joystick touch) · a velocidade máxima é igual à das setas no computador<br><b>Tela:</b> o jogo cabe na tela, sem rolagem da página; só a lista do painel lateral rola por dentro. Com o jogo rodando, o toque dentro do mapa só mexe no jogo.<br><b>Painel lateral:</b> o botão “Recolher painel” no canto do mapa (ou a tecla F) esconde a barra da direita para ver o jogo em tela cheia; “Mostrar painel” traz de volta<br><b>Aba da esquerda (disputa):</b> o × no canto da caixinha “Disputa · rivais” (ou a tecla R) fecha o ranking da esquerda; o botão “Disputa »” que fica no mesmo canto mostra de volta<br><b>Outros jogadores (teste):</b> rivais simulados coletam as mesmas pedrinhas, cada um com sua raridade e ímã — o anel tracejado mostra o alcance do ímã de cada um e as linhas tracejadas mostram quem está puxando cada pedrinha. Ímã maior puxa de mais longe e mais forte; na disputa pela mesma pedrinha, vence o puxão mais forte. A quantidade de rivais (0, 4, 8 ou 12) muda na aba “Escolha sua raridade”, onde também fica o ranking da disputa<br><b>Coletores (teste):</b> há um coletor sempre ativo no centro de cada uma das 9 áreas — entregue a qualquer momento, sem esperar o ciclo. No jogo real vale o ciclo de 10 minutos: sem entrega, as pedrinhas ficam para o dono da terra</p>
+            <div class="btn-row2">
+              <button class="big-btn" id="resumeBtn">Continuar jogando</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <button class="deliver-btn" id="deliverBtn" type="button" hidden>Entregar ao coletor</button>
+        <div class="overlay" id="collectorNotice" role="dialog" aria-label="Aviso do coletor">
+          <div>
+            <h2 id="noticeTitle">COLETOR</h2>
+            <p class="summary" id="noticeText"></p>
+            <div class="btn-row2">
+              <button class="big-btn" id="noticeBtn" type="button">Entendi, continuar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlay">
+          <div>
+            <h2>COLETA ENCERRADA!</h2>
+            <p class="summary" id="summaryText"></p>
+            <div class="btn-row2">
+              <button class="big-btn" id="newSessionBtn">Nova coleta</button>
+              <button class="big-btn alt" id="keepGoingBtn">Continuar esta</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-actions">
+        <button class="pause-btn" id="pauseBtn" aria-pressed="false">❚❚ Pausar</button>
+        <button class="finish-btn" id="finishBtn" title="Encerrar coleta e ver o total">Encerrar e ver total</button>
+        <button class="plain-btn" id="goConvertBtn" title="Converter saldo interno para Spectre">Converter</button>
+        <button class="plain-btn" id="plazaBtn" title="Voltar à praça central">Praça central</button>
+        <button class="plain-btn" id="soundBtn" aria-pressed="true">Som: ligado</button>
+      </div>
+
+      <p class="controls-hint"><span class="hint-desktop">Clique no mapa e use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas p/ andar · <kbd>P</kbd>/<kbd>Esc</kbd> pausa · entregue ao coletor ◆ dourado</span><span class="hint-touch">Arraste o dedo no mapa p/ andar · entregue ao ◆ dourado</span></p>
+
+    </section>
+
+    <!-- ============ SIDE PANEL ============ -->
+    <aside class="side" id="sidePanel" aria-label="Painel lateral">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="rarity">Escolha sua raridade</button>
+        <button role="tab" aria-selected="false" data-tab="pebbles">Pedrinhas</button>
+        <button role="tab" aria-selected="false" data-tab="ghost">Meu Spectrim</button>
+      </div>
+
+      <div class="tabpage show" id="tab-rarity">
+        <h2>ESCOLHA SUA RARIDADE</h2>
+        <p class="sub">Toque numa raridade para aplicar <b>na hora</b> ao seu Spectrim ativo e testar a diferença no mapa. <b>Não custa Spectre</b> nesta versão de teste: o nome do Spectrim continua o mesmo, e a aura, a velocidade e o ímã mudam conforme a raridade escolhida.</p>
+        <div class="rarity-current" id="rarityCurrent"></div>
+        <div class="rivals-box">
+          <h3>Outros jogadores no mapa (simulados)</h3>
+          <p>Rivais controlados pelo jogo coletam as <b>mesmas pedrinhas</b> que você, cada um com sua raridade, velocidade e <b>ímã</b> — e entregam ao coletor igual a você. Quem tem o <b>ímã maior começa a puxar de mais longe</b> e, na mesma distância, <b>puxa mais forte</b>: se dois puxam a mesma pedrinha, ela vai para o puxão mais forte. O anel tracejado ao redor de cada rival mostra o alcance do ímã dele; compare com o seu e troque a sua raridade para sentir a disputa mudar.</p>
+          <div class="rival-count" role="group" aria-label="Quantidade de outros jogadores simulados">
+            <button type="button" data-rival-count="0" aria-pressed="false">Sozinho</button>
+            <button type="button" data-rival-count="4" aria-pressed="false">4 rivais</button>
+            <button type="button" data-rival-count="8" aria-pressed="true">8 rivais</button>
+            <button type="button" data-rival-count="12" aria-pressed="false">12 rivais</button>
+          </div>
+          <div class="rival-ranking" id="rivalRanking" aria-live="off"></div>
+        </div>
+        <div class="rarity-list" id="rarityList"></div>
+        <p class="msg" id="rarityMsg" role="status"></p>
+        <p class="sub" style="margin-top:10px">A raridade nasce da soma dos graus de <b>Velocidade</b> e <b>Ímã</b> (cada um de 1 a 5). Aqui, cada escolha usa graus iguais nos dois atributos, para comparar uma raridade com a outra de forma direta.</p>
+      </div>
+
+      <div class="tabpage" id="tab-pebbles">
+        <h2>PEDRINHAS POR RARIDADE</h2>
+        <p class="sub">As pedrinhas nascem espalhadas pelo mapa gigante de Spectria — 36 parcelas gigantes em 9 áreas, num mapa de 4.320 × 4.320 metros — e voltam a aparecer depois de coletadas. Cada raridade vale uma quantidade de <b>moeda interna</b>. As pedrinhas coletadas ficam <b>para entregar</b>: leve-as ao <b>coletor mais próximo</b> — nesta versão de teste há um coletor <b>sempre ativo no centro de cada uma das 9 áreas</b> (◆ dourado no minimapa, com seta e distância para o mais próximo) e a entrega funciona <b>a qualquer momento</b>, sem esperar o ciclo. Ao entregar, o valor entra no seu <b>saldo interno</b> (separado do Spectre) e o coletor paga a taxinha da Ronin para mandar/registrar as pedrinhas. O <b>ciclo de 10 minutos</b> continua aparecendo como regra do jogo real: nele, se o ciclo terminar sem entrega, as pedrinhas ficam para o <b>dono da terra</b> onde foram coletadas — no teste, isso não acontece.</p>
+        <div id="pebbleList"></div>
+        <div class="session-total">
+          <span>Para entregar ao coletor: <b id="sideStones">0</b> pedrinhas</span>
+          <span>Total a entregar: <b id="sideValue">0 interno</b></span>
+        </div>
+
+        <div class="convert" id="convertPanel">
+          <h3>Converter saldo interno → Spectre</h3>
+          <p class="csub">O <b>Spectre</b> é a moeda principal de Spectria. Na conversão, a casa fica com uma <b>taxa de 10%</b> e você recebe os outros <b>90%</b> em Spectre. Confira os valores antes de confirmar:</p>
+          <div class="conv-controls">
+            <input type="number" id="convAmount" min="0" step="1" value="0" aria-label="Quantidade de saldo interno para converter">
+            <input type="range" id="convRange" min="0" max="0" step="1" value="0" aria-label="Quantidade para converter">
+            <button class="conv-all" id="convAllBtn" type="button">Tudo</button>
+          </div>
+          <div class="conv-rows" aria-live="polite">
+            <div class="crow"><span>Valor bruto (saldo interno)</span><b id="convGross">0 interno</b></div>
+            <div class="crow fee"><span>Taxa da casa (10%)</span><b id="convFee">−0</b></div>
+            <div class="crow net"><span>Você recebe (90%)</span><b id="convNet">0 Spectre</b></div>
+          </div>
+          <button class="conv-btn" id="convertBtn" type="button" disabled>Converter para Spectre</button>
+          <p class="msg" id="convMsg" role="status"></p>
+          <p class="conv-note" id="convNote">Saldo interno disponível: 0 · Conversão simulada, sem blockchain nem dinheiro real.</p>
+        </div>
+
+        <div class="save-box" id="saveBox">
+          <h3>Guardar o progresso</h3>
+          <p class="ssub">Gere um código com seus saldos, coleção de Spectrins e Spectrim ativo, guarde onde quiser e cole aqui depois para restaurar — inclusive após recarregar a página.</p>
+          <textarea id="saveCode" rows="3" placeholder="Seu código de progresso aparece aqui. Para restaurar, cole um código e toque em Restaurar." aria-label="Código de progresso"></textarea>
+          <div class="save-btns">
+            <button type="button" class="primary" id="exportBtn">Gerar e copiar código</button>
+            <button type="button" id="importBtn">Restaurar código</button>
+            <button type="button" id="downloadBtn">Baixar arquivo</button>
+          </div>
+          <p class="msg" id="saveMsg" role="status"></p>
+        </div>
+        <ol class="howto">
+          <li><b>Explore o mapa gigante</b> com WASD/setas no computador ou o joystick touch no celular — a câmera segue você pelo mapa de 4.320 × 4.320 metros, entre as 36 parcelas gigantes e 9 áreas.</li>
+          <li><b>Olhe o minimapa</b> no canto do jogo: ele mostra onde você está, onde brilham as pedrinhas raras e os <b>◆ dourados dos 9 coletores</b> (o mais próximo fica com um anel branco).</li>
+          <li><b>Passe por cima das pedrinhas</b> para coletar. Elas ficam no contador <b>para entregar</b> até você levá-las ao coletor.</li>
+          <li><b>Caçe as raras</b>: a Hongbao épica vale 10 e a Zuanshi lendária vale 25 de saldo interno.</li>
+          <li><b>Entregue ao coletor mais próximo a qualquer momento</b> (no teste, os 9 coletores ficam sempre ativos, um no centro de cada área): o valor entra no saldo interno e ele paga a taxinha da Ronin do registro. No jogo real, a entrega tem o ciclo de 10 minutos — sem entrega nele, as pedrinhas ficam para o dono da terra.</li>
+          <li><b>Converta para Spectre</b> no painel acima: a casa fica com 10% e você recebe 90%.</li>
+          <li><b>Teste as raridades</b> na aba <b>Escolha sua raridade</b>: aplique Comum, Incomum, Raro, Épico ou Lendário ao Spectrim ativo e sinta a diferença de velocidade e de ímã no mapa.</li>
+          <li><b>Dispute com outros jogadores</b>: rivais simulados coletam as mesmas pedrinhas e entregam ao coletor igual a você. O anel tracejado ao redor de cada um é o alcance do ímã dele — ímã maior puxa de mais longe e mais forte, e na mesma pedrinha vence o puxão mais forte. Acompanhe o ranking no canto do mapa e ajuste a quantidade de rivais na aba <b>Escolha sua raridade</b>.</li>
+        </ol>
+      </div>
+
+      <div class="tabpage" id="tab-ghost">
+        <h2>MEU SPECTRIM · INVENTÁRIO INTERNO</h2>
+        <p class="sub">Cada Spectrim nasce com cor, raridade e dois atributos de grau 1 a 5: <b>Velocidade</b> (corre mais rápido) e <b>Ímã</b> (puxa as pedrinhas de mais longe). A soma dos graus define a raridade — de Comum a Lendário — e os atributos valem de verdade no mapa.</p>
+        <div class="ghost-hero" id="ghostHero">
+          <canvas id="ghostPortrait" width="128" height="128"></canvas>
+          <div>
+            <h3 id="ghostName">Pixelin</h3>
+            <div class="id" id="ghostId">Spectrim nº 0001 · cor Menta</div>
+            <div class="score"><span class="rar-badge" id="ghostRarity">Incomum</span></div>
+            <div class="id" id="ghostGrades" style="margin-top:7px"></div>
+          </div>
+        </div>
+        <div id="traits"></div>
+        <div class="ladder">
+          <h3>Raridades do Spectrim</h3>
+          <div id="rarityLadder"></div>
+          <p class="sub" style="margin-top:8px">Grau 5 de Velocidade = +45% de corrida. Grau 5 de Ímã = puxa pedrinhas de muito longe. Um Spectrim Lendário nasce com os dois atributos no grau 5.</p>
+        </div>
+        <h3 style="font-size:15px;margin:16px 0 4px">Sua coleção no inventário interno</h3>
+        <p class="inv-note">Os Spectrins ficam guardados na sua <b>conta interna do jogo</b>. Toque em <b>Usar</b> para trocar o Spectrim ativo. Enviar para uma carteira Ronin é uma etapa futura e opcional — nesta fase é tudo simulação, sem blockchain nem dinheiro real.</p>
+        <div class="collection" id="collection"></div>
+        <button class="summon" id="summonBtn">Invocar novo Spectrim (simulado) — 75 Spectre</button>
+        <p class="msg" id="ghostMsg" role="status"></p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+
+/* ================= pebble types ================= */
+var PEBBLES=[
+  {id:"musgo", rar:"comum", name:"Baishu", desc:"Cristal branco, a mais comum do mapa", value:1,  weight:44, main:"#dfe6ff", light:"#ffffff", dark:"#8f9ad6", glow:"rgba(220,228,255,.35)"},
+  {id:"brasa", rar:"incomum", name:"Zijing", desc:"Ametista roxa, aparece bastante", value:2,  weight:28, main:"#b06bff", light:"#e3c8ff", dark:"#7a33d6", glow:"rgba(176,107,255,.4)"},
+  {id:"gelo", rar:"raro",  name:"Feicui", desc:"Jade verde que brilha um pouco mais", value:5,  weight:17, main:"#3ddc84", light:"#a7f5c8", dark:"#1d9e57", glow:"rgba(61,220,132,.42)"},
+  {id:"nevoa", rar:"epico", name:"Hongbao", desc:"Rubi vermelho, vale a corrida", value:10, weight:8,  main:"#ff4d6d", light:"#ffb3c2", dark:"#c2183f", glow:"rgba(255,77,109,.5)"},
+  {id:"sol", rar:"lendario",   name:"Zuanshi", desc:"Cristal laranjinha que brilha no mapa inteiro", value:25, weight:3, main:"#ff9f2e", light:"#ffc46b", dark:"#c75b06", glow:"rgba(255,140,26,.68)"}
+];
+function pickPebbleType(){
+  var total=0,i; for(i=0;i<PEBBLES.length;i++) total+=PEBBLES[i].weight;
+  var r=Math.random()*total;
+  for(i=0;i<PEBBLES.length;i++){ r-=PEBBLES[i].weight; if(r<=0) return PEBBLES[i]; }
+  return PEBBLES[0];
+}
+
+/* ================= ghost identity ================= */
+var COLORS=[
+  {name:"Menta", body:"#c9ffe9", shade:"#7fe8c3", cheek:"#ffb3d9"},
+  {name:"Rosa chiclete", body:"#ffd3ec", shade:"#ff9ad2", cheek:"#ff8fb8"},
+  {name:"Azul céu", body:"#cdeaff", shade:"#84c9ff", cheek:"#ffb3d9"},
+  {name:"Lilás", body:"#e6d9ff", shade:"#b79aff", cheek:"#ff9ad2"},
+  {name:"Creme", body:"#fff3cf", shade:"#ffd98a", cheek:"#ffb08a"},
+  {name:"Dourado", body:"#ffe98a", shade:"#f5c542", cheek:"#ff9a7a"}
+];
+var NAMES=["Pixelin","Boozinho","Luminha","Véuzinho","Nuvinha","Sussurro","Pluminha","Ecozinho","Bolinha","Miragem"];
+
+/* raridades: comum, incomum, raro, épico, lendário.
+   A soma dos graus (Velocidade + Ímã, cada um de 1 a 5) define a raridade. */
+var RARITIES=[
+  {id:"comum",    label:"Comum",    chance:50, minTotal:2, maxTotal:3,  color:"#b7bde0"},
+  {id:"incomum",  label:"Incomum",  chance:28, minTotal:4, maxTotal:5,  color:"#5ff2c0"},
+  {id:"raro",     label:"Raro",     chance:14, minTotal:6, maxTotal:7,  color:"#5ad7ff"},
+  {id:"epico",    label:"Épico",    chance:6,  minTotal:8, maxTotal:9,  color:"#ff7ad9"},
+  {id:"lendario", label:"Lendário", chance:2,  minTotal:10,maxTotal:10, color:"#ff9f2e"}
+];
+function rarityById(id){ for(var i=0;i<RARITIES.length;i++) if(RARITIES[i].id===id) return RARITIES[i]; return RARITIES[0]; }
+function rarityFromTotal(total){
+  for(var i=0;i<RARITIES.length;i++)
+    if(total>=RARITIES[i].minTotal&&total<=RARITIES[i].maxTotal) return RARITIES[i];
+  return total>10?RARITIES[4]:RARITIES[0];
+}
+function rollRarity(){
+  var r=Math.random()*100, acc=0;
+  for(var i=0;i<RARITIES.length;i++){ acc+=RARITIES[i].chance; if(r<acc) return RARITIES[i]; }
+  return RARITIES[0];
+}
+function gradesForRarity(rar){
+  var total=rar.minTotal+Math.floor(Math.random()*(rar.maxTotal-rar.minTotal+1));
+  var lo=Math.max(1,total-5), hi=Math.min(5,total-1);
+  var vel=lo+Math.floor(Math.random()*(hi-lo+1));
+  return {velocidade:vel, ima:total-vel};
+}
+/* efeito de cada grau (1 a 5) */
+var SPEED_BY_GRADE=[0,0,0.10,0.20,0.32,0.45];      /* +45% no grau 5 */
+/* alcance do ímã por grau (valores definidos por Marcus):
+   comum 50, incomum 70, raro 100, épico 120, lendário 150. */
+var MAGNET_BY_GRADE=[0,50,70,100,120,150];
+function newGhost(forceColor,forceRarityId,forceGrades){
+  var rar=forceRarityId?rarityById(forceRarityId):rollRarity();
+  var grades=forceGrades||gradesForRarity(rar);
+  rar=rarityFromTotal(grades.velocidade+grades.ima);
+  var ci;
+  if(forceColor!=null) ci=forceColor;
+  else if(rar.id==="lendario") ci=5;                 /* lendário nasce dourado */
+  else ci=Math.floor(Math.random()*5);
+  return {name:NAMES[Math.floor(Math.random()*NAMES.length)],
+          id:1+Math.floor(Math.random()*9999), color:ci,
+          velocidade:grades.velocidade, ima:grades.ima,
+          total:grades.velocidade+grades.ima, rarity:rar};
+}
+
+/* ================= state ================= */
+var state={
+  spectre:40, internal:0, houseFees:0, totalConverted:0,
+  sound:true, playing:true,
+  sessionStones:0, sessionValue:0, byType:{},
+  combo:0, comboTimer:0, bestCombo:0,
+  ghost:newGhost(0,"incomum",{velocidade:2,ima:2}),
+  collection:[], activeIndex:0, paused:false, started:false,
+  cycleLeft:600, cycleWarned60:false, cycleWarned30:false, noticeOpen:false,
+  deliveredStones:0, deliveredValue:0, landOwnerStones:0, landOwnerValue:0
+};
+state.ghost.name="Pixelin"; state.ghost.id=1;
+state.collection=[state.ghost]; state.activeIndex=0;
+PEBBLES.forEach(function(p){ state.byType[p.id]={count:0,earned:0}; });
+
+/* atributos do Spectrim ativo: velocidade e ímã vêm dos graus (1 a 5) */
+function bonuses(){
+  return {speed:SPEED_BY_GRADE[state.ghost.velocidade],
+          magnet:MAGNET_BY_GRADE[state.ghost.ima], value:0};
+}
+
+/* ================= audio ================= */
+var actx=null;
+function beep(freq,dur,type,vol){
+  if(!state.sound) return;
+  try{
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended") actx.resume();
+    var o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||"square"; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.045,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+(dur||0.12));
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+(dur||0.12));
+  }catch(e){}
+}
+function collectSound(value){
+  var base=620+Math.min(value,25)*22;
+  beep(base,.09,"square",.04);
+  setTimeout(function(){beep(base*1.5,.12,"square",.04);},55);
+  if(value>=10) setTimeout(function(){beep(base*2,.18,"square",.045);},120);
+}
+function buySound(){ [660,880,1100].forEach(function(f,i){ setTimeout(function(){beep(f,.13,"square",.045);},i*80); }); }
+
+/* ================= sprite drawing ================= */
+var GHOST_MAP=[
+".....BBBBBB.....",
+"...BBBBBBBBBB...",
+"..BBBBBBBBBBBB..",
+".BBBBBBBBBBBBBB.",
+".BBBBBBBBBBBBBB.",
+"BBBBBBBBBBBBBBBB",
+"BBBEEBBBBBBEEBBB",
+"BBBEEBBBBBBEEBBB",
+"PPBBBBBMMBBBBBPP",
+"PPBBBBBMMBBBBBPP",
+"BBBBBBBBBBBBBBDD",
+"BBBBBBBBBBBBBDDD",
+".BBBBBBBBBBBBDD.",
+".BBB.BBBB.BBB...",
+"..BB..BB..BB...."
+];
+function px(ctx,x,y,u,color){ ctx.fillStyle=color; ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(u),Math.ceil(u)); }
+function rect(ctx,gx,gy,w,h,u,ox,oy,color){
+  ctx.fillStyle=color;
+  ctx.fillRect(Math.round(ox+gx*u),Math.round(oy+gy*u),Math.ceil(w*u),Math.ceil(h*u));
+}
+function drawGhost(ctx,cx,cy,size,colorIdx,equipped,facing,blink){
+  var c=COLORS[colorIdx], u=size/16, ox=cx-size/2, oy=cy-size/2;
+  equipped=equipped||{};
+  var has=function(id){ for(var s in equipped) if(equipped[s]===id) return true; return false; };
+  if(has("wings")){
+    var wc="#eaf7ff", ws="#a8dcff";
+    [[-3.4,6,3,1.4],[-4.2,7.4,3.6,1.4],[-3.4,8.8,2.6,1.2],[13.4,6,3,1.4],[13.6,7.4,3.6,1.4],[13.8,8.8,2.6,1.2]]
+      .forEach(function(r,i){ rect(ctx,r[0],r[1],r[2],r[3],u,ox,oy,i%2?ws:wc); });
+  }
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+    for(var y=0;y<GHOST_MAP.length;y++)for(var x=0;x<16;x++){
+      if(GHOST_MAP[y][x]!==".") px(ctx,ox+(x+d[0]*0.55)*u,oy+(y+d[1]*0.55)*u,u,"#241a4d");
+    }
+  });
+  for(var y=0;y<GHOST_MAP.length;y++)for(var x=0;x<16;x++){
+    var ch=GHOST_MAP[y][x]; if(ch===".") continue;
+    var col=c.body;
+    if(ch==="D") col=c.shade;
+    else if(ch==="P") col=c.cheek;
+    else if(ch==="M") col="#5a3a7a";
+    else if(ch==="E") col=blink?c.body:"#2a1b4d";
+    px(ctx,ox+x*u,oy+y*u,u,col);
+  }
+  if(!blink){
+    var sh=facing>0?0.55:(facing<0?0:0.28);
+    px(ctx,ox+(3+sh)*u,oy+6*u,u*0.55,"#ffffff");
+    px(ctx,ox+(11+sh)*u,oy+6*u,u*0.55,"#ffffff");
+  }
+  if(has("scarf")){
+    rect(ctx,1,10.6,14,1.7,u,ox,oy,"#8a5cff");
+    rect(ctx,1,11.6,14,0.7,u,ox,oy,"#6d3fe0");
+    rect(ctx,11.4,12.2,2.1,3.2,u,ox,oy,"#8a5cff");
+    rect(ctx,11.4,14.6,2.1,0.8,u,ox,oy,"#ffd94d");
+  }
+  if(has("glasses")){
+    var gc="#1c1438";
+    rect(ctx,2,5.6,4.4,0.8,u,ox,oy,gc); rect(ctx,9.6,5.6,4.4,0.8,u,ox,oy,gc);
+    rect(ctx,2,5.6,0.8,3,u,ox,oy,gc);   rect(ctx,5.6,5.6,0.8,3,u,ox,oy,gc);
+    rect(ctx,9.6,5.6,0.8,3,u,ox,oy,gc); rect(ctx,13.2,5.6,0.8,3,u,ox,oy,gc);
+    rect(ctx,2,7.9,4.4,0.8,u,ox,oy,gc); rect(ctx,9.6,7.9,4.4,0.8,u,ox,oy,gc);
+    rect(ctx,6.4,6.2,3.2,0.7,u,ox,oy,gc);
+    rect(ctx,2.9,6.5,1,1,u,ox,oy,"rgba(120,220,255,.75)");
+    rect(ctx,10.5,6.5,1,1,u,ox,oy,"rgba(120,220,255,.75)");
+  }
+  if(has("cap")){
+    rect(ctx,3,0.2,10,1.6,u,ox,oy,"#ff5c8a");
+    rect(ctx,2,1.6,12,1.5,u,ox,oy,"#ff7aa8");
+    rect(ctx,9,2.9,6.4,1.1,u,ox,oy,"#e83e74");
+    rect(ctx,7.2,-0.7,1.6,1,u,ox,oy,"#ffd94d");
+  }
+  if(has("antenna")){
+    rect(ctx,7.6,-3.4,0.8,3.6,u,ox,oy,"#5ad7ff");
+    rect(ctx,7.5,-6,1,2.8,u,ox,oy,"#ffd94d");
+    rect(ctx,6.6,-5.1,2.8,1,u,ox,oy,"#ffd94d");
+    rect(ctx,7.5,-5.1,1,1,u,ox,oy,"#fff3b0");
+  }
+  if(has("crown")){
+    var yg="#ffd94d", yd="#e8a81c";
+    rect(ctx,3.4,-1.8,1.8,2.6,u,ox,oy,yg);
+    rect(ctx,7.1,-2.6,1.8,3.4,u,ox,oy,yg);
+    rect(ctx,10.8,-1.8,1.8,2.6,u,ox,oy,yg);
+    rect(ctx,3,-0.2,10,1.9,u,ox,oy,yg);
+    rect(ctx,3,1.2,10,0.6,u,ox,oy,yd);
+    rect(ctx,4.6,0.2,1.1,1.1,u,ox,oy,"#ff5c8a");
+    rect(ctx,7.5,0.2,1.1,1.1,u,ox,oy,"#5ad7ff");
+    rect(ctx,10.4,0.2,1.1,1.1,u,ox,oy,"#5ff2c0");
+  }
+}
+
+/* faceted pebble gem */
+function drawPebble(ctx,x,y,size,type,t,phase){
+  var bob=Math.sin(t*3+phase)*3;
+  var cy=y+bob, s=Math.max(0.1,size);
+  /* glow (a Zuanshi lendária brilha mais forte, em laranja pulsante) */
+  var glowR=type.value>=25?s*(2.45+0.35*Math.sin(t*5+phase)):s*1.9;
+  var g=ctx.createRadialGradient(x,cy,2,x,cy,glowR);
+  g.addColorStop(0,type.glow); g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(x,cy,glowR,0,6.29); ctx.fill();
+  /* shadow */
+  ctx.fillStyle="rgba(0,0,0,.32)";
+  ctx.beginPath(); ctx.ellipse(x,y+s*0.95,s*0.85,s*0.3,0,0,6.29); ctx.fill();
+  /* body: chunky stone polygon */
+  ctx.fillStyle=type.dark;
+  ctx.beginPath();
+  ctx.moveTo(x-s*0.95,cy+s*0.55); ctx.lineTo(x-s*0.7,cy-s*0.45);
+  ctx.lineTo(x-s*0.15,cy-s*0.95); ctx.lineTo(x+s*0.6,cy-s*0.7);
+  ctx.lineTo(x+s*0.95,cy+s*0.2); ctx.lineTo(x+s*0.55,cy+s*0.8);
+  ctx.lineTo(x-s*0.4,cy+s*0.85);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle=type.main;
+  ctx.beginPath();
+  ctx.moveTo(x-s*0.8,cy+s*0.4); ctx.lineTo(x-s*0.55,cy-s*0.4);
+  ctx.lineTo(x-s*0.1,cy-s*0.8); ctx.lineTo(x+s*0.5,cy-s*0.55);
+  ctx.lineTo(x+s*0.8,cy+s*0.15); ctx.lineTo(x+s*0.4,cy+s*0.65);
+  ctx.lineTo(x-s*0.35,cy+s*0.7);
+  ctx.closePath(); ctx.fill();
+  /* facet */
+  ctx.fillStyle=type.light;
+  ctx.beginPath();
+  ctx.moveTo(x-s*0.55,cy-s*0.4); ctx.lineTo(x-s*0.1,cy-s*0.8);
+  ctx.lineTo(x+s*0.15,cy-s*0.1); ctx.lineTo(x-s*0.3,cy+s*0.25);
+  ctx.closePath(); ctx.fill();
+  /* sparkle on rare */
+  if(type.value>=10){
+    var tw=0.6+0.4*Math.sin(t*6+phase);
+    ctx.fillStyle=type.value>=25
+      ? "rgba(255,190,80,"+(0.95*tw)+")"   /* brilho laranja da Zuanshi, nunca branco */
+      : "rgba(255,255,255,"+(0.75*tw)+")";
+    var sx=x+s*0.45, sy=cy-s*0.85, r=s*0.42*tw;
+    ctx.beginPath();
+    ctx.moveTo(sx,sy-r); ctx.lineTo(sx+r*0.28,sy-r*0.28); ctx.lineTo(sx+r,sy);
+    ctx.lineTo(sx+r*0.28,sy+r*0.28); ctx.lineTo(sx,sy+r); ctx.lineTo(sx-r*0.28,sy+r*0.28);
+    ctx.lineTo(sx-r,sy); ctx.lineTo(sx-r*0.28,sy-r*0.28);
+    ctx.closePath(); ctx.fill();
+  }
+}
+
+/* ================= giant map ================= */
+var canvas=$("game"), ctx=canvas.getContext("2d");
+var W=720,H=720;                       /* viewport (what the camera shows) */
+var WORLD_W=43200, WORLD_H=43200;      /* mapa 10x maior em cada lado: 43.200 x 43.200 (4.320 m) */
+var PARCEL=7200, REGION=14400;         /* 6x6 = 36 parcelas gigantes, 3x3 = 9 áreas */
+var CENTER=21600;                      /* Praça do Cristal, no centro do mapa */
+var AREAS=[
+  {name:"Bosque das Rosas", pal:["#36215f","#2e1c55"], road:"#46307c", accent:"#ff7ad9"},
+  {name:"Colinas do Sol",   pal:["#3b2d54","#34284b"], road:"#4d3d68", accent:"#ffd94d"},
+  {name:"Lagoa Azul",       pal:["#1e3064","#1a2a58"], road:"#2c4480", accent:"#5ad7ff"},
+  {name:"Prado Menta",      pal:["#21404e","#1c3744"], road:"#2f5566", accent:"#5ff2c0"},
+  {name:"Praça do Cristal", pal:["#2a2066","#261c5c"], road:"#3d317f", accent:"#5ff2c0"},
+  {name:"Campo Lilás",      pal:["#342263","#2d1d58"], road:"#463084", accent:"#b06bff"},
+  {name:"Floresta Sombria", pal:["#1d2549","#192140"], road:"#2a3462", accent:"#7fe8c3"},
+  {name:"Vale das Pedras",  pal:["#302b57","#2a264d"], road:"#413c6e", accent:"#b7bde0"},
+  {name:"Jardim de Névoa",  pal:["#2d2661","#272156"], road:"#3f377c", accent:"#ff9ad2"}
+];
+function areaAt(x,y){
+  var col=Math.max(0,Math.min(2,Math.floor(x/REGION)));
+  var row=Math.max(0,Math.min(2,Math.floor(y/REGION)));
+  return {idx:row*3+col, area:AREAS[row*3+col]};
+}
+function parcelAt(x,y){
+  var col=Math.max(0,Math.min(5,Math.floor(x/PARCEL)));
+  var row=Math.max(0,Math.min(5,Math.floor(y/PARCEL)));
+  return {col:col,row:row,id:"ABCDEF"[col]+(row+1)};
+}
+var player={x:CENTER,y:CENTER+280,vx:0,vy:0,facing:1,bob:0};
+var cam={x:player.x-W/2,y:player.y-H/2};
+function clampCam(){
+  cam.x=Math.max(0,Math.min(WORLD_W-W,cam.x));
+  cam.y=Math.max(0,Math.min(WORLD_H-H,cam.y));
+}
+clampCam();
+var keys={}, joy=null;
+/* um coletor no centro de cada uma das 9 áreas, sempre presente e ativo
+   nesta versão de teste (o central fica logo ao norte do altar da praça) */
+var COLLECTORS=[];
+for(var cri=0;cri<3;cri++)for(var cci=0;cci<3;cci++){
+  COLLECTORS.push({x:cci*REGION+REGION/2,
+                   y:cri*REGION+REGION/2-((cri===1&&cci===1)?202:0),
+                   r:150, area:AREAS[cri*3+cci].name, idx:cri*3+cci});
+}
+var pebbles=[], respawnQueue=[], particles=[], floats=[];
+var TARGET_PEBBLES=140;
+
+/* Mundo procedural determinístico: árvores, pedras, casas, cristais e
+   cogumelos nascem de uma grade fixa (hash da célula). Só o que está perto
+   da câmera é gerado/desenhado, então o mapa 10x maior não pesa no celular. */
+function hash2(x,y){
+  var h=Math.sin(x*127.1+y*311.7)*43758.5453;
+  return h-Math.floor(h);
+}
+var specialObstacles=[{x:CENTER,y:CENTER,r:52,type:"altar"}];
+/* um marco grande por área, afastado do cruzamento central dela */
+var LANDMARKS=["tree","crystal","mushroom","house","altar","crystal","mushroom","rock","house"];
+for(var li=0;li<9;li++){
+  if(li===4) continue;
+  var lx=(li%3)*REGION+REGION/2+1900, ly=Math.floor(li/3)*REGION+REGION/2+1900;
+  specialObstacles.push({x:lx,y:ly,r:LANDMARKS[li]==="house"?64:52,type:LANDMARKS[li],landmark:true});
+}
+var OB_CELL=220;
+function obstacleInCell(cx,cy){
+  if(cx<0||cy<0||cx>=WORLD_W/OB_CELL||cy>=WORLD_H/OB_CELL) return null;
+  if(hash2(cx,cy)>0.60) return null;
+  var x=cx*OB_CELL+50+hash2(cx+91,cy+37)*120;
+  var y=cy*OB_CELL+50+hash2(cx+53,cy+113)*120;
+  /* trilhas a cada 720 e a praça central ficam livres */
+  if(Math.min(x%720,720-(x%720))<78) return null;
+  if(Math.min(y%720,720-(y%720))<78) return null;
+  for(var ci2=0;ci2<COLLECTORS.length;ci2++)
+    if(Math.hypot(x-COLLECTORS[ci2].x,y-COLLECTORS[ci2].y)<420) return null;
+  var h=hash2(cx+17,cy+71), type, r;
+  if(h<0.52){ type="tree"; r=36; }
+  else if(h<0.76){ type="rock"; r=27; }
+  else if(h<0.84){ type="house"; r=44; }
+  else if(h<0.92){ type="crystal"; r=30; }
+  else{ type="mushroom"; r=30; }
+  return {x:x,y:y,r:r,type:type};
+}
+function obstaclesInRect(x0,y0,x1,y1){
+  var out=[];
+  specialObstacles.forEach(function(o){
+    if(o.x>x0-90&&o.x<x1+90&&o.y>y0-90&&o.y<y1+90) out.push(o);
+  });
+  var cx0=Math.floor(x0/OB_CELL), cx1=Math.floor(x1/OB_CELL);
+  var cy0=Math.floor(y0/OB_CELL), cy1=Math.floor(y1/OB_CELL);
+  for(var cy=cy0;cy<=cy1;cy++)for(var cx=cx0;cx<=cx1;cx++){
+    var o=obstacleInCell(cx,cy);
+    if(o) out.push(o);
+  }
+  return out;
+}
+
+/* ===== Outros jogadores simulados (rivais) =====
+   Cada rival é um "jogador" controlado pelo jogo: tem raridade própria
+   (Velocidade e Ímã no mesmo grau, de 1 a 5, igual ao seletor de teste),
+   caça as mesmas pedrinhas que o jogador, puxa com o ímã dele — disputando
+   o puxão quando dois ímãs alcançam a mesma pedrinha — e, quando junta
+   pedrinhas suficientes, vai entregar ao coletor mais próximo, igual a
+   um jogador de verdade. Os 6 primeiros começam ao redor da praça, com
+   ímãs de todos os graus, para a disputa aparecer logo no início. */
+var RIVAL_DEFS=[
+  {name:"Luna_BR",     grade:1, dx:-470, dy:-330},
+  {name:"RafaLoot",    grade:3, dx: 480, dy:-300},
+  {name:"BiaFarm",     grade:5, dx:-520, dy: 360},
+  {name:"GuiSpectre",  grade:2, dx: 520, dy: 390},
+  {name:"NinaPixel",   grade:4, dx:-130, dy:-560},
+  {name:"TheoRonin",   grade:3, dx: 190, dy: 610},
+  {name:"MajuLoot",    grade:2, parcel:[0,0]},
+  {name:"CaioFarm",    grade:4, parcel:[5,0]},
+  {name:"LipeGhost",   grade:1, parcel:[0,5]},
+  {name:"SofiaLoot",   grade:3, parcel:[5,5]},
+  {name:"EnzoPixel",   grade:2, parcel:[2,1]},
+  {name:"ValenFarm",   grade:5, parcel:[3,4]}
+];
+var npcs=[];
+RIVAL_DEFS.forEach(function(def,ni){
+  var hx,hy;
+  if(def.parcel){ hx=def.parcel[0]*PARCEL+PARCEL/2; hy=def.parcel[1]*PARCEL+PARCEL/2; }
+  else{ hx=CENTER+def.dx; hy=CENTER+def.dy; }
+  var rar=rarityFromTotal(def.grade*2);
+  npcs.push({name:def.name,color:rar.id==="lendario"?5:ni%5,rarity:rar,
+             velocidade:def.grade,ima:def.grade,
+             x:hx,y:hy,homeX:hx,homeY:hy,tx:hx,ty:hy,
+             wait:ni*0.35,facing:ni%2?1:-1,bob:ni*1.3,
+             stones:0,value:0,deliveredStones:0,deliveredValue:0,totalStones:0,
+             carryLimit:7+((ni*3)%7),mode:"hunt",target:null,retarget:ni*0.13,
+             pace:0.92+((ni*37)%14)/100});
+});
+var rivalCount=8;   /* quantos rivais estão jogando (0 = sozinho) */
+var rivalsHudClosed=false;   /* aba da esquerda (disputa) fechada pelo jogador */
+function activeRivals(){ return npcs.slice(0,rivalCount); }
+function rivalMagnet(n){ return MAGNET_BY_GRADE[n.ima]; }
+function rivalSpeed(n){ return 225*(1+SPEED_BY_GRADE[n.velocidade])*n.pace; }
+function rivalTotal(n){ return n.deliveredValue+n.value; }
+function playerDisputeTotal(){
+  return state.deliveredValue+state.sessionValue+state.landOwnerValue;
+}
+
+function freeSpot(margin,center,radius){
+  for(var tries=0;tries<60;tries++){
+    var x,y;
+    if(center){
+      var ang=Math.random()*6.283, dist=170+Math.sqrt(Math.random())*(radius-170);
+      x=center.x+Math.cos(ang)*dist; y=center.y+Math.sin(ang)*dist;
+    }else{
+      x=margin+Math.random()*(WORLD_W-margin*2);
+      y=margin+Math.random()*(WORLD_H-margin*2);
+    }
+    x=Math.max(margin,Math.min(WORLD_W-margin,x));
+    y=Math.max(margin,Math.min(WORLD_H-margin,y));
+    var ok=true;
+    var nearObs=obstaclesInRect(x-100,y-100,x+100,y+100);
+    for(var i=0;i<nearObs.length;i++){
+      if(Math.hypot(x-nearObs[i].x,y-nearObs[i].y)<nearObs[i].r+36){ ok=false; break; }
+    }
+    if(!ok) continue;
+    if(Math.hypot(x-player.x,y-player.y)<150) continue;
+    var nearRival=false;
+    for(var ri=0;ri<rivalCount;ri++){
+      if(Math.hypot(x-npcs[ri].x,y-npcs[ri].y)<130){ nearRival=true; break; }
+    }
+    if(nearRival) continue;
+    for(var j=0;j<pebbles.length;j++){
+      if(Math.hypot(x-pebbles[j].x,y-pebbles[j].y)<54){ ok=false; break; }
+    }
+    if(ok) return {x:x,y:y};
+  }
+  return {x:Math.max(80,Math.min(WORLD_W-80,player.x+260)),
+          y:Math.max(80,Math.min(WORLD_H-80,player.y+200))};
+}
+function spawnPebble(announce,initial){
+  var type=pickPebbleType();
+  /* respawns sprout mostly within exploring range so the loop stays fun,
+     the rest anywhere in the giant map — the minimap shows the rare ones.
+     The opening spread covers the whole world more evenly. */
+  var nearChance=initial?0.62:0.85;
+  var p=(Math.random()<nearChance)?freeSpot(56,player,1500):freeSpot(56,null,0);
+  pebbles.push({x:p.x,y:p.y,type:type,phase:Math.random()*6.28,age:0.35});
+  if(announce&&type.value>=25) toast("◆ Nasceu uma Zuanshi LENDÁRIA! Veja onde ela brilha no minimapa");
+  else if(announce&&type.value>=10&&Math.random()<0.5) toast("◆ Uma Hongbao ÉPICA apareceu — confira o minimapa!");
+}
+for(var si=0;si<TARGET_PEBBLES;si++) spawnPebble(false,true);
+
+
+function burst(x,y,color,n){
+  if(particles.length>220) particles.splice(0,particles.length-220);
+  for(var j=0;j<(n||12);j++){
+    var a=Math.random()*6.28,s=45+Math.random()*140;
+    particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-50,life:.55+Math.random()*.35,t:0,color:color,size:3+Math.random()*4});
+  }
+}
+function floatText(x,y,text,color,big){ floats.push({x:x,y:y,text:text,color:color||"#ffd94d",t:0,big:!!big}); }
+var toastEl=$("toast"), toastTimer=null;
+function toast(msg){
+  toastEl.textContent=msg; toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){toastEl.classList.remove("show");},Math.max(2600,Math.min(6500,msg.length*48)));
+}
+
+/* ================= HUD / counters ================= */
+function fmtSpectre(n){
+  var r=Math.round(n*10)/10;
+  return (r%1===0)?String(r):String(r).replace(".",",");
+}
+function popCounter(id){
+  var el=$(id); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+}
+function renderCounters(pop){
+  $("hudStones").textContent=state.sessionStones;
+  $("hudValue").textContent=state.sessionValue;
+  $("hudInternal").textContent=state.internal;
+  $("hudSpectre").textContent=fmtSpectre(state.spectre);
+  $("sideStones").textContent=state.sessionStones;
+  $("sideValue").textContent=state.sessionValue+" interno p/ entregar";
+  PEBBLES.forEach(function(p){
+    var c=$("count-"+p.id), e=$("earned-"+p.id);
+    if(c) c.textContent=state.byType[p.id].count+" coletada"+(state.byType[p.id].count===1?"":"s");
+    if(e) e.textContent="+"+state.byType[p.id].earned+" interno";
+  });
+  if(pop){ popCounter("counterStones"); popCounter("counterValue"); popCounter("counterInternal"); }
+  renderConversion();
+}
+function renderPebbleList(){
+  var box=$("pebbleList"); box.innerHTML="";
+  PEBBLES.forEach(function(p){
+    var rar=rarityById(p.rar);
+    var row=document.createElement("div"); row.className="pebble-row "+p.rar;
+    row.innerHTML='<canvas width="56" height="56" aria-hidden="true"></canvas>'+
+      '<div class="info"><div class="name">'+p.name+' <span class="rar-badge rar-'+p.rar+'">'+rar.label+'</span></div>'+
+      '<div class="desc">'+p.desc+' · '+p.weight+'% de chance de nascer</div></div>'+
+      '<div class="worth"><b>'+p.value+' interno</b><span id="count-'+p.id+'">0 coletadas</span><br><span id="earned-'+p.id+'">+0 interno</span></div>';
+    var c=row.querySelector("canvas").getContext("2d");
+    c.fillStyle="#241b52"; c.fillRect(0,0,56,56);
+    drawPebble(c,28,30,15,p,1.2,1.2);
+    box.appendChild(row);
+  });
+}
+
+function collect(p){
+  var gained=p.type.value+bonuses().value;
+  /* fica "para entregar": só vira saldo interno na entrega ao coletor */
+  state.sessionStones++;
+  state.sessionValue+=gained;
+  state.byType[p.type.id].count++;
+  state.byType[p.type.id].earned+=gained;
+  state.combo++; state.comboTimer=2.6;
+  if(state.combo>state.bestCombo) state.bestCombo=state.combo;
+  var badge=$("comboBadge");
+  if(state.combo>=3){ badge.textContent="Combo ×"+state.combo; badge.classList.add("show"); }
+  burst(p.x,p.y,p.type.main,p.type.value>=10?26:13);
+  floatText(p.x,p.y-30,"+"+gained+" p/ entregar",p.type.value>=25?"#ff9f2e":(p.type.value>=10?"#ffd94d":p.type.light),p.type.value>=10);
+  if(p.type.value>=25) toast("Zuanshi LENDÁRIA! +"+gained+" para entregar ao coletor");
+  else if(p.type.value>=10) toast("Hongbao ÉPICA! +"+gained+" para entregar ao coletor");
+  collectSound(p.type.value);
+  respawnQueue.push(0.9+Math.random()*1.4);
+  renderCounters(true);
+  renderRivals();
+}
+
+/* um rival pegou a pedrinha: entra no "para entregar" dele, igual ao jogador */
+var lastRivalToast=0;
+function collectRival(p,n){
+  n.stones++; n.value+=p.type.value; n.totalStones++;
+  burst(p.x,p.y,p.type.main,p.type.value>=10?20:9);
+  floatText(p.x,p.y-30,"+"+p.type.value+" "+n.name,n.rarity.color,p.type.value>=10);
+  var now=performance.now();
+  if(p.type.value>=10&&Math.hypot(n.x-player.x,n.y-player.y)<1000&&now-lastRivalToast>6000){
+    lastRivalToast=now;
+    toast(n.name+" ("+n.rarity.label+", ímã grau "+n.ima+") pegou a "+p.type.name+" de "+p.type.value+" interno!");
+  }
+  respawnQueue.push(0.9+Math.random()*1.4);
+  renderRivals();
+}
+
+/* ranking da disputa: você + rivais, pelo valor total coletado
+   (o que já entregou ao coletor + o que ainda está para entregar) */
+function disputeRows(){
+  var rows=[{name:state.ghost.name+" (você)",me:true,rarity:state.ghost.rarity,
+             ima:state.ghost.ima,total:playerDisputeTotal(),
+             stones:state.deliveredStones+state.sessionStones+state.landOwnerStones}];
+  activeRivals().forEach(function(n){
+    rows.push({name:n.name,me:false,rarity:n.rarity,ima:n.ima,
+               total:rivalTotal(n),stones:n.totalStones});
+  });
+  rows.sort(function(a,b){ return b.total-a.total||b.stones-a.stones; });
+  return rows;
+}
+/* fechar/mostrar a aba da esquerda (disputa): fechada, sobra só o
+   botão “Disputa »” no mesmo canto para reabrir */
+function setRivalsHudClosed(closed,announce){
+  rivalsHudClosed=!!closed;
+  $("rivalsHud").hidden=rivalsHudClosed||rivalCount===0;
+  var show=$("rivalsShowBtn");
+  show.hidden=!rivalsHudClosed||rivalCount===0;
+  show.setAttribute("aria-expanded",rivalsHudClosed?"false":"true");
+  if(announce){
+    toast(rivalsHudClosed
+      ? "Aba da disputa fechada. Toque em “Disputa »” no canto esquerdo (ou aperte R) para mostrar de volta."
+      : "Aba da disputa de volta.");
+    beep(rivalsHudClosed?660:880,.08,"square",.035);
+    focusGame(false);
+  }
+}
+$("rivalsHud").addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest(".rivals-close")) setRivalsHudClosed(true,true);
+});
+$("rivalsShowBtn").onclick=function(){ setRivalsHudClosed(false,true); };
+function renderRivals(){
+  var hud=$("rivalsHud"), box=$("rivalRanking");
+  if(rivalCount===0){
+    hud.hidden=true;
+    $("rivalsShowBtn").hidden=true;
+    box.innerHTML='<div class="rempty">Você está jogando sozinho no mapa. Ligue os rivais acima para ver a disputa pelas pedrinhas e a diferença do ímã.</div>';
+    return;
+  }
+  hud.hidden=rivalsHudClosed;
+  $("rivalsShowBtn").hidden=!rivalsHudClosed;
+  var rows=disputeRows();
+  var myPos=rows.findIndex(function(r){return r.me;});
+  var shown=rows.slice(0,3);
+  if(myPos>=3) shown.push(rows[myPos]);
+  hud.innerHTML="<h3>Disputa · rivais</h3>"+
+    '<button class="rivals-close" type="button" aria-label="Fechar a aba da disputa" title="Fechar a aba da disputa (tecla R)">×</button>'+
+    shown.map(function(r){
+      var pos=rows.indexOf(r)+1;
+      return '<div class="rrow'+(r.me?" me":"")+'"><span class="pos">'+pos+'º</span>'+
+        '<span class="rname" style="color:'+(r.me?"inherit":r.rarity.color)+'">'+escHtml(r.name)+"</span>"+
+        '<span class="rscore">'+r.total+" ◆</span></div>";
+    }).join("")+
+    '<div class="rfoot">'+rivalCount+" rivais no mapa · valor total coletado</div>";
+  box.innerHTML=rows.map(function(r,i){
+    return '<div class="rrow'+(r.me?" me":"")+'"><span class="pos">'+(i+1)+'º</span>'+
+      '<span style="color:'+(r.me?"inherit":r.rarity.color)+'">'+escHtml(r.name)+"</span>"+
+      '<span class="rmeta">'+r.rarity.label+" · ímã grau "+r.ima+"/5 · "+r.stones+" pedrinhas</span>"+
+      '<span class="rscore">'+r.total+" interno</span></div>";
+  }).join("");
+}
+function setRivalCount(n,announce){
+  rivalCount=Math.max(0,Math.min(npcs.length,n));
+  document.querySelectorAll("[data-rival-count]").forEach(function(b){
+    b.setAttribute("aria-pressed",+b.dataset.rivalCount===rivalCount?"true":"false");
+  });
+  npcs.forEach(function(r,i){ if(i>=rivalCount) r.target=null; });
+  renderRivals();
+  if(announce){
+    toast(rivalCount===0
+      ? "Rivais desligados: você está sozinho no mapa."
+      : rivalCount+" outros jogadores entraram no mapa! Dispute as pedrinhas com eles e compare o ímã de cada um.");
+    beep(rivalCount===0?520:880,.09,"square",.035);
+  }
+}
+document.querySelectorAll("[data-rival-count]").forEach(function(b){
+  b.onclick=function(){ setRivalCount(+b.dataset.rivalCount,true); };
+});
+
+
+/* ================= coletor: ciclo de 10 minutos ================= */
+function fmtClock(sec){
+  sec=Math.max(0,Math.ceil(sec));
+  var m=Math.floor(sec/60), r=sec%60;
+  return (m<10?"0":"")+m+":"+(r<10?"0":"")+r;
+}
+function nearestCollector(){
+  var best=COLLECTORS[0], bd=Infinity;
+  COLLECTORS.forEach(function(c){
+    var d=Math.hypot(player.x-c.x,player.y-c.y);
+    if(d<bd){ bd=d; best=c; }
+  });
+  return {collector:best, dist:bd};
+}
+function collectorDist(){ return nearestCollector().dist; }
+function showNotice(title,html){
+  $("noticeTitle").textContent=title;
+  $("noticeText").innerHTML=html;
+  $("collectorNotice").classList.add("show");
+  $("deliverBtn").hidden=true;
+  state.noticeOpen=true;
+  keys={}; joy=null;
+  releaseScrollLock();
+  try{ $("noticeBtn").focus({preventScroll:true}); }catch(e){}
+}
+$("noticeBtn").onclick=function(){
+  $("collectorNotice").classList.remove("show");
+  state.noticeOpen=false;
+  beep(880,.09,"square",.035);
+  updateCollectorUI();
+  focusGame(false);
+};
+function resetPending(){
+  state.sessionStones=0; state.sessionValue=0; state.combo=0;
+  PEBBLES.forEach(function(p){ state.byType[p.id]={count:0,earned:0}; });
+  $("comboBadge").classList.remove("show");
+}
+var lastTimerSec=-1;
+function updateCollectorUI(){
+  var sec=Math.ceil(state.cycleLeft);
+  if(sec!==lastTimerSec){
+    lastTimerSec=sec;
+    var el=$("collectorTimer");
+    el.textContent="Ciclo "+fmtClock(state.cycleLeft);
+    el.className="";
+    el.id="collectorTimer";
+  }
+  var near=nearestCollector(), col=near.collector, isNear=near.dist<=col.r;
+  $("collectorDist").textContent=isNear
+    ? (state.sessionStones>0
+        ? "Você está no coletor de "+col.area+" — entregue!"
+        : "No coletor de "+col.area+" · colete e volte!")
+    : "Coletor a "+Math.round(near.dist/10)+" m · "+col.area+" ◆";
+  var btn=$("deliverBtn");
+  var show=isNear&&state.sessionStones>0&&state.playing&&!state.paused&&!state.noticeOpen;
+  btn.hidden=!show;
+  if(show) btn.textContent="Entregar "+state.sessionStones+" pedrinha"+(state.sessionStones===1?"":"s")+
+    " ("+state.sessionValue+" interno) ao coletor de "+col.area;
+}
+function deliverToCollector(){
+  var near=nearestCollector(), col=near.collector;
+  if(state.sessionStones<=0||near.dist>col.r+30) return;
+  var stones=state.sessionStones, value=state.sessionValue;
+  state.internal+=value;
+  state.deliveredStones+=stones; state.deliveredValue+=value;
+  resetPending();
+  buySound();
+  burst(col.x,col.y-40,"#ffd94d",42);
+  floatText(col.x,col.y-96,"+"+value+" interno","#ffd94d",true);
+  renderCounters(false); popCounter("counterInternal");
+  showNotice("ENTREGA FEITA!",
+    "Você entregou <b>"+stones+" pedrinha"+(stones===1?"":"s")+"</b> ao coletor de <b>"+col.area+"</b>.<br>"+
+    "Entraram <b>"+value+" de saldo interno</b> na sua conta.<br>"+
+    "O coletor pagou a <b>taxinha da Ronin</b> para mandar/registrar as pedrinhas (simulado, sem valor real).<br>"+
+    "Os coletores das 9 áreas continuam ativos neste teste: entregue <b>a qualquer momento</b>, sem esperar o ciclo de 10 minutos (regra do jogo real, faltam <b>"+fmtClock(state.cycleLeft)+"</b> nele). Converta o saldo interno para Spectre na aba Pedrinhas quando quiser.");
+  updateCollectorUI();
+}
+$("deliverBtn").onclick=deliverToCollector;
+function endCycle(){
+  /* regra do jogo real: sem entrega em 10 minutos, as pedrinhas ficam para o
+     dono da terra. Nesta versão de teste os coletores ficam sempre ativos e
+     as pedrinhas continuam com o jogador, para poder testar a entrega. */
+  state.cycleLeft=600; state.cycleWarned60=false; state.cycleWarned30=false; lastTimerSec=-1;
+  if(state.sessionStones>0)
+    toast("O ciclo de 10 minutos terminou. No jogo real, as pedrinhas ficariam para o dono da terra — neste teste elas continuam com você e os 9 coletores seguem ativos.");
+  else
+    toast("Novo ciclo de 10 minutos (regra do jogo real). No teste, os 9 coletores continuam sempre ativos.");
+  updateCollectorUI();
+}
+function tickCollector(dt){
+  if(!state.playing||state.paused||state.noticeOpen) return;
+  state.cycleLeft-=dt;
+  if(state.cycleLeft<=60&&!state.cycleWarned60){
+    state.cycleWarned60=true;
+    if(state.sessionStones>0) toast("Falta 1 minuto para o fim do ciclo (regra do jogo real). No teste, entregue a qualquer momento ao coletor mais próximo.");
+  }
+  if(state.cycleLeft<=30&&!state.cycleWarned30){
+    state.cycleWarned30=true;
+    if(state.sessionStones>0){ toast("30 segundos para o fim do ciclo — no teste, os coletores seguem ativos depois dele."); beep(980,.15,"square",.035); }
+  }
+  if(state.cycleLeft<=0) endCycle();
+  else updateCollectorUI();
+}
+
+/* ================= conversão interno -> Spectre (taxa da casa 10%) ================= */
+var convAll=true, convAmount=0, converting=false;
+function convGross(){
+  if(convAll) return state.internal;
+  return Math.max(0,Math.min(state.internal,Math.floor(convAmount)||0));
+}
+function renderConversion(){
+  var gross=convGross();
+  var fee=Math.round(gross*0.10*10)/10;
+  var net=Math.round(gross*0.90*10)/10;
+  $("convGross").textContent=gross+" interno";
+  $("convFee").textContent="\u2212"+fmtSpectre(fee)+" Spectre";
+  $("convNet").textContent=fmtSpectre(net)+" Spectre";
+  var amt=$("convAmount"), rng=$("convRange");
+  rng.max=state.internal; rng.value=gross;
+  if(document.activeElement!==amt) amt.value=gross;
+  amt.max=state.internal;
+  $("convertBtn").disabled=gross<=0||converting;
+  $("convertBtn").textContent=gross>0
+    ? "Confirmar: converter "+gross+" interno e receber "+fmtSpectre(net)+" Spectre"
+    : "Converter para Spectre";
+  $("convNote").textContent="Saldo interno disponível: "+state.internal+
+    (state.totalConverted>0
+      ? " · Já convertido: "+state.totalConverted+" interno · Taxa total paga à casa: "+fmtSpectre(state.houseFees)+" Spectre"
+      : "")+
+    " · Conversão simulada, sem blockchain nem dinheiro real.";
+}
+function convMsg(t,ok){ var m=$("convMsg"); m.textContent=t; m.className="msg "+(ok?"ok":"err"); }
+$("convAmount").addEventListener("input",function(){
+  convAll=false; convAmount=parseInt(this.value,10)||0; renderConversion();
+});
+$("convRange").addEventListener("input",function(){
+  convAll=false; convAmount=parseInt(this.value,10)||0; renderConversion();
+});
+$("convAllBtn").onclick=function(){ convAll=true; renderConversion(); };
+$("convertBtn").onclick=function(){
+  if(converting) return;               /* trava contra clique duplo/duplicação */
+  var gross=convGross();
+  if(gross<=0||gross>state.internal){ convMsg("Entregue pedrinhas ao coletor primeiro para ter saldo interno.",false); return; }
+  converting=true;
+  $("convertBtn").disabled=true;
+  $("convertBtn").textContent="Convertendo…";
+  var fee=Math.round(gross*0.10*10)/10;
+  var net=Math.round(gross*0.90*10)/10;
+  state.internal-=gross;
+  state.spectre=Math.round((state.spectre+net)*10)/10;
+  state.houseFees=Math.round((state.houseFees+fee)*10)/10;
+  state.totalConverted+=gross;
+  convAll=true; convAmount=0;
+  buySound();
+  burst(player.x,player.y,"#ffd94d",34);
+  floatText(player.x,player.y-64,"+"+fmtSpectre(net)+" Spectre","#ffd94d",true);
+  toast("Convertido! +"+fmtSpectre(net)+" Spectre (taxa da casa: "+fmtSpectre(fee)+")");
+  convMsg("Pronto: "+gross+" interno viraram "+fmtSpectre(net)+" Spectre. A casa ficou com "+fmtSpectre(fee)+" Spectre (10%).",true);
+  renderCounters(false);
+  popCounter("counterSpectre");
+  setTimeout(function(){ converting=false; renderConversion(); },900);
+};
+/* recolher/mostrar o painel lateral: impressão real de tela cheia.
+   O canvas acompanha o novo tamanho pelo ResizeObserver. */
+function setSideCollapsed(collapsed){
+  document.querySelector(".wrap").classList.toggle("side-collapsed",collapsed);
+  var b=$("sideToggleBtn");
+  b.setAttribute("aria-expanded",collapsed?"false":"true");
+  b.innerHTML=collapsed
+    ? 'Mostrar painel <span class="chev" aria-hidden="true">«</span>'
+    : 'Recolher painel <span class="chev" aria-hidden="true">»</span>';
+  b.title=collapsed
+    ? "Mostrar o painel lateral de novo (tecla F)"
+    : "Recolher o painel lateral e ver o jogo em tela cheia (tecla F)";
+}
+function toggleSidePanel(){
+  var collapsed=!document.querySelector(".wrap").classList.contains("side-collapsed");
+  setSideCollapsed(collapsed);
+  toast(collapsed
+    ? "Painel recolhido — é assim que o jogo fica em tela cheia. Toque em “Mostrar painel” (ou aperte F) para voltar."
+    : "Painel lateral de volta.");
+  beep(collapsed?660:880,.08,"square",.035);
+  focusGame(false);
+}
+$("sideToggleBtn").onclick=toggleSidePanel;
+function goToConvert(){
+  setSideCollapsed(false);   /* o conversor mora no painel: reabre se estiver recolhido */
+  document.querySelector('.tabs button[data-tab="pebbles"]').click();
+  $("convertPanel").scrollIntoView({behavior:"smooth",block:"center"});
+  renderConversion();
+}
+$("goConvertBtn").onclick=goToConvert;
+
+/* ================= escolha de raridade =================
+   Seletor de teste: aplica a raridade escolhida ao Spectrim ativo, na
+   hora e sem custo. Cada raridade usa graus iguais de Velocidade e Ímã
+   (1/1, 2/2, 3/3, 4/4, 5/5), para comparar uma com a outra no mapa. */
+var RARITY_PRESETS={
+  comum:{velocidade:1,ima:1}, incomum:{velocidade:2,ima:2},
+  raro:{velocidade:3,ima:3}, epico:{velocidade:4,ima:4},
+  lendario:{velocidade:5,ima:5}
+};
+function renderRarityChoice(){
+  var g=state.ghost;
+  $("rarityCurrent").innerHTML="Spectrim ativo: <b>"+escHtml(g.name)+"</b>"+
+    '<span class="rar-badge rar-'+g.rarity.id+'">'+g.rarity.label+"</span>"+
+    "<span>Velocidade grau "+g.velocidade+"/5 · Ímã grau "+g.ima+"/5</span>";
+  var box=$("rarityList"); box.innerHTML="";
+  RARITIES.forEach(function(r){
+    var preset=RARITY_PRESETS[r.id];
+    var current=g.rarity.id===r.id;
+    var exact=current&&g.velocidade===preset.velocidade&&g.ima===preset.ima;
+    var velPct=Math.round(SPEED_BY_GRADE[preset.velocidade]*100);
+    var card=document.createElement("div");
+    card.className="rarity-card rar-card-"+r.id+(current?" current":"");
+    card.innerHTML='<div class="rhead"><span class="rar-badge rar-'+r.id+'">'+r.label+"</span>"+
+      (current?'<span class="rcurrent">← raridade atual</span>':"")+
+      '<span class="rchance">'+r.chance+"% de chance de nascer</span></div>"+
+      '<div class="rgrades">Velocidade grau '+preset.velocidade+"/5 · Ímã grau "+preset.ima+
+      "/5 (soma "+(preset.velocidade+preset.ima)+" de 10)</div>"+
+      '<p class="rfx">Corre <b>'+(velPct>0?"+"+velPct+"% mais rápido":"na velocidade normal")+
+      "</b> e puxa as pedrinhas de até <b>"+MAGNET_BY_GRADE[preset.ima]+" de alcance</b>.</p>";
+    var b=document.createElement("button");
+    b.type="button";
+    b.textContent=exact?"Raridade atual":"Usar esta raridade";
+    b.disabled=exact;
+    b.setAttribute("aria-label","Usar a raridade "+r.label+" no Spectrim ativo");
+    b.onclick=function(){ applyRarityChoice(r); };
+    card.appendChild(b);
+    box.appendChild(card);
+  });
+}
+function applyRarityChoice(r){
+  var preset=RARITY_PRESETS[r.id], g=state.ghost;
+  g.velocidade=preset.velocidade; g.ima=preset.ima;
+  g.total=g.velocidade+g.ima; g.rarity=rarityFromTotal(g.total);
+  if(r.id==="lendario") g.color=5;            /* lendário é dourado */
+  else if(g.color===5) g.color=0;
+  buySound();
+  burst(player.x,player.y,r.color,38);
+  floatText(player.x,player.y-64,r.label.toUpperCase()+"!",r.color,true);
+  toast(g.name+" agora é "+r.label+"! Velocidade grau "+g.velocidade+
+    "/5 e Ímã grau "+g.ima+"/5 — já vale no mapa.");
+  var m=$("rarityMsg");
+  m.textContent="Pronto: "+g.name+" agora é "+r.label+" (Velocidade grau "+
+    g.velocidade+"/5, Ímã grau "+g.ima+"/5). Volte ao mapa e teste a corrida e o ímã.";
+  m.className="msg ok";
+  refreshAll();
+}
+
+/* ================= ghost tab ================= */
+function pipsHtml(grade,cls){
+  var h='<div class="pips '+cls+'">';
+  for(var i=1;i<=5;i++) h+='<i class="'+(i<=grade?"on":"")+'"></i>';
+  return h+"</div>";
+}
+function renderGhost(){
+  var g=state.ghost, rar=g.rarity;
+  var c=$("ghostPortrait").getContext("2d");
+  c.clearRect(0,0,128,128);
+  c.fillStyle="#241b52"; c.fillRect(0,0,128,128);
+  c.fillStyle="#2e2370";
+  for(var y=0;y<8;y++)for(var x=0;x<8;x++) if((x+y)%2===0) c.fillRect(x*16,y*16,16,16);
+  var glow=c.createRadialGradient(64,64,8,64,64,62);
+  glow.addColorStop(0,rar.color+"55"); glow.addColorStop(1,"rgba(0,0,0,0)");
+  c.fillStyle=glow; c.fillRect(0,0,128,128);
+  drawGhost(c,64,70,96,g.color,{},1,false);
+  $("ghostHero").className="ghost-hero rar-b-"+rar.id;
+  $("ghostName").textContent=g.name;
+  $("ghostId").textContent="Spectrim nº "+("0000"+g.id).slice(-4)+" · cor "+COLORS[g.color].name;
+  var badge=$("ghostRarity");
+  badge.textContent=rar.label.toUpperCase();
+  badge.className="rar-badge rar-"+rar.id;
+  $("ghostGrades").textContent="Graus somados: "+g.total+" de 10 · chance de nascer "+rar.label+": "+rar.chance+"%";
+  var velPct=Math.round(SPEED_BY_GRADE[g.velocidade]*100);
+  $("traits").innerHTML=
+    '<div class="attr"><div class="arow"><span class="aname">Velocidade — correr mais rápido</span>'+
+    '<span class="agrade">GRAU '+g.velocidade+'/5</span></div>'+pipsHtml(g.velocidade,"")+
+    '<div class="afx">Corre <b>'+(velPct>0?"+"+velPct+"%":"na velocidade normal")+'</b>'+
+    (g.velocidade<5?' · grau 5 seria +45%':' · grau máximo!')+'</div></div>'+
+    '<div class="attr"><div class="arow"><span class="aname">Ímã — puxar as pedrinhas</span>'+
+    '<span class="agrade">GRAU '+g.ima+'/5</span></div>'+pipsHtml(g.ima,"magnet")+
+    '<div class="afx">Puxa as pedrinhas (moeda interna) de até <b>'+MAGNET_BY_GRADE[g.ima]+' de alcance</b>'+
+    (g.ima<5?' · grau 5 puxa de '+MAGNET_BY_GRADE[5]:' · grau máximo!')+'</div></div>';
+  var lad=$("rarityLadder"); lad.innerHTML="";
+  RARITIES.forEach(function(r){
+    var d=document.createElement("div");
+    d.className="lrow"+(r.id===rar.id?" current":"");
+    d.innerHTML='<span class="rar-badge rar-'+r.id+'">'+r.label+'</span>'+
+      '<span>graus somados '+(r.minTotal===r.maxTotal?r.minTotal:r.minTotal+"–"+r.maxTotal)+'</span>'+
+      (r.id===rar.id?'<b>← o seu Spectrim</b>':"")+
+      '<span class="chance">'+r.chance+'% de chance</span>';
+    lad.appendChild(d);
+  });
+}
+var summonLock=false;
+$("summonBtn").onclick=function(){
+  if(summonLock) return;
+  if(state.spectre<75){
+    var mm=$("ghostMsg");
+    mm.textContent="Faltam "+fmtSpectre(75-state.spectre)+" Spectre."+
+      (state.internal>0?" Converta seu saldo interno ("+state.internal+") na aba Pedrinhas!":" Entregue pedrinhas ao coletor e converta o saldo interno!");
+    mm.className="msg err";
+    return;
+  }
+  summonLock=true;
+  setTimeout(function(){ summonLock=false; },900);
+  state.spectre-=75;
+  state.ghost=newGhost();
+  state.collection.push(state.ghost);
+  state.activeIndex=state.collection.length-1;
+  var g=state.ghost;
+  buySound();
+  burst(player.x,player.y,"#ff7ad9",42);
+  toast("Nasceu "+g.name+" — "+g.rarity.label.toUpperCase()+"! Guardado no inventário interno. Velocidade grau "+g.velocidade+", Ímã grau "+g.ima);
+  var m=$("ghostMsg");
+  m.textContent="Novo Spectrim: "+g.name+", "+g.rarity.label+", cor "+COLORS[g.color].name+" — Velocidade grau "+g.velocidade+"/5 e Ímã grau "+g.ima+"/5.";
+  m.className="msg ok";
+  refreshAll();
+};
+function escHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function renderCollection(){
+  var box=$("collection"); if(!box) return;
+  box.innerHTML="";
+  state.collection.forEach(function(g,idx){
+    var active=idx===state.activeIndex;
+    var card=document.createElement("div");
+    card.className="coll-card"+(active?" active":"");
+    card.innerHTML='<canvas width="96" height="96" aria-hidden="true"></canvas>'+
+      "<h4>"+escHtml(g.name)+"</h4>"+
+      '<div><span class="rar-badge rar-'+g.rarity.id+'">'+g.rarity.label+"</span></div>"+
+      '<div class="cmeta">Velocidade grau '+g.velocidade+"/5 · Ímã grau "+g.ima+"/5<br>cor "+COLORS[g.color].name+" · nº "+("0000"+g.id).slice(-4)+"</div>";
+    var c=card.querySelector("canvas").getContext("2d");
+    c.fillStyle="#241b52"; c.fillRect(0,0,96,96);
+    drawGhost(c,48,54,70,g.color,{},1,false);
+    var b=document.createElement("button");
+    b.type="button";
+    b.textContent=active?"Spectrim ativo":"Usar este Spectrim";
+    b.disabled=active;
+    b.onclick=function(){
+      state.activeIndex=idx; state.ghost=state.collection[idx];
+      beep(880,.1,"square",.04);
+      toast(state.ghost.name+" agora é o seu Spectrim ativo!");
+      var m=$("ghostMsg");
+      m.textContent="Spectrim ativo: "+state.ghost.name+" ("+state.ghost.rarity.label+") — Velocidade grau "+state.ghost.velocidade+"/5, Ímã grau "+state.ghost.ima+"/5.";
+      m.className="msg ok";
+      refreshAll();
+    };
+    card.appendChild(b);
+    box.appendChild(card);
+  });
+}
+function refreshAll(){ renderCounters(false); renderRarityChoice(); renderGhost(); renderCollection(); renderRivals(); }
+
+/* tabs */
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-selected","false");});
+    b.setAttribute("aria-selected","true");
+    document.querySelectorAll(".tabpage").forEach(function(p){p.classList.remove("show");});
+    $("tab-"+b.dataset.tab).classList.add("show");
+  };
+});
+$("soundBtn").onclick=function(){
+  state.sound=!state.sound;
+  this.textContent="Som: "+(state.sound?"ligado":"desligado");
+  this.setAttribute("aria-pressed",state.sound?"true":"false");
+  if(state.sound) beep(880,.1,"square",.04);
+  focusGame(false);
+};
+
+/* session finish */
+$("finishBtn").onclick=function(){
+  setPaused(false,false);
+  state.playing=false;
+  releaseScrollLock();
+  var rarest=null;
+  PEBBLES.forEach(function(p){ if(state.byType[p.id].count>0) rarest=p; });
+  var netAll=Math.round(state.internal*0.90*10)/10;
+  var disputeLine="";
+  if(rivalCount>0){
+    var drows=disputeRows();
+    var dpos=drows.findIndex(function(r){return r.me;})+1;
+    disputeLine="Na disputa com os outros jogadores: <b>"+dpos+"º de "+drows.length+"</b>"+
+      (dpos===1?" — você liderou a coleta!":" — líder: <b>"+escHtml(drows[0].name)+"</b> com "+drows[0].total+" interno")+"<br>";
+  }
+  $("summaryText").innerHTML=disputeLine+
+    "Para entregar ao coletor: <b>"+state.sessionStones+" pedrinhas</b><br>"+
+    "Valor a entregar: <b>"+state.sessionValue+" de saldo interno</b> · ciclo de 10 min (regra do jogo real): faltam <b>"+fmtClock(state.cycleLeft)+"</b><br>"+
+    (state.sessionStones>0?"No teste, entregue <b>a qualquer momento</b> ao coletor mais próximo — há um no centro de cada área. No jogo real, sem entrega dentro do ciclo as pedrinhas ficam para o <b>dono da terra</b>.<br>":"")+
+    (rarest?"Pedrinha mais rara: <b>"+rarest.name+" ("+rarityById(rarest.rar).label+")</b> — "+rarest.value+" interno<br>":"")+
+    (state.bestCombo>=3?"Maior combo: <b>×"+state.bestCombo+"</b><br>":"")+
+    "Saldo interno: <b>"+state.internal+"</b> · Saldo Spectre: <b>"+fmtSpectre(state.spectre)+"</b><br>"+
+    (state.internal>0?"Convertendo tudo agora: <b>"+fmtSpectre(netAll)+" Spectre</b> (taxa da casa de 10% já descontada)":"");
+  $("overlay").classList.add("show");
+  updateCollectorUI();
+  buySound();
+  try{ $("keepGoingBtn").focus({preventScroll:true}); }catch(e){}
+};
+$("keepGoingBtn").onclick=function(){
+  state.playing=true;
+  $("overlay").classList.remove("show");
+  updateCollectorUI();
+  toast("Continuando a mesma coleta!");
+  focusGame(false);
+};
+$("newSessionBtn").onclick=function(){
+  if(state.sessionStones>0){
+    state.landOwnerStones+=state.sessionStones; state.landOwnerValue+=state.sessionValue;
+  }
+  resetPending(); state.bestCombo=0;
+  /* nova coleta: a disputa recomeça do zero para todo mundo */
+  state.deliveredStones=0; state.deliveredValue=0;
+  state.landOwnerStones=0; state.landOwnerValue=0;
+  npcs.forEach(function(n){
+    n.stones=0; n.value=0; n.deliveredStones=0; n.deliveredValue=0;
+    n.totalStones=0; n.mode="hunt"; n.target=null;
+  });
+  renderRivals();
+  state.cycleLeft=600; state.cycleWarned60=false; state.cycleWarned30=false; lastTimerSec=-1;
+  state.playing=true;
+  $("overlay").classList.remove("show");
+  $("comboBadge").classList.remove("show");
+  renderCounters(false);
+  updateCollectorUI();
+  toast("Nova coleta! Os 9 coletores continuam ativos — no teste, entregue a qualquer momento ao mais próximo.");
+  focusGame(false);
+};
+
+/* ================= trava de rolagem durante o touch =================
+   Com o jogo rodando, o dedo dentro da área do jogo (joystick touch) só mexe
+   no jogo: enquanto houver um toque ativo no mapa, a página fica travada e
+   não sobe nem desce. Ao soltar o dedo, ao pausar ou ao abrir um aviso, a
+   trava sai na hora. Para rolar a página, o jogador pausa o jogo — pausado,
+   o arraste sobre a tela de pausa (e fora do mapa) rola normalmente. */
+var activeGamePointers={};
+function lockPageScroll(){
+  document.documentElement.classList.add("game-touch-locked");
+  document.body.classList.add("game-touch-locked");
+}
+function unlockPageScrollIfIdle(){
+  for(var id in activeGamePointers) return;   /* ainda há dedo no mapa */
+  document.documentElement.classList.remove("game-touch-locked");
+  document.body.classList.remove("game-touch-locked");
+}
+function releaseScrollLock(){
+  activeGamePointers={};
+  document.documentElement.classList.remove("game-touch-locked");
+  document.body.classList.remove("game-touch-locked");
+}
+/* cinto e suspensório p/ navegadores móveis: com a trava ativa, nenhum
+   arraste rola a página (nem pull-to-refresh), mesmo se o dedo sair do mapa */
+document.addEventListener("touchmove",function(e){
+  if(document.body.classList.contains("game-touch-locked")) e.preventDefault();
+},{passive:false});
+
+/* ================= foco do teclado no mapa =================
+   Ao abrir a página, o foco do teclado pode estar fora do jogo (na janela
+   que mostra a página): aí WASD/setas não chegam aqui e o Spectrim só
+   andava depois de clicar em pausar/continuar, que era o clique que trazia
+   o foco para dentro. O mapa agora recebe o foco ao abrir, a qualquer
+   clique fora de campos/botões e sempre que o jogo volta a rodar. */
+function focusGame(onlyIfIdle){
+  var ae=document.activeElement;
+  if(ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||ae.tagName==="SELECT")) return;
+  if(onlyIfIdle&&ae&&ae!==document.body&&ae!==canvas) return;
+  try{ canvas.focus({preventScroll:true}); }
+  catch(e){ try{ canvas.focus(); }catch(err){} }
+}
+document.addEventListener("pointerdown",function(e){
+  var t=e.target;
+  if(t&&t.closest&&t.closest("input,textarea,select,button,a,label")) return;
+  focusGame(false);
+},true);
+
+/* ================= pausa e retomada ================= */
+function setPaused(on,auto){
+  if(on&&!state.playing) return;
+  if(state.paused===on) return;
+  state.paused=on;
+  if(on) releaseScrollLock();   /* pausou: a rolagem da página volta ao normal */
+  $("pauseOverlay").classList.toggle("show",on);
+  var b=$("pauseBtn");
+  b.textContent=on?"▶ Continuar":"❚❚ Pausar";
+  b.setAttribute("aria-pressed",on?"true":"false");
+  keys={}; joy=null;
+  updateCollectorUI();
+  if(on){
+    toast(auto?"Pausado automaticamente — toque em Continuar para voltar.":"Jogo pausado.");
+    try{ $("resumeBtn").focus({preventScroll:true}); }catch(e){}
+  }else{
+    focusGame(false);   /* voltou a jogar: setas/WASD funcionam na hora */
+  }
+}
+$("pauseBtn").onclick=function(){ setPaused(!state.paused,false); };
+$("resumeBtn").onclick=function(){ setPaused(false,false); beep(880,.09,"square",.035); };
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&state.started) setPaused(true,true);
+});
+window.addEventListener("blur",function(){
+  if(state.started) setPaused(true,true);
+});
+document.addEventListener("gesturestart",function(e){ e.preventDefault(); });
+canvas.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+
+/* ================= input ================= */
+function normKey(e){
+  /* código físico da tecla: WASD funciona com Caps Lock e em qualquer layout */
+  var byCode={KeyW:"w",KeyA:"a",KeyS:"s",KeyD:"d",KeyP:"p",
+    ArrowUp:"arrowup",ArrowDown:"arrowdown",ArrowLeft:"arrowleft",ArrowRight:"arrowright",
+    ShiftLeft:"shift",ShiftRight:"shift",Escape:"escape",Space:" "};
+  return byCode[e.code]||(e.key||"").toLowerCase();
+}
+window.addEventListener("keydown",function(e){
+  var tag=(e.target&&e.target.tagName)||"";
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"){
+    if(e.key==="Escape") e.target.blur();
+    return;
+  }
+  var k=normKey(e);
+  if(k==="p"||k==="escape"){ e.preventDefault(); setPaused(!state.paused,false); return; }
+  if(k==="f"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ e.preventDefault(); toggleSidePanel(); return; }
+  if(k==="r"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&rivalCount>0){ e.preventDefault(); setRivalsHudClosed(!rivalsHudClosed,true); return; }
+  /* setas e espaço nunca rolam a página */
+  if(["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)>=0) e.preventDefault();
+  if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].indexOf(k)>=0) state.started=true;
+  keys[k]=true;
+});
+window.addEventListener("keyup",function(e){ keys[normKey(e)]=false; });
+
+function canvasPos(e){
+  var r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H};
+}
+canvas.addEventListener("pointerdown",function(e){
+  /* Mouse (e caneta) NÃO movimenta: clicar no mapa só traz o foco do
+     teclado para o jogo. O joystick é só do dedo, no celular — assim a
+     velocidade é uma só no computador e no celular, sem corrida. */
+  if(e.pointerType!=="touch"){ focusGame(false); return; }
+  /* pausado / encerrado / aviso aberto: o toque não vira joystick e a
+     página rola normalmente (a tela de pausa cobre o mapa nesses casos) */
+  if(state.paused||!state.playing||state.noticeOpen) return;
+  if(joy) return;   /* um dedo por vez no joystick */
+  e.preventDefault();
+  focusGame(false);
+  state.started=true;
+  activeGamePointers[e.pointerId]=true;
+  lockPageScroll();
+  try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+  var p=canvasPos(e);
+  joy={id:e.pointerId,ox:p.x,oy:p.y,x:p.x,y:p.y};
+  beep(520,.05,"square",.018);
+});
+canvas.addEventListener("pointermove",function(e){
+  if(!joy||e.pointerId!==joy.id) return;
+  e.preventDefault();
+  var p=canvasPos(e); joy.x=p.x; joy.y=p.y;
+});
+["pointerup","pointercancel","lostpointercapture"].forEach(function(ev){
+  canvas.addEventListener(ev,function(e){
+    delete activeGamePointers[e.pointerId];
+    if(joy&&e.pointerId===joy.id) joy=null;
+    unlockPageScrollIfIdle();
+  });
+});
+/* toque direto no mapa com o jogo rodando nunca inicia rolagem da página */
+["touchstart","touchmove"].forEach(function(ev){
+  canvas.addEventListener(ev,function(e){
+    if(state.playing&&!state.paused&&!state.noticeOpen) e.preventDefault();
+  },{passive:false});
+});
+
+/* ================= drawing the giant map (camera view) ================= */
+function vis(x,y,m){ return x>cam.x-m&&x<cam.x+W+m&&y>cam.y-m&&y<cam.y+H+m; }
+
+function drawObstacle(o,t){
+  ctx.fillStyle="rgba(0,0,0,.28)";
+  ctx.beginPath(); ctx.ellipse(o.x,o.y+o.r*0.82,o.r*0.98,o.r*0.3,0,0,6.29); ctx.fill();
+  var sc=o.landmark?1.35:1;
+  if(o.type==="tree"){
+    ctx.fillStyle="#7a4a2b"; ctx.fillRect(o.x-6*sc,o.y+10*sc,12*sc,28*sc);
+    ctx.fillStyle="#2e9e63";
+    ctx.fillRect(o.x-32*sc,o.y-40*sc,64*sc,36*sc);
+    ctx.fillRect(o.x-23*sc,o.y-55*sc,46*sc,21*sc);
+    ctx.fillRect(o.x-36*sc,o.y-23*sc,72*sc,21*sc);
+    ctx.fillStyle="#45c97e";
+    ctx.fillRect(o.x-23*sc,o.y-50*sc,21*sc,13*sc);
+    ctx.fillRect(o.x-29*sc,o.y-33*sc,17*sc,11*sc);
+    ctx.fillStyle=areaAt(o.x,o.y).area.accent;
+    ctx.fillRect(o.x-17*sc,o.y-27*sc,6*sc,6*sc);
+    ctx.fillRect(o.x+13*sc,o.y-37*sc,6*sc,6*sc);
+    ctx.fillRect(o.x+2*sc,o.y-14*sc,6*sc,6*sc);
+  }else if(o.type==="rock"){
+    ctx.fillStyle="#8d93b8";
+    ctx.fillRect(o.x-25*sc,o.y-12*sc,50*sc,27*sc);
+    ctx.fillRect(o.x-17*sc,o.y-23*sc,34*sc,15*sc);
+    ctx.fillStyle="#b7bde0"; ctx.fillRect(o.x-15*sc,o.y-20*sc,17*sc,8*sc);
+    ctx.fillStyle="#6d739c"; ctx.fillRect(o.x+6*sc,o.y-4*sc,15*sc,8*sc);
+  }else if(o.type==="house"){
+    var ac=areaAt(o.x,o.y).area.accent;
+    ctx.fillStyle="#3a2c66"; ctx.fillRect(o.x-38*sc,o.y-8*sc,76*sc,46*sc);
+    ctx.fillStyle="#4b3a80"; ctx.fillRect(o.x-38*sc,o.y-8*sc,76*sc,9*sc);
+    ctx.fillStyle=ac;
+    ctx.beginPath();
+    ctx.moveTo(o.x-46*sc,o.y-6*sc); ctx.lineTo(o.x,o.y-48*sc); ctx.lineTo(o.x+46*sc,o.y-6*sc);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(0,0,0,.22)";
+    ctx.beginPath();
+    ctx.moveTo(o.x,o.y-48*sc); ctx.lineTo(o.x+46*sc,o.y-6*sc); ctx.lineTo(o.x,o.y-6*sc);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#241a4d"; ctx.fillRect(o.x-10*sc,o.y+8*sc,20*sc,30*sc);
+    ctx.fillStyle="#ffd94d"; ctx.fillRect(o.x+4*sc,o.y+21*sc,4*sc,4*sc);
+    ctx.fillStyle="#ffe9a3";
+    ctx.fillRect(o.x-30*sc,o.y+6*sc,14*sc,14*sc);
+    ctx.fillRect(o.x+16*sc,o.y+6*sc,14*sc,14*sc);
+    ctx.fillStyle="#241a4d";
+    ctx.fillRect(o.x-24*sc,o.y+6*sc,2.5*sc,14*sc);
+    ctx.fillRect(o.x+22*sc,o.y+6*sc,2.5*sc,14*sc);
+  }else if(o.type==="crystal"){
+    var bobC=Math.sin(t*2+o.x*0.01)*3;
+    ctx.fillStyle="rgba(176,107,255,.20)";
+    ctx.beginPath(); ctx.arc(o.x,o.y-16*sc,44*sc,0,6.29); ctx.fill();
+    [[-20,16,15],[0,34,20],[20,12,13]].forEach(function(sh,i){
+      var sx=o.x+sh[0]*sc, top=o.y-(sh[1]+26)*sc+bobC, base=o.y+16*sc, wd=sh[2]*sc;
+      ctx.fillStyle=i===1?"#b06bff":"#8a4fe0";
+      ctx.beginPath();
+      ctx.moveTo(sx-wd,base); ctx.lineTo(sx,top); ctx.lineTo(sx+wd,base);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#e3c8ff";
+      ctx.beginPath();
+      ctx.moveTo(sx-wd*0.45,base); ctx.lineTo(sx,top); ctx.lineTo(sx+wd*0.1,base);
+      ctx.closePath(); ctx.fill();
+    });
+  }else if(o.type==="mushroom"){
+    ctx.fillStyle="#f2e7ff"; ctx.fillRect(o.x-11*sc,o.y-6*sc,22*sc,32*sc);
+    ctx.fillStyle="#d9c8f5"; ctx.fillRect(o.x+3*sc,o.y-6*sc,8*sc,32*sc);
+    ctx.fillStyle="#ff5c8a";
+    ctx.beginPath(); ctx.ellipse(o.x,o.y-8*sc,38*sc,24*sc,0,3.14,6.29); ctx.fill();
+    ctx.fillRect(o.x-38*sc,o.y-10*sc,76*sc,6*sc);
+    ctx.fillStyle="#ffd3e4";
+    ctx.beginPath(); ctx.arc(o.x-16*sc,o.y-20*sc,6*sc,0,6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(o.x+12*sc,o.y-26*sc,7*sc,0,6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(o.x+24*sc,o.y-13*sc,4.5*sc,0,6.29); ctx.fill();
+  }
+}
+
+
+/* etiquetas do mapa: fila com prioridade, desloca ou esconde se sobrepor */
+var labelQueue=[], labelRects=[];
+function queueLabel(prio,x,y,text,color,font,border){
+  labelQueue.push({prio:prio,x:x,y:y,text:text,color:color,font:font,border:border});
+}
+function flushLabels(){
+  labelQueue.sort(function(a,b){return b.prio-a.prio;});
+  labelQueue.forEach(function(L){
+    ctx.font=L.font; ctx.textAlign="center";
+    var w=ctx.measureText(L.text).width+18, h=22;
+    var offsets=[0,-30,30,-60,60,-90];
+    for(var i=0;i<offsets.length;i++){
+      var cx=Math.max(cam.x+w/2+4,Math.min(cam.x+W-w/2-4,L.x));
+      var top=L.y+offsets[i]-h/2;
+      if(top<cam.y+4||top+h>cam.y+H-4) continue;
+      var rect={x:cx-w/2,y:top,w:w,h:h}, clash=false;
+      for(var j=0;j<labelRects.length;j++){
+        var r=labelRects[j];
+        if(rect.x<r.x+r.w&&rect.x+rect.w>r.x&&rect.y<r.y+r.h&&rect.y+rect.h>r.y){ clash=true; break; }
+      }
+      if(clash&&i<offsets.length-1) continue;
+      if(clash&&L.prio<3) break; /* etiqueta menor some em vez de sobrepor */
+      labelRects.push(rect);
+      ctx.fillStyle="rgba(13,10,36,.88)";
+      ctx.beginPath(); ctx.roundRect(rect.x,rect.y,w,h,11); ctx.fill();
+      if(L.border){ ctx.strokeStyle=L.border; ctx.lineWidth=1.6;
+        ctx.beginPath(); ctx.roundRect(rect.x,rect.y,w,h,11); ctx.stroke(); }
+      ctx.fillStyle=L.color;
+      ctx.fillText(L.text,cx,rect.y+15.5);
+      break;
+    }
+  });
+  labelQueue=[];
+}
+
+function drawMinimap(t){
+  var ms=Math.max(104,Math.min(150,W*0.30,H*0.30)), mx=W-ms-12, my=H-ms-12, k=ms/WORLD_W;
+  ctx.fillStyle="rgba(13,10,36,.88)";
+  ctx.beginPath(); ctx.roundRect(mx-5,my-5,ms+10,ms+10,12); ctx.fill();
+  ctx.strokeStyle="rgba(95,242,192,.65)"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.roundRect(mx-5,my-5,ms+10,ms+10,12); ctx.stroke();
+  /* the 9 areas */
+  for(var r=0;r<3;r++)for(var c=0;c<3;c++){
+    ctx.fillStyle=AREAS[r*3+c].pal[0];
+    ctx.fillRect(mx+c*REGION*k,my+r*REGION*k,REGION*k,REGION*k);
+  }
+  /* parcel grid */
+  ctx.strokeStyle="rgba(255,255,255,.16)"; ctx.lineWidth=1;
+  ctx.beginPath();
+  for(var g=1;g<6;g++){
+    ctx.moveTo(mx+g*PARCEL*k,my); ctx.lineTo(mx+g*PARCEL*k,my+ms);
+    ctx.moveTo(mx,my+g*PARCEL*k); ctx.lineTo(mx+ms,my+g*PARCEL*k);
+  }
+  ctx.stroke();
+  /* altar */
+  ctx.fillStyle="#5ff2c0";
+  ctx.beginPath(); ctx.arc(mx+CENTER*k,my+CENTER*k,3,0,6.29); ctx.fill();
+  /* coletores: ◆ dourado pulsante no centro de cada área;
+     o mais próximo ganha um anel branco para guiar o jogador */
+  var nearIdx=nearestCollector().collector.idx;
+  COLLECTORS.forEach(function(col){
+    var cpx=mx+col.x*k, cpy=my+col.y*k;
+    var isNear=col.idx===nearIdx;
+    var cpulse=(isNear?6.2:4.6)+Math.sin(t*4+col.idx)*1.2;
+    if(isNear){
+      ctx.strokeStyle="rgba(255,255,255,.95)"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(cpx,cpy,cpulse+4.5,0,6.29); ctx.stroke();
+    }
+    ctx.strokeStyle="rgba(255,217,77,.9)"; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.arc(cpx,cpy,cpulse+3,0,6.29); ctx.stroke();
+    ctx.fillStyle="#ffd94d";
+    ctx.beginPath();
+    ctx.moveTo(cpx,cpy-cpulse); ctx.lineTo(cpx+cpulse,cpy);
+    ctx.lineTo(cpx,cpy+cpulse); ctx.lineTo(cpx-cpulse,cpy);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#4a3200";
+    ctx.beginPath(); ctx.arc(cpx,cpy,1.8,0,6.29); ctx.fill();
+  });
+  /* pebbles: common faint, rare shining */
+  pebbles.forEach(function(p){
+    var px2=mx+p.x*k, py2=my+p.y*k;
+    if(p.type.value>=10){
+      var pulse=(p.type.value>=25?4.4:3.4)+Math.sin(t*5+p.phase)*1.3;
+      ctx.fillStyle=p.type.main;
+      ctx.beginPath(); ctx.arc(px2,py2,pulse,0,6.29); ctx.fill();
+      ctx.strokeStyle=p.type.value>=25?"rgba(255,159,46,.95)":"rgba(255,255,255,.85)"; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.arc(px2,py2,pulse+2.4,0,6.29); ctx.stroke();
+    }else{
+      ctx.globalAlpha=0.75; ctx.fillStyle=p.type.main;
+      ctx.fillRect(px2-1.4,py2-1.4,2.8,2.8); ctx.globalAlpha=1;
+    }
+  });
+  /* outros jogadores: ponto na cor da raridade de cada rival */
+  activeRivals().forEach(function(n){
+    ctx.fillStyle=n.rarity.color;
+    ctx.beginPath(); ctx.arc(mx+n.x*k,my+n.y*k,2.6,0,6.29); ctx.fill();
+    ctx.strokeStyle="rgba(13,10,36,.9)"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(mx+n.x*k,my+n.y*k,2.6,0,6.29); ctx.stroke();
+  });
+  /* camera view + player */
+  ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=1.4;
+  ctx.strokeRect(mx+cam.x*k,my+cam.y*k,Math.max(7,W*k),Math.max(7,H*k));
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath(); ctx.arc(mx+player.x*k,my+player.y*k,4,0,6.29); ctx.fill();
+  ctx.strokeStyle="#5ff2c0"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(mx+player.x*k,my+player.y*k,6.4,0,6.29); ctx.stroke();
+  ctx.font="700 11px 'Chakra Petch',sans-serif"; ctx.textAlign="left";
+  ctx.fillStyle="#c0b7ea"; ctx.fillText("MAPA · N ↑",mx+2,my-10);
+}
+
+function drawMap(t){
+  labelRects=[]; labelQueue=[];
+  ctx.save();
+  ctx.translate(-cam.x,-cam.y);
+
+  /* ground tiles, coloured by area (only the visible slice of the world) */
+  var tx0=Math.max(0,Math.floor(cam.x/72)), tx1=Math.min(WORLD_W/72-1,Math.floor((cam.x+W)/72));
+  var ty0=Math.max(0,Math.floor(cam.y/72)), ty1=Math.min(WORLD_H/72-1,Math.floor((cam.y+H)/72));
+  for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++){
+    var a=areaAt(tx*72+36,ty*72+36).area;
+    ctx.fillStyle=a.pal[(tx+ty)%2];
+    ctx.fillRect(tx*72,ty*72,72,72);
+  }
+  /* trilhas menores a cada 720, para atravessar as parcelas gigantes */
+  ctx.fillStyle="rgba(255,255,255,.045)";
+  for(var trx=Math.floor(cam.x/720)*720;trx<cam.x+W+720;trx+=720)
+    if(trx%PARCEL!==0) ctx.fillRect(trx-19,cam.y-8,38,H+16);
+  for(var tryy=Math.floor(cam.y/720)*720;tryy<cam.y+H+720;tryy+=720)
+    if(tryy%PARCEL!==0) ctx.fillRect(cam.x-8,tryy-19,W+16,38);
+  /* roads along every parcel border */
+  var seg0=Math.max(0,Math.floor(cam.y/72)), seg1=Math.min(WORLD_H/72-1,Math.floor((cam.y+H)/72));
+  for(var rk=0;rk<=6;rk++){
+    var rx=rk*PARCEL;
+    if(rx<cam.x-60||rx>cam.x+W+60) continue;
+    ctx.fillStyle=areaAt(Math.max(0,Math.min(WORLD_W-1,rx)),player.y).area.road;
+    ctx.fillRect(rx-42,cam.y-8,84,H+16);
+    ctx.fillStyle="rgba(255,255,255,.055)";
+    for(var rs=seg0;rs<=seg1;rs++) if(rs%2===0) ctx.fillRect(rx-42,rs*72,84,72);
+    ctx.strokeStyle="rgba(95,242,192,.30)"; ctx.lineWidth=3; ctx.setLineDash([14,12]);
+    ctx.beginPath(); ctx.moveTo(rx,cam.y-8); ctx.lineTo(rx,cam.y+H+8); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  var segX0=Math.max(0,Math.floor(cam.x/72)), segX1=Math.min(WORLD_W/72-1,Math.floor((cam.x+W)/72));
+  for(var hk=0;hk<=6;hk++){
+    var hy=hk*PARCEL;
+    if(hy<cam.y-60||hy>cam.y+H+60) continue;
+    ctx.fillStyle=areaAt(player.x,Math.max(0,Math.min(WORLD_H-1,hy))).area.road;
+    ctx.fillRect(cam.x-8,hy-42,W+16,84);
+    ctx.fillStyle="rgba(255,255,255,.055)";
+    for(var hs=segX0;hs<=segX1;hs++) if(hs%2===0) ctx.fillRect(hs*72,hy-42,72,84);
+    ctx.strokeStyle="rgba(95,242,192,.30)"; ctx.lineWidth=3; ctx.setLineDash([14,12]);
+    ctx.beginPath(); ctx.moveTo(cam.x-8,hy); ctx.lineTo(cam.x+W+8,hy); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  /* parcel plot outlines + signs */
+  var pc0=Math.max(0,Math.floor(cam.x/PARCEL)), pc1=Math.min(5,Math.floor((cam.x+W)/PARCEL));
+  var pr0=Math.max(0,Math.floor(cam.y/PARCEL)), pr1=Math.min(5,Math.floor((cam.y+H)/PARCEL));
+  for(var pr=pr0;pr<=pr1;pr++)for(var pc=pc0;pc<=pc1;pc++){
+    var px0=pc*PARCEL, py0=pr*PARCEL;
+    var pa=areaAt(px0+PARCEL/2,py0+PARCEL/2).area;
+    ctx.strokeStyle=pa.accent; ctx.globalAlpha=0.34; ctx.lineWidth=3; ctx.setLineDash([12,9]);
+    ctx.strokeRect(px0+130,py0+130,PARCEL-260,PARCEL-260);
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    /* signpost with the parcel id (some perto de um coletor, para não sobrepor) */
+    var sx=px0+86, sy=py0+96, signNearCollector=false;
+    for(var sci=0;sci<COLLECTORS.length;sci++)
+      if(Math.hypot(sx-COLLECTORS[sci].x,sy-COLLECTORS[sci].y)<300){ signNearCollector=true; break; }
+    if(!signNearCollector){
+      ctx.fillStyle="#7a4a2b"; ctx.fillRect(sx-3,sy,6,30);
+      ctx.fillStyle="rgba(13,10,36,.92)";
+      ctx.beginPath(); ctx.roundRect(sx-27,sy-30,54,32,8); ctx.fill();
+      ctx.strokeStyle=pa.accent; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.roundRect(sx-27,sy-30,54,32,8); ctx.stroke();
+      ctx.font="700 17px 'Chakra Petch',sans-serif"; ctx.textAlign="center";
+      ctx.fillStyle="#f6f2ff"; ctx.fillText("ABCDEF"[pc]+(pr+1),sx,sy-8);
+      labelRects.push({x:sx-27,y:sy-30,w:54,h:32});
+    }
+  }
+  /* decor procedural: grama + flores só nos tiles visíveis */
+  for(var dty=ty0;dty<=ty1;dty++)for(var dtx=tx0;dtx<=tx1;dtx++){
+    var dh=hash2(dtx+400,dty+900);
+    if(dh<0.36) continue;
+    var d={x:dtx*72+8+hash2(dtx+1,dty+2)*52, y:dty*72+8+hash2(dtx+3,dty+4)*52,
+           k:Math.floor(dh*12)%3, c:["#ff9ad2","#ffd94d","#8ad7ff","#ffffff"][Math.floor(dh*16)%4]};
+    if(d.k===0){
+      ctx.fillStyle="rgba(95,242,192,.5)";
+      ctx.fillRect(d.x,d.y,3,9); ctx.fillRect(d.x+5,d.y+2,3,7); ctx.fillRect(d.x-5,d.y+3,3,6);
+    }else if(d.k===1){
+      ctx.fillStyle="#3fae6a"; ctx.fillRect(d.x+2,d.y+4,2,7);
+      ctx.fillStyle=d.c; ctx.fillRect(d.x,d.y,7,7);
+      ctx.fillStyle="#fff7cc"; ctx.fillRect(d.x+2,d.y+2,3,3);
+    }else if(d.k===2){
+      ctx.fillStyle="rgba(255,255,255,.14)"; ctx.fillRect(d.x,d.y,3,3);
+    }
+  }
+  /* central altar */
+  if(vis(CENTER,CENTER,150)){
+    ctx.fillStyle="rgba(0,0,0,.3)";
+    ctx.beginPath(); ctx.ellipse(CENTER,CENTER+18,64,18,0,0,6.29); ctx.fill();
+    ctx.fillStyle="#4b3d9e";
+    ctx.beginPath(); ctx.ellipse(CENTER,CENTER+2,62,40,0,0,6.29); ctx.fill();
+    ctx.fillStyle="#5d4cb8";
+    ctx.beginPath(); ctx.ellipse(CENTER,CENTER-4,54,33,0,0,6.29); ctx.fill();
+    ctx.strokeStyle="rgba(95,242,192,"+(0.45+0.3*Math.sin(t*2.4))+")"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.ellipse(CENTER,CENTER-4,42,24,0,0,6.29); ctx.stroke();
+    drawPebble(ctx,CENTER,CENTER-38,17,PEBBLES[4],t,0);
+  }
+  /* obstacles */
+  obstaclesInRect(cam.x-130,cam.y-130,cam.x+W+130,cam.y+H+130).forEach(function(o){
+    if(o.type==="altar"||!vis(o.x,o.y,110)) return;
+    drawObstacle(o,t);
+  });
+  /* world edge fence */
+  ctx.fillStyle="#171238";
+  if(cam.y<20) ctx.fillRect(cam.x-8,0,W+16,15);
+  if(cam.y+H>WORLD_H-20) ctx.fillRect(cam.x-8,WORLD_H-15,W+16,15);
+  if(cam.x<20) ctx.fillRect(0,cam.y-8,15,H+16);
+  if(cam.x+W>WORLD_W-20) ctx.fillRect(WORLD_W-15,cam.y-8,15,H+16);
+  ctx.fillStyle="#5ff2c0";
+  if(cam.y<20) for(var fx=Math.floor(cam.x/36)*36+9;fx<cam.x+W;fx+=36) ctx.fillRect(fx,4,7,7);
+  if(cam.y+H>WORLD_H-20) for(var fx2=Math.floor(cam.x/36)*36+9;fx2<cam.x+W;fx2+=36) ctx.fillRect(fx2,WORLD_H-11,7,7);
+  if(cam.x<20) for(var fy=Math.floor(cam.y/36)*36+9;fy<cam.y+H;fy+=36) ctx.fillRect(4,fy,7,7);
+  if(cam.x+W>WORLD_W-20) for(var fy2=Math.floor(cam.y/36)*36+9;fy2<cam.y+H;fy2+=36) ctx.fillRect(WORLD_W-11,fy2,7,7);
+
+  /* pebbles (rare ones bigger) */
+  pebbles.forEach(function(p){
+    if(!vis(p.x,p.y,90)) return;
+    var size=14+p.type.value*0.55;
+    var scale=Math.max(0.05,Math.min(1,p.age*3.2));
+    drawPebble(ctx,p.x,p.y,size*scale,p.type,t,p.phase);
+    if(p.type.value>=10){
+      var pulse=26+Math.sin(t*5+p.phase)*5;
+      ctx.strokeStyle=p.type.main; ctx.lineWidth=3;
+      ctx.globalAlpha=0.75;
+      ctx.beginPath(); ctx.arc(p.x,p.y-4,pulse,0,6.29); ctx.stroke();
+      ctx.globalAlpha=1;
+      queueLabel(2,p.x,p.y-47,p.type.name+" · "+p.type.value+" interno",p.type.light,
+        "700 15px 'Chakra Petch',sans-serif",p.type.main);
+    }
+  });
+
+  /* linhas de puxão do ímã: mostram quem está puxando cada pedrinha
+     (a sua em ciano, a dos rivais na cor da raridade deles) */
+  pebbles.forEach(function(p){
+    if(!p.pullers||!vis(p.x,p.y,260)) return;
+    p.pullers.forEach(function(pl){
+      ctx.strokeStyle=pl.color;
+      ctx.globalAlpha=Math.min(0.75,0.18+pl.strength/420);
+      ctx.lineWidth=pl.me?3:2.2;
+      ctx.setLineDash([6,6]);
+      ctx.beginPath(); ctx.moveTo(pl.x,pl.y-8); ctx.lineTo(p.x,p.y-4); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    ctx.globalAlpha=1;
+  });
+
+  /* outros jogadores: anel tracejado = alcance do ímã de cada um */
+  activeRivals().forEach(function(n){
+    if(!vis(n.x,n.y,300)) return;
+    var mag=rivalMagnet(n);
+    ctx.strokeStyle=n.rarity.color;
+    ctx.globalAlpha=0.20+0.05*n.ima;
+    ctx.lineWidth=2; ctx.setLineDash([9,8]);
+    ctx.beginPath(); ctx.arc(n.x,n.y,mag,0,6.29); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.fillStyle="rgba(0,0,0,.3)";
+    ctx.beginPath(); ctx.ellipse(n.x,n.y+24,19,6,0,0,6.29); ctx.fill();
+    if(n.rarity.id!=="comum"){
+      ctx.strokeStyle=n.rarity.color; ctx.globalAlpha=0.55+0.3*Math.sin(t*3+n.bob); ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.ellipse(n.x,n.y+24,27,9,0,0,6.29); ctx.stroke(); ctx.globalAlpha=1;
+    }
+    drawGhost(ctx,n.x,n.y+Math.sin(n.bob)*2.5,58,n.color,{},n.facing,(t%3.7+n.bob)>3.55);
+    queueLabel(1,n.x,n.y-44,
+      n.name+" · ímã "+n.ima+(n.stones>0?" · ◆"+n.stones:"")+(n.mode==="deliver"?" · entregando":""),
+      n.rarity.color,"700 13px 'Chakra Petch',sans-serif",null);
+  });
+
+
+  /* coletores: um no centro de cada área, sempre presentes e ativos */
+  COLLECTORS.forEach(function(col){
+    if(!vis(col.x,col.y,230)) return;
+    /* pracinha dourada ao redor do coletor */
+    ctx.fillStyle="rgba(255,217,77,.09)";
+    ctx.beginPath(); ctx.ellipse(col.x,col.y+30,152,54,0,0,6.29); ctx.fill();
+    var cring=col.r*0.62+Math.sin(t*3+col.idx)*5;
+    ctx.strokeStyle="rgba(255,217,77,.55)"; ctx.lineWidth=3; ctx.setLineDash([12,9]);
+    ctx.beginPath(); ctx.ellipse(col.x,col.y+34,cring,cring*0.34,0,0,6.29); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle="rgba(0,0,0,.34)";
+    ctx.beginPath(); ctx.ellipse(col.x,col.y+36,34,9,0,0,6.29); ctx.fill();
+    /* saco de pedrinhas ao lado */
+    ctx.fillStyle="#8a5a2b";
+    ctx.beginPath(); ctx.ellipse(col.x+52,col.y+22,24,19,0,0,6.29); ctx.fill();
+    ctx.fillStyle="#a8743a";
+    ctx.beginPath(); ctx.ellipse(col.x+52,col.y+10,15,9,0,0,6.29); ctx.fill();
+    drawPebble(ctx,col.x+44,col.y+4,9,PEBBLES[2],t,1);
+    drawPebble(ctx,col.x+60,col.y+2,8,PEBBLES[3],t,2.4);
+    drawGhost(ctx,col.x,col.y+Math.sin(t*2.2+col.idx*1.3)*3,94,4,{corpo:"scarf"},1,(t%4.1+col.idx)>3.95);
+    queueLabel(4,col.x,col.y-72,"◆ COLETOR","#ffd94d",
+      "700 16px 'Chakra Petch',sans-serif","#e8a81c");
+  });
+
+  /* anel do seu ímã (ciano, tracejado igual ao dos rivais, para comparar) */
+  var b=bonuses();
+  ctx.strokeStyle="rgba(90,215,255,.45)"; ctx.lineWidth=2.2; ctx.setLineDash([9,8]);
+  ctx.beginPath(); ctx.arc(player.x,player.y,b.magnet,0,6.29); ctx.stroke();
+  ctx.setLineDash([]);
+  /* player Spectrim, with rarity aura */
+  var prar=state.ghost.rarity;
+  var aura=ctx.createRadialGradient(player.x,player.y,10,player.x,player.y,prar.id==="lendario"?96:74);
+  aura.addColorStop(0,prar.color+(prar.id==="comum"?"22":"44"));
+  aura.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=aura;
+  ctx.beginPath(); ctx.arc(player.x,player.y,prar.id==="lendario"?96:74,0,6.29); ctx.fill();
+  ctx.strokeStyle=prar.color; ctx.globalAlpha=0.65+0.3*Math.sin(t*3.4); ctx.lineWidth=3;
+  ctx.beginPath(); ctx.ellipse(player.x,player.y+32,36,11,0,0,6.29); ctx.stroke(); ctx.globalAlpha=1;
+  ctx.fillStyle="rgba(0,0,0,.34)";
+  ctx.beginPath(); ctx.ellipse(player.x,player.y+32,25,7,0,0,6.29); ctx.fill();
+  drawGhost(ctx,player.x,player.y+Math.sin(player.bob)*3,78,state.ghost.color,{},player.facing,(t%3.4)>3.22);
+  queueLabel(3,player.x,player.y-52,state.ghost.name+" · "+prar.label,prar.color,
+    "700 14px 'Chakra Petch',sans-serif",prar.color);
+  flushLabels();
+
+  /* particles */
+  particles.forEach(function(p){
+    ctx.globalAlpha=Math.max(0,1-p.t/p.life);
+    ctx.fillStyle=p.color; ctx.fillRect(p.x,p.y,p.size,p.size);
+  });
+  ctx.globalAlpha=1;
+  /* floating texts */
+  floats.forEach(function(f){
+    ctx.globalAlpha=Math.max(0,1-f.t/1.15);
+    ctx.font="700 "+(f.big?25:19)+"px 'Chakra Petch',sans-serif";
+    ctx.textAlign="center";
+    ctx.fillStyle="#171238"; ctx.fillText(f.text,f.x+2,f.y+2);
+    ctx.fillStyle=f.color; ctx.fillText(f.text,f.x,f.y);
+  });
+  ctx.globalAlpha=1;
+  ctx.restore();
+
+  /* screen-space: minimap + joystick */
+  drawMinimap(t);
+  /* seta + distância para o coletor mais próximo quando ele está fora da tela */
+  var nearArrow=nearestCollector(), arrowCol=nearArrow.collector;
+  var csx=arrowCol.x-cam.x, csy=arrowCol.y-cam.y;
+  if(csx<-40||csx>W+40||csy<-40||csy>H+40){
+    var aAng=Math.atan2(arrowCol.y-player.y,arrowCol.x-player.x);
+    var aGlyph=["\u2192","\u2198","\u2193","\u2199","\u2190","\u2196","\u2191","\u2197"][
+      ((Math.round(aAng/(Math.PI/4))%8)+8)%8];
+    var atext=aGlyph+" ◆ Coletor · "+arrowCol.area+" · "+Math.round(nearArrow.dist/10)+" m";
+    ctx.font="700 14px 'Chakra Petch',sans-serif"; ctx.textAlign="center";
+    var aw=ctx.measureText(atext).width+20;
+    var ax=Math.max(aw/2+6,Math.min(W-aw/2-6,csx));
+    var ay=Math.max(24,Math.min(H-24,csy));
+    /* não cobre o minimapa no canto inferior direito */
+    var mmSize=Math.max(104,Math.min(150,W*0.30,H*0.30));
+    if(ax+aw/2>W-mmSize-24&&ay>H-mmSize-36) ay=H-mmSize-52;
+    ctx.fillStyle="rgba(43,35,13,.94)";
+    ctx.beginPath(); ctx.roundRect(ax-aw/2,ay-15,aw,30,15); ctx.fill();
+    ctx.strokeStyle="#ffd94d"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.roundRect(ax-aw/2,ay-15,aw,30,15); ctx.stroke();
+    ctx.fillStyle="#ffd94d"; ctx.fillText(atext,ax,ay+5);
+  }
+  if(joy){
+    ctx.fillStyle="rgba(255,255,255,.12)";
+    ctx.beginPath(); ctx.arc(joy.ox,joy.oy,52,0,6.29); ctx.fill();
+    ctx.strokeStyle="rgba(95,242,192,.6)"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(joy.ox,joy.oy,52,0,6.29); ctx.stroke();
+    var jdx=joy.x-joy.ox, jdy=joy.y-joy.oy, jd=Math.hypot(jdx,jdy);
+    var cl=Math.min(jd,52), ang=Math.atan2(jdy,jdx);
+    ctx.fillStyle="rgba(95,242,192,.85)";
+    ctx.beginPath(); ctx.arc(joy.ox+Math.cos(ang)*cl,joy.oy+Math.sin(ang)*cl,22,0,6.29); ctx.fill();
+  }
+}
+
+/* ================= location (area / parcel) ================= */
+var curAreaIdx=areaAt(player.x,player.y).idx, locTimer=0;
+function updateLocation(dt){
+  locTimer-=dt;
+  var a=areaAt(player.x,player.y), pc=parcelAt(player.x,player.y);
+  if(a.idx!==curAreaIdx){
+    curAreaIdx=a.idx;
+    toast("Você entrou em: "+a.area.name+" · Parcela "+pc.id);
+    beep(523,.12,"square",.035);
+    setTimeout(function(){beep(784,.14,"square",.035);},90);
+    locTimer=0;
+  }
+  if(locTimer<=0){
+    locTimer=0.25;
+    $("locArea").textContent=a.area.name;
+    $("locParcel").textContent="Parcela "+pc.id;
+    $("locCoords").textContent=Math.round(player.x/10)+" m · "+Math.round(player.y/10)+" m";
+  }
+}
+$("plazaBtn").onclick=function(){
+  player.x=CENTER; player.y=CENTER+280; player.vx=0; player.vy=0;
+  cam.x=player.x-W/2; cam.y=player.y-H/2; clampCam();
+  curAreaIdx=areaAt(player.x,player.y).idx; locTimer=0;
+  burst(player.x,player.y,"#5ff2c0",26);
+  toast("De volta à Praça do Cristal! O coletor central está logo ao norte do altar — e há um coletor no centro de cada área.");
+  beep(880,.12,"square",.04);
+  focusGame(false);
+};
+
+
+/* ================= canvas responsivo ================= */
+function resizeCanvas(){
+  var stage=canvas.parentElement;
+  var cw=stage.clientWidth, ch=stage.clientHeight;
+  if(cw<40||ch<40) return;
+  var aspect=cw/ch;
+  if(aspect>=1){ H=720; W=Math.min(2160,Math.round(720*aspect)); }
+  else{ W=560; H=Math.min(1400,Math.round(560/aspect)); }
+  var dpr=Math.min(window.devicePixelRatio||1, cw<640?1.5:1.75);
+  canvas.width=Math.round(cw*dpr);
+  canvas.height=Math.round(ch*dpr);
+  clampCam();
+}
+if(window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+window.addEventListener("resize",resizeCanvas);
+window.addEventListener("orientationchange",function(){ setTimeout(resizeCanvas,120); });
+resizeCanvas();
+
+/* ================= game loop ================= */
+var last=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  var dt=Math.max(0,Math.min(0.05,(now-last)/1000)); last=now;
+  var t=now/1000;
+  if(state.playing&&!state.paused&&!state.noticeOpen){
+    /* input vector */
+    var mx=0,my=0;
+    if(keys["a"]||keys["arrowleft"]) mx-=1;
+    if(keys["d"]||keys["arrowright"]) mx+=1;
+    if(keys["w"]||keys["arrowup"]) my-=1;
+    if(keys["s"]||keys["arrowdown"]) my+=1;
+    if(joy){
+      var jdx=joy.x-joy.ox, jdy=joy.y-joy.oy, jd=Math.hypot(jdx,jdy);
+      if(jd>10){ var mag=Math.min(1,jd/52); mx=jdx/jd*mag; my=jdy/jd*mag; }
+    }
+    var len=Math.hypot(mx,my);
+    if(len>1){ mx/=len; my/=len; }
+    /* Sem funcionalidade de corrida: analógico do celular e
+       setas/WASD no computador têm a mesma velocidade máxima,
+       definida apenas pelo atributo Velocidade do Spectrim. */
+    var maxSpeed=308*(1+bonuses().speed);
+    /* smooth acceleration / friction */
+    var accel=1900, friction=Math.pow(0.0001,dt);
+    player.vx+=mx*accel*dt; player.vy+=my*accel*dt;
+    if(len<0.05){ player.vx*=friction; player.vy*=friction; }
+    var sp=Math.hypot(player.vx,player.vy);
+    if(sp>maxSpeed){ player.vx=player.vx/sp*maxSpeed; player.vy=player.vy/sp*maxSpeed; }
+    player.x+=player.vx*dt; player.y+=player.vy*dt;
+    if(Math.abs(player.vx)>14) player.facing=player.vx>0?1:-1;
+    player.bob+=dt*(sp>24?11:3.2);
+    player.x=Math.max(48,Math.min(WORLD_W-48,player.x));
+    player.y=Math.max(54,Math.min(WORLD_H-48,player.y));
+    obstaclesInRect(player.x-170,player.y-170,player.x+170,player.y+170).forEach(function(o){
+      var cy=o.type==="altar"?o.y+4:o.y+8;
+      var ddx=player.x-o.x, ddy=player.y-cy, dd=Math.hypot(ddx,ddy), min=o.r*0.84+21;
+      if(dd<min&&dd>0){ player.x=o.x+ddx/dd*min; player.y=cy+ddy/dd*min; }
+    });
+
+    /* camera follows the Spectrim across the giant map */
+    var camTx=Math.max(0,Math.min(WORLD_W-W,player.x-W/2+player.vx*0.22));
+    var camTy=Math.max(0,Math.min(WORLD_H-H,player.y-H/2+player.vy*0.22));
+    var camK=Math.min(1,dt*5.5);
+    cam.x+=(camTx-cam.x)*camK;
+    cam.y+=(camTy-cam.y)*camK;
+    clampCam();
+    updateLocation(dt);
+    tickCollector(dt);
+
+    /* combo decay */
+    if(state.comboTimer>0){
+      state.comboTimer-=dt;
+      if(state.comboTimer<=0){ state.combo=0; $("comboBadge").classList.remove("show"); }
+    }
+
+    /* ===== pedrinhas: ímã do jogador + ímãs dos rivais disputando =====
+       Cada ímã dentro do alcance puxa a pedrinha na sua direção. A força
+       cresce quando a pedrinha está perto e quando o ímã é maior (na mesma
+       distância, ímã maior puxa mais forte; e ele começa a puxar de mais
+       longe). Se dois puxam a mesma, vale a soma dos puxões: a pedrinha
+       vai para o lado mais forte. Quem encostar nela (46) coleta. */
+    var b=bonuses();
+    var rivals=activeRivals();
+    for(var i=pebbles.length-1;i>=0;i--){
+      var p=pebbles[i];
+      p.age+=dt;
+      p.pullers=null;
+      var fx=0, fy=0, capturer=null, captureDist=46;
+      /* o seu ímã */
+      var pdx=player.x-p.x, pdy=player.y-(p.y-6);
+      var pd=Math.hypot(pdx,pdy);
+      if(pd<captureDist){ capturer="player"; captureDist=pd; }
+      if(pd<b.magnet&&pd>1){
+        var pull=390*(1-pd/(b.magnet+50));
+        fx+=pdx/pd*pull; fy+=pdy/pd*pull;
+        p.pullers=[{x:player.x,y:player.y,color:"#5ad7ff",strength:pull,me:true}];
+      }
+      /* os ímãs dos rivais */
+      for(var rj=0;rj<rivals.length;rj++){
+        var rn=rivals[rj];
+        var rdx=rn.x-p.x, rdy=rn.y-(p.y-6);
+        var rd=Math.hypot(rdx,rdy);
+        if(rd<captureDist){ capturer=rn; captureDist=rd; }
+        var rmag=rivalMagnet(rn);
+        if(rd<rmag&&rd>1){
+          var rpull=390*(1-rd/(rmag+50));
+          fx+=rdx/rd*rpull; fy+=rdy/rd*rpull;
+          if(!p.pullers) p.pullers=[];
+          p.pullers.push({x:rn.x,y:rn.y,color:rn.rarity.color,strength:rpull,me:false});
+        }
+      }
+      if(capturer){
+        pebbles.splice(i,1);
+        if(capturer==="player") collect(p);
+        else collectRival(p,capturer);
+        continue;
+      }
+      var fmag=Math.hypot(fx,fy);
+      if(fmag>1){
+        var capped=Math.min(fmag,560);
+        p.x+=fx/fmag*capped*dt;
+        p.y+=fy/fmag*capped*dt;
+      }
+    }
+    /* respawn */
+    for(var r=respawnQueue.length-1;r>=0;r--){
+      respawnQueue[r]-=dt;
+      if(respawnQueue[r]<=0){ respawnQueue.splice(r,1); spawnPebble(true); }
+    }
+    while(pebbles.length+respawnQueue.length<TARGET_PEBBLES) spawnPebble(false);
+
+    /* ===== outros jogadores: caçar, coletar e entregar ao coletor ===== */
+    rivals.forEach(function(n){
+      n.bob+=dt*4;
+      /* juntou pedrinhas suficientes: vai entregar, igual a você */
+      if(n.mode==="hunt"&&n.stones>=n.carryLimit) n.mode="deliver";
+      var destX=null, destY=null, speed=rivalSpeed(n);
+      if(n.mode==="deliver"){
+        var col=COLLECTORS[0], cd=Infinity;
+        COLLECTORS.forEach(function(c){
+          var d=Math.hypot(n.x-c.x,n.y-c.y);
+          if(d<cd){ cd=d; col=c; }
+        });
+        if(cd<=col.r){
+          n.deliveredStones+=n.stones; n.deliveredValue+=n.value;
+          if(vis(n.x,n.y,120)){
+            burst(col.x,col.y-40,"#ffd94d",26);
+            floatText(col.x,col.y-96,n.name+" entregou +"+n.value,n.rarity.color,false);
+          }
+          n.stones=0; n.value=0; n.mode="hunt"; n.target=null;
+          n.carryLimit=7+Math.floor(Math.random()*7);
+          renderRivals();
+        }else{ destX=col.x; destY=col.y; }
+      }
+      if(n.mode==="hunt"){
+        n.retarget-=dt;
+        if(n.target&&pebbles.indexOf(n.target)<0) n.target=null;
+        if(n.retarget<=0){
+          n.retarget=0.45+Math.random()*0.4;
+          /* escolhe a pedrinha mais vantajosa por perto: rara vale o desvio,
+             e ele evita a que outro rival já está prestes a pegar */
+          var best=null, bestScore=Infinity;
+          for(var pi=0;pi<pebbles.length;pi++){
+            var pp=pebbles[pi];
+            var dd=Math.hypot(pp.x-n.x,pp.y-n.y);
+            if(dd>1300) continue;
+            var score=dd-pp.type.value*28;
+            for(var oj=0;oj<rivals.length;oj++){
+              if(rivals[oj]===n) continue;
+              if(Math.hypot(pp.x-rivals[oj].x,pp.y-rivals[oj].y)<dd-160){ score+=320; break; }
+            }
+            if(score<bestScore){ bestScore=score; best=pp; }
+          }
+          n.target=best;
+        }
+        if(n.target){ destX=n.target.x; destY=n.target.y; }
+        else if(Math.hypot(n.x-player.x,n.y-player.y)>2100){
+          /* ficou para trás, longe da ação: migra para a região onde você
+             está jogando (chega pelos arredores, não em cima de você) */
+          var wdx2=n.tx-n.x, wdy2=n.ty-n.y;
+          if(Math.hypot(wdx2,wdy2)<14||Math.hypot(n.tx-player.x,n.ty-player.y)>2600){
+            var wang=Math.random()*6.283, wdist=750+Math.random()*550;
+            n.tx=Math.max(80,Math.min(WORLD_W-80,player.x+Math.cos(wang)*wdist));
+            n.ty=Math.max(80,Math.min(WORLD_H-80,player.y+Math.sin(wang)*wdist));
+          }
+          destX=n.tx; destY=n.ty;
+        }
+        else{
+          /* sem pedrinha por perto: passeia pela região onde está */
+          if(n.wait>0){ n.wait-=dt; }
+          else{
+            var wdx=n.tx-n.x, wdy=n.ty-n.y;
+            if(Math.hypot(wdx,wdy)<10){
+              n.wait=0.6+Math.random()*2.2;
+              n.tx=Math.max(80,Math.min(WORLD_W-80,n.x+(Math.random()-0.5)*900));
+              n.ty=Math.max(80,Math.min(WORLD_H-80,n.y+(Math.random()-0.5)*900));
+            }else{ destX=n.tx; destY=n.ty; speed*=0.45; }
+          }
+        }
+      }
+      if(destX!=null){
+        var mdx=destX-n.x, mdy=destY-n.y, md=Math.hypot(mdx,mdy);
+        if(md>4){
+          n.x+=mdx/md*speed*dt;
+          n.y+=mdy/md*speed*dt;
+          if(Math.abs(mdx)>6) n.facing=mdx>0?1:-1;
+        }
+      }
+      n.x=Math.max(48,Math.min(WORLD_W-48,n.x));
+      n.y=Math.max(54,Math.min(WORLD_H-48,n.y));
+      obstaclesInRect(n.x-170,n.y-170,n.x+170,n.y+170).forEach(function(o){
+        var cy=o.type==="altar"?o.y+4:o.y+8;
+        var ddx=n.x-o.x, ddy=n.y-cy, dd2=Math.hypot(ddx,ddy), min=o.r*0.84+21;
+        if(dd2<min&&dd2>0){ n.x=o.x+ddx/dd2*min; n.y=cy+ddy/dd2*min; }
+      });
+    });
+  }
+  if(!state.paused) for(var j=particles.length-1;j>=0;j--){
+    var pp=particles[j]; pp.t+=dt;
+    pp.x+=pp.vx*dt; pp.y+=pp.vy*dt; pp.vy+=270*dt;
+    if(pp.t>pp.life) particles.splice(j,1);
+  }
+  if(!state.paused) for(var k=floats.length-1;k>=0;k--){
+    floats[k].t+=dt; floats[k].y-=44*dt;
+    if(floats[k].t>1.15) floats.splice(k,1);
+  }
+  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+  drawMap(t);
+}
+
+
+/* ================= progresso: código exportável ================= */
+function ghostData(g){
+  return {name:String(g.name).slice(0,24),id:g.id,color:g.color,
+          velocidade:g.velocidade,ima:g.ima};
+}
+function ghostFromData(d){
+  if(!d||typeof d!=="object") return null;
+  var vel=Math.max(1,Math.min(5,Math.round(+d.velocidade)||1));
+  var ima=Math.max(1,Math.min(5,Math.round(+d.ima)||1));
+  var color=Math.max(0,Math.min(COLORS.length-1,Math.round(+d.color)||0));
+  var g=newGhost(color,null,{velocidade:vel,ima:ima});
+  if(typeof d.name==="string"){
+    var safeName=d.name.replace(/[^\p{L}\p{N} _-]/gu,"").trim().slice(0,24);
+    if(safeName) g.name=safeName;
+  }
+  var id=Math.round(+d.id);
+  if(id>0&&id<100000) g.id=id;
+  return g;
+}
+function saveSnapshot(){
+  return {v:3,app:"spectria",cycleLeft:Math.round(state.cycleLeft),
+    spectre:state.spectre,internal:state.internal,
+    houseFees:state.houseFees,totalConverted:state.totalConverted,
+    sessionStones:state.sessionStones,sessionValue:state.sessionValue,
+    byType:state.byType,bestCombo:state.bestCombo,sound:state.sound,rivalCount:rivalCount,
+    collection:state.collection.map(ghostData),activeIndex:state.activeIndex,
+    player:{x:Math.round(player.x),y:Math.round(player.y)}};
+}
+function encodeSave(){
+  return "SPEC1."+btoa(unescape(encodeURIComponent(JSON.stringify(saveSnapshot()))));
+}
+function decodeSave(code){
+  code=String(code||"").trim();
+  if(code.indexOf("SPEC1.")===0) code=code.slice(6);
+  var data=JSON.parse(decodeURIComponent(escape(atob(code.replace(/\s+/g,"")))));
+  if(!data||data.app!=="spectria") throw new Error("código inválido");
+  return data;
+}
+function num(v,max){ v=+v; return isFinite(v)?Math.max(0,Math.min(max,v)):0; }
+function applySave(d){
+  state.spectre=Math.round(num(d.spectre,1e9)*10)/10;
+  state.internal=Math.floor(num(d.internal,1e9));
+  state.houseFees=Math.round(num(d.houseFees,1e9)*10)/10;
+  state.totalConverted=Math.floor(num(d.totalConverted,1e9));
+  /* códigos antigos já tinham creditado o interno na coleta: não duplicar */
+  state.sessionStones=d.v>=2?Math.floor(num(d.sessionStones,1e9)):0;
+  state.sessionValue=d.v>=2?Math.floor(num(d.sessionValue,1e9)):0;
+  state.cycleLeft=Math.max(5,Math.min(600,num(d.cycleLeft,600)||600));
+  state.cycleWarned60=state.cycleLeft<=60; state.cycleWarned30=state.cycleLeft<=30;
+  lastTimerSec=-1;
+  state.bestCombo=Math.floor(num(d.bestCombo,1e6));
+  state.sound=d.sound!==false;
+  PEBBLES.forEach(function(p){
+    var t=(d.v>=2&&d.byType&&d.byType[p.id])||{};
+    state.byType[p.id]={count:Math.floor(num(t.count,1e9)),earned:Math.floor(num(t.earned,1e9))};
+  });
+  var coll=[];
+  if(Array.isArray(d.collection))
+    d.collection.slice(0,60).forEach(function(gd){ var g=ghostFromData(gd); if(g) coll.push(g); });
+  if(!coll.length) coll=[state.ghost];
+  state.collection=coll;
+  state.activeIndex=Math.max(0,Math.min(coll.length-1,Math.round(+d.activeIndex)||0));
+  state.ghost=coll[state.activeIndex];
+  if(d.player&&d.v>=3){
+    player.x=Math.max(48,Math.min(WORLD_W-48,+d.player.x||CENTER));
+    player.y=Math.max(54,Math.min(WORLD_H-48,+d.player.y||CENTER+280));
+    player.vx=0; player.vy=0;
+    cam.x=player.x-W/2; cam.y=player.y-H/2; clampCam();
+    curAreaIdx=areaAt(player.x,player.y).idx; locTimer=0;
+  }
+  convAll=true; convAmount=0;
+  if(d.rivalCount!=null) setRivalCount(Math.round(+d.rivalCount)||0,false);
+  $("soundBtn").textContent="Som: "+(state.sound?"ligado":"desligado");
+  $("soundBtn").setAttribute("aria-pressed",state.sound?"true":"false");
+  refreshAll();
+}
+function saveMsg(t,ok){ var m=$("saveMsg"); m.textContent=t; m.className="msg "+(ok?"ok":"err"); }
+$("exportBtn").onclick=function(){
+  var code=encodeSave();
+  var ta=$("saveCode"); ta.value=code; ta.focus(); ta.select();
+  function done(){ saveMsg("Código gerado e copiado. Guarde-o para restaurar seu progresso quando quiser.",true); }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(code).then(done,function(){
+      saveMsg("Código gerado acima — copie o texto da caixa para guardar.",true);
+    });
+  else saveMsg("Código gerado acima — copie o texto da caixa para guardar.",true);
+};
+$("importBtn").onclick=function(){
+  try{
+    applySave(decodeSave($("saveCode").value));
+    saveMsg("Progresso restaurado: saldos, coleção e Spectrim ativo de volta.",true);
+    toast("Progresso restaurado!");
+    beep(880,.12,"square",.04);
+  }catch(e){
+    saveMsg("Esse código não funcionou. Confira se colou o código inteiro, sem faltar nenhum pedaço.",false);
+  }
+};
+$("downloadBtn").onclick=function(){
+  var blob=new Blob([encodeSave()],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="spectria-progresso.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+  saveMsg("Arquivo baixado com o código do seu progresso.",true);
+};
+
+renderPebbleList();
+refreshAll();
+updateCollectorUI();
+/* foco no mapa já na abertura: WASD/setas andam de início, sem precisar
+   pausar e voltar. As tentativas seguintes só agem se ninguém pegou o
+   foco nesse meio-tempo (campo de texto, botão etc.). */
+focusGame(false);
+requestAnimationFrame(function(){ focusGame(true); });
+window.addEventListener("load",function(){ focusGame(true); });
+setTimeout(function(){ focusGame(true); },350);
+setTimeout(function(){ toast("Bem-vindo a Spectria! Outros jogadores já estão coletando — dispute as pedrinhas e compare o ímã de cada um"); },500);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
