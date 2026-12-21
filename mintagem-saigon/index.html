@@ -36,25 +36,16 @@ footer{text-align:center;color:var(--mut);padding:26px 20px 42px;border-top:1px 
 <header><div class="top"><img class="ic" src="../assets/spectria-icone-oficial.jpg" alt="Spectrim"><img class="wm" src="../assets/spectria-wordmark-oficial-transparente.png" alt="SPECTRIA"><span class="badge">SAIGON · TESTE REAL</span>
 <nav><a href="../">Início</a><a href="../game/">Jogar</a><a href="../forja/">Forja</a><a href="../passe/">Passe</a><a href="../mintagem/">Mintagem demo</a><a class="atual" href="./">Ovo Saigon</a></nav></div></header>
 
-<div class="hero"><img class="wm" src="../assets/spectria-wordmark-oficial-transparente.png" alt="SPECTRIA">
-<h1>Ovo Spectrim na Saigon</h1>
-<p class="lead">Teste <b>real na Ronin Saigon testnet</b> (chainId 202601), sem dinheiro real e sem mainnet. É <b>um clique só</b> em <b>Comprar ovo</b>: a carteira pede <b>duas confirmações em sequência</b> — <b>1) mintagem do ovo</b> e <b>2) abertura e envio do Spectrim NFT</b>. Cada confirmação cobra <b>0,01 RON de teste + gás</b>. Do ovo nasce <b>só 1 Spectrim — sem item</b>.</p></div>
-
 <section class="wrap"><div class="grid">
 <div class="card"><div class="ovo-box" id="ovoBox"><img src="../assets/spectria-ovo-oficial.webp" alt="Ovo oficial do Spectria"></div>
-<p class="status" style="text-align:center" id="contratoInfo">Contrato novo de compra: aguardando deploy na Saigon.</p></div>
+</div>
 
-<div class="card"><h2 style="text-align:left">Comprar ovo</h2>
-<p class="status" id="wallet">Carteira ainda não conectada — é só clicar no botão.</p>
+<div class="card" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
+<p class="lead" style="margin:0 auto 6px"><b>Geração 0</b></p>
+<p style="font-size:1.6rem;font-weight:900">0,02 RON de teste <span style="font-size:1rem;color:var(--mut)">+ gás</span></p>
 <button class="btn" id="btnBuy" type="button">Comprar ovo</button>
-<p class="status" id="status" aria-live="polite">Um clique só no site. A carteira vai pedir duas confirmações em sequência: primeiro a mintagem e, logo depois, a abertura.</p>
-<ol>
-<li><b>Clique uma vez em Comprar ovo:</b> a Ronin Wallet abre, entre com a sua senha e confirme <b>conectar</b>.</li>
-<li><b>Confirmação 1 — mintagem:</b> confirme <b>0,01 RON de teste + gás</b>. O ovo fechado é mintado direto na sua carteira.</li>
-<li><b>Confirmação 2 — abertura:</b> sem clicar de novo no site, a carteira já puxa a segunda cobrança de <b>0,01 RON de teste + gás</b>. O ovo é queimado, o Spectrim NFT é enviado para a sua carteira e ele aparece aqui na página.</li>
-<li>Nasce <b>só 1 Spectrim, sem item</b>. Total das duas confirmações: <b>0,02 RON de teste + gás das duas transações</b>. Não precisa pedir ovo a ninguém.</li>
-<li>Nunca informe seed ou senha nesta página — senha só dentro da sua carteira.</li>
-</ol>
+<p class="status" id="wallet"></p>
+<p class="status" id="status" aria-live="polite"></p>
 </div></div>
 
 <div class="card revela" id="revela"><span class="rar" id="rar">Comum</span>
@@ -64,18 +55,9 @@ footer{text-align:center;color:var(--mut);padding:26px 20px 42px;border-top:1px 
 <div class="attr">Ímã<div class="n" id="aIma">–</div></div><div class="attr">Brilho<div class="n" id="aBri">–</div></div></div>
 <p class="status" id="recibo"></p></div>
 
-<h2>Chances reais do contrato</h2>
-<p class="sub">São as chances gravadas no contrato do ovo, mostradas antes de você confirmar: 50 + 28 + 14 + 6 + 2 = 100%.</p>
-<div class="chances">
-<div class="chance"><b>Comum</b><span class="barra"><i style="width:50%;background:#e5e7eb"></i></span><b>50%</b></div>
-<div class="chance"><b>Incomum</b><span class="barra"><i style="width:28%;background:#34d399"></i></span><b>28%</b></div>
-<div class="chance"><b>Raro</b><span class="barra"><i style="width:14%;background:#60a5fa"></i></span><b>14%</b></div>
-<div class="chance"><b>Épico</b><span class="barra"><i style="width:6%;background:#c084fc"></i></span><b>6%</b></div>
-<div class="chance"><b>Lendário</b><span class="barra"><i style="width:2%;background:#fbbf24"></i></span><b>2%</b></div>
-</div>
-<div class="aviso"><b>Teste, sem dinheiro real.</b> Saigon é rede de teste: o preço em RON de teste é só para testar o fluxo, e ovo e Spectrim daqui não têm valor de mercado. Nada é promessa de lucro. Se a carteira pedir outra rede, recuse — esta página só assina na Saigon (202601).</div>
+
 </section>
-<footer>Spectria — colecione Spectrims e junte Spectrites. O ovo nasce só o Spectrim.</footer>
+<footer>Spectria</footer>
 
 <script>
 "use strict";
@@ -128,8 +110,6 @@ const AVISO_PENDENTE="⚠️ <b>Ainda não está no ar:</b> o contrato novo de c
 if(!CONFIGURADO){
   setStatus(AVISO_PENDENTE);
 }else{
-  $("contratoInfo").innerHTML='Contrato do ovo: <a href="'+EXPLORER+"/address/"+EGG_CONTRACT_ADDRESS+'" target="_blank" rel="noopener">'+
-    EGG_CONTRACT_ADDRESS.slice(0,6)+"…"+EGG_CONTRACT_ADDRESS.slice(-4)+"</a>";
   if(pendingEgg){
     setStatus("O ovo <b>#"+pendingEgg.eggId+"</b> já foi mintado e continua fechado. Clique em <b>Comprar ovo</b> para retomar só a abertura, sem mintar outro.");
   }
@@ -188,7 +168,7 @@ function mostrarSpectrim(r,buyHash,hatchHash){
   const box=$("revela"); box.style.setProperty("--rc",cor); box.classList.add("mostrar");
   $("rar").textContent=nome; $("rar").style.background=cor;
   $("specNome").textContent="Spectrim #"+r.spectrimId;
-  $("specDesc").textContent="Nasceu do ovo #"+r.eggId+" na Saigon — só o Spectrim, sem item.";
+  $("specDesc").textContent="Ovo #"+r.eggId;
   $("aVel").textContent=r.speed; $("aIma").textContent=r.magnet; $("aBri").textContent=r.shine;
   $("recibo").innerHTML=
     (buyHash?'Mintagem confirmada: <a href="'+EXPLORER+"/tx/"+buyHash+'" target="_blank" rel="noopener">'+buyHash+"</a><br>":"")+
