@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>Spectria — Coleta de Pedrinhas</title>
+<title>Spectria — Coleta de Spectrites</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -397,7 +397,7 @@
   }
 
   /* ===== Sem barra de rolagem: tudo cabe na tela =====
-     A página fica travada em 100dvh. Topo, contadores (pedrinhas p/
+     A página fica travada em 100dvh. Topo, contadores (Spectrites p/
      entregar, saldos), localização/coletor, botões, instruções e rodapé
      são faixas finas; o mapa é flexível e ocupa o que sobra. A única
      rolagem é interna, dentro da aba do painel lateral (sem barra
@@ -719,7 +719,7 @@
       </div>
 
       <div class="stage">
-        <canvas id="game" width="720" height="720" tabindex="0" autofocus aria-label="Mapa gigante de Spectria, 4.320 por 4.320 metros, com 36 parcelas e 9 áreas: a câmera segue o seu Spectrim enquanto ele coleta as pedrinhas coloridas. Use WASD ou as setas do teclado para andar"></canvas>
+        <canvas id="game" width="720" height="720" tabindex="0" autofocus aria-label="Mapa gigante de Spectria, 4.320 por 4.320 metros, com 36 parcelas e 9 áreas: a câmera segue o seu Spectrim enquanto ele coleta os Spectrites coloridas. Use WASD ou as setas do teclado para andar"></canvas>
         <div class="map-info" aria-live="off">
           <span id="locArea">Praça do Cristal</span>
           <span id="locParcel">Parcela D4</span>
@@ -736,7 +736,7 @@
             <span class="sim-line">Teste simulado · sem dinheiro real</span>
             <h2>PAUSADO</h2>
             <p class="controls-box"><b>Computador:</b> WASD ou setas para andar (o mouse não movimenta) · P ou Esc pausa<br>
-            <b>Celular:</b> arraste o dedo no mapa (joystick touch) · a velocidade máxima é igual à das setas no computador<br><b>Tela:</b> o jogo cabe na tela, sem rolagem da página; só a lista do painel lateral rola por dentro. Com o jogo rodando, o toque dentro do mapa só mexe no jogo.<br><b>Painel lateral:</b> o botão “Recolher painel” no canto do mapa (ou a tecla F) esconde a barra da direita para ver o jogo em tela cheia; “Mostrar painel” traz de volta<br><b>Aba da esquerda (disputa):</b> o × no canto da caixinha “Disputa · rivais” (ou a tecla R) fecha o ranking da esquerda; o botão “Disputa »” que fica no mesmo canto mostra de volta<br><b>Outros jogadores (teste):</b> rivais simulados coletam as mesmas pedrinhas, cada um com sua raridade e ímã — o anel tracejado mostra o alcance do ímã de cada um e as linhas tracejadas mostram quem está puxando cada pedrinha. Ímã maior puxa de mais longe e mais forte; na disputa pela mesma pedrinha, vence o puxão mais forte. A quantidade de rivais (0, 4, 8 ou 12) muda na aba “Escolha sua raridade”, onde também fica o ranking da disputa<br><b>Coletores (teste):</b> há um coletor sempre ativo no centro de cada uma das 9 áreas — entregue a qualquer momento, sem esperar o ciclo. No jogo real vale o ciclo de 10 minutos: sem entrega, as pedrinhas ficam para o dono da terra</p>
+            <b>Celular:</b> arraste o dedo no mapa (joystick touch) · a velocidade máxima é igual à das setas no computador<br><b>Tela:</b> o jogo cabe na tela, sem rolagem da página; só a lista do painel lateral rola por dentro. Com o jogo rodando, o toque dentro do mapa só mexe no jogo.<br><b>Painel lateral:</b> o botão “Recolher painel” no canto do mapa (ou a tecla F) esconde a barra da direita para ver o jogo em tela cheia; “Mostrar painel” traz de volta<br><b>Aba da esquerda (disputa):</b> o × no canto da caixinha “Disputa · rivais” (ou a tecla R) fecha o ranking da esquerda; o botão “Disputa »” que fica no mesmo canto mostra de volta<br><b>Outros jogadores (teste):</b> rivais simulados coletam as mesmos Spectrites, cada um com sua raridade e ímã — o anel tracejado mostra o alcance do ímã de cada um e as linhas tracejadas mostram quem está puxando cada Spectrite. Ímã maior puxa de mais longe e mais forte; na disputa pela mesma Spectrite, vence o puxão mais forte. A quantidade de rivais (0, 4, 8 ou 12) muda na aba “Escolha sua raridade”, onde também fica o ranking da disputa<br><b>Coletores (teste):</b> há um coletor sempre ativo no centro de cada uma das 9 áreas — entregue a qualquer momento, sem esperar o ciclo. No jogo real vale o ciclo de 10 minutos: sem entrega, os Spectrites ficam para o dono da terra</p>
             <div class="btn-row2">
               <button class="big-btn" id="resumeBtn">Continuar jogando</button>
             </div>
@@ -784,7 +784,7 @@
     <aside class="side" id="sidePanel" aria-label="Painel lateral">
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected="true" data-tab="rarity">Escolha sua raridade</button>
-        <button role="tab" aria-selected="false" data-tab="pebbles">Pedrinhas</button>
+        <button role="tab" aria-selected="false" data-tab="pebbles">Spectrites</button>
         <button role="tab" aria-selected="false" data-tab="ghost">Meu Spectrim</button>
       </div>
 
@@ -794,7 +794,7 @@
         <div class="rarity-current" id="rarityCurrent"></div>
         <div class="rivals-box">
           <h3>Outros jogadores no mapa (simulados)</h3>
-          <p>Rivais controlados pelo jogo coletam as <b>mesmas pedrinhas</b> que você, cada um com sua raridade, velocidade e <b>ímã</b> — e entregam ao coletor igual a você. Quem tem o <b>ímã maior começa a puxar de mais longe</b> e, na mesma distância, <b>puxa mais forte</b>: se dois puxam a mesma pedrinha, ela vai para o puxão mais forte. O anel tracejado ao redor de cada rival mostra o alcance do ímã dele; compare com o seu e troque a sua raridade para sentir a disputa mudar.</p>
+          <p>Rivais controlados pelo jogo coletam os <b>mesmos Spectrites</b> que você, cada um com sua raridade, velocidade e <b>ímã</b> — e entregam ao coletor igual a você. Quem tem o <b>ímã maior começa a puxar de mais longe</b> e, na mesma distância, <b>puxa mais forte</b>: se dois puxam a mesma Spectrite, ela vai para o puxão mais forte. O anel tracejado ao redor de cada rival mostra o alcance do ímã dele; compare com o seu e troque a sua raridade para sentir a disputa mudar.</p>
           <div class="rival-count" role="group" aria-label="Quantidade de outros jogadores simulados">
             <button type="button" data-rival-count="0" aria-pressed="false">Sozinho</button>
             <button type="button" data-rival-count="4" aria-pressed="false">4 rivais</button>
@@ -809,11 +809,11 @@
       </div>
 
       <div class="tabpage" id="tab-pebbles">
-        <h2>PEDRINHAS POR RARIDADE</h2>
-        <p class="sub">As pedrinhas nascem espalhadas pelo mapa gigante de Spectria — 36 parcelas gigantes em 9 áreas, num mapa de 4.320 × 4.320 metros — e voltam a aparecer depois de coletadas. Cada raridade vale uma quantidade de <b>moeda interna</b>. As pedrinhas coletadas ficam <b>para entregar</b>: leve-as ao <b>coletor mais próximo</b> — nesta versão de teste há um coletor <b>sempre ativo no centro de cada uma das 9 áreas</b> (◆ dourado no minimapa, com seta e distância para o mais próximo) e a entrega funciona <b>a qualquer momento</b>, sem esperar o ciclo. Ao entregar, o valor entra no seu <b>saldo interno</b> (separado do Spectre) e o coletor paga a taxinha da Ronin para mandar/registrar as pedrinhas. O <b>ciclo de 10 minutos</b> continua aparecendo como regra do jogo real: nele, se o ciclo terminar sem entrega, as pedrinhas ficam para o <b>dono da terra</b> onde foram coletadas — no teste, isso não acontece.</p>
+        <h2>SPECTRITES POR RARIDADE</h2>
+        <p class="sub">Os Spectrites nascem espalhadas pelo mapa gigante de Spectria — 36 parcelas gigantes em 9 áreas, num mapa de 4.320 × 4.320 metros — e voltam a aparecer depois de coletadas. Cada raridade vale uma quantidade de <b>moeda interna</b>. Os Spectrites coletadas ficam <b>para entregar</b>: leve-as ao <b>coletor mais próximo</b> — nesta versão de teste há um coletor <b>sempre ativo no centro de cada uma das 9 áreas</b> (◆ dourado no minimapa, com seta e distância para o mais próximo) e a entrega funciona <b>a qualquer momento</b>, sem esperar o ciclo. Ao entregar, o valor entra no seu <b>saldo interno</b> (separado do Spectre) e o coletor paga a taxinha da Ronin para mandar/registrar os Spectrites. O <b>ciclo de 10 minutos</b> continua aparecendo como regra do jogo real: nele, se o ciclo terminar sem entrega, os Spectrites ficam para o <b>dono da terra</b> onde foram coletadas — no teste, isso não acontece.</p>
         <div id="pebbleList"></div>
         <div class="session-total">
-          <span>Para entregar ao coletor: <b id="sideStones">0</b> pedrinhas</span>
+          <span>Para entregar ao coletor: <b id="sideStones">0</b> Spectrites</span>
           <span>Total a entregar: <b id="sideValue">0 interno</b></span>
         </div>
 
@@ -848,19 +848,19 @@
         </div>
         <ol class="howto">
           <li><b>Explore o mapa gigante</b> com WASD/setas no computador ou o joystick touch no celular — a câmera segue você pelo mapa de 4.320 × 4.320 metros, entre as 36 parcelas gigantes e 9 áreas.</li>
-          <li><b>Olhe o minimapa</b> no canto do jogo: ele mostra onde você está, onde brilham as pedrinhas raras e os <b>◆ dourados dos 9 coletores</b> (o mais próximo fica com um anel branco).</li>
-          <li><b>Passe por cima das pedrinhas</b> para coletar. Elas ficam no contador <b>para entregar</b> até você levá-las ao coletor.</li>
+          <li><b>Olhe o minimapa</b> no canto do jogo: ele mostra onde você está, onde brilham os Spectrites raras e os <b>◆ dourados dos 9 coletores</b> (o mais próximo fica com um anel branco).</li>
+          <li><b>Passe por cima dos Spectrites</b> para coletar. Elas ficam no contador <b>para entregar</b> até você levá-las ao coletor.</li>
           <li><b>Caçe as raras</b>: a Hongbao épica vale 10 e a Zuanshi lendária vale 25 de saldo interno.</li>
-          <li><b>Entregue ao coletor mais próximo a qualquer momento</b> (no teste, os 9 coletores ficam sempre ativos, um no centro de cada área): o valor entra no saldo interno e ele paga a taxinha da Ronin do registro. No jogo real, a entrega tem o ciclo de 10 minutos — sem entrega nele, as pedrinhas ficam para o dono da terra.</li>
+          <li><b>Entregue ao coletor mais próximo a qualquer momento</b> (no teste, os 9 coletores ficam sempre ativos, um no centro de cada área): o valor entra no saldo interno e ele paga a taxinha da Ronin do registro. No jogo real, a entrega tem o ciclo de 10 minutos — sem entrega nele, os Spectrites ficam para o dono da terra.</li>
           <li><b>Converta para Spectre</b> no painel acima: a casa fica com 10% e você recebe 90%.</li>
           <li><b>Teste as raridades</b> na aba <b>Escolha sua raridade</b>: aplique Comum, Incomum, Raro, Épico ou Lendário ao Spectrim ativo e sinta a diferença de velocidade e de ímã no mapa.</li>
-          <li><b>Dispute com outros jogadores</b>: rivais simulados coletam as mesmas pedrinhas e entregam ao coletor igual a você. O anel tracejado ao redor de cada um é o alcance do ímã dele — ímã maior puxa de mais longe e mais forte, e na mesma pedrinha vence o puxão mais forte. Acompanhe o ranking no canto do mapa e ajuste a quantidade de rivais na aba <b>Escolha sua raridade</b>.</li>
+          <li><b>Dispute com outros jogadores</b>: rivais simulados coletam as mesmos Spectrites e entregam ao coletor igual a você. O anel tracejado ao redor de cada um é o alcance do ímã dele — ímã maior puxa de mais longe e mais forte, e na mesma Spectrite vence o puxão mais forte. Acompanhe o ranking no canto do mapa e ajuste a quantidade de rivais na aba <b>Escolha sua raridade</b>.</li>
         </ol>
       </div>
 
       <div class="tabpage" id="tab-ghost">
         <h2>MEU SPECTRIM · INVENTÁRIO INTERNO</h2>
-        <p class="sub">Cada Spectrim nasce com cor, raridade e dois atributos de grau 1 a 5: <b>Velocidade</b> (corre mais rápido) e <b>Ímã</b> (puxa as pedrinhas de mais longe). A soma dos graus define a raridade — de Comum a Lendário — e os atributos valem de verdade no mapa.</p>
+        <p class="sub">Cada Spectrim nasce com cor, raridade e dois atributos de grau 1 a 5: <b>Velocidade</b> (anda mais rápido) e <b>Ímã</b> (puxa os Spectrites de mais longe). A soma dos graus define a raridade — de Comum a Lendário — e os atributos valem de verdade no mapa.</p>
         <div class="ghost-hero" id="ghostHero">
           <canvas id="ghostPortrait" width="128" height="128"></canvas>
           <div>
@@ -874,7 +874,7 @@
         <div class="ladder">
           <h3>Raridades do Spectrim</h3>
           <div id="rarityLadder"></div>
-          <p class="sub" style="margin-top:8px">Grau 5 de Velocidade = +45% de corrida. Grau 5 de Ímã = puxa pedrinhas de muito longe. Um Spectrim Lendário nasce com os dois atributos no grau 5.</p>
+          <p class="sub" style="margin-top:8px">Grau 5 de Velocidade = +45% de velocidade. Grau 5 de Ímã = puxa Spectrites de muito longe. Um Spectrim Lendário nasce com os dois atributos no grau 5.</p>
         </div>
         <h3 style="font-size:15px;margin:16px 0 4px">Sua coleção no inventário interno</h3>
         <p class="inv-note">Os Spectrins ficam guardados na sua <b>conta interna do jogo</b>. Toque em <b>Usar</b> para trocar o Spectrim ativo. Enviar para uma carteira Ronin é uma etapa futura e opcional — nesta fase é tudo simulação, sem blockchain nem dinheiro real.</p>
@@ -896,7 +896,7 @@ var PEBBLES=[
   {id:"musgo", rar:"comum", name:"Baishu", desc:"Cristal branco, a mais comum do mapa", value:1,  weight:44, main:"#dfe6ff", light:"#ffffff", dark:"#8f9ad6", glow:"rgba(220,228,255,.35)"},
   {id:"brasa", rar:"incomum", name:"Zijing", desc:"Ametista roxa, aparece bastante", value:2,  weight:28, main:"#b06bff", light:"#e3c8ff", dark:"#7a33d6", glow:"rgba(176,107,255,.4)"},
   {id:"gelo", rar:"raro",  name:"Feicui", desc:"Jade verde que brilha um pouco mais", value:5,  weight:17, main:"#3ddc84", light:"#a7f5c8", dark:"#1d9e57", glow:"rgba(61,220,132,.42)"},
-  {id:"nevoa", rar:"epico", name:"Hongbao", desc:"Rubi vermelho, vale a corrida", value:10, weight:8,  main:"#ff4d6d", light:"#ffb3c2", dark:"#c2183f", glow:"rgba(255,77,109,.5)"},
+  {id:"nevoa", rar:"epico", name:"Hongbao", desc:"Rubi vermelho, vale a velocidade", value:10, weight:8,  main:"#ff4d6d", light:"#ffb3c2", dark:"#c2183f", glow:"rgba(255,77,109,.5)"},
   {id:"sol", rar:"lendario",   name:"Zuanshi", desc:"Cristal laranjinha que brilha no mapa inteiro", value:25, weight:3, main:"#ff9f2e", light:"#ffc46b", dark:"#c75b06", glow:"rgba(255,140,26,.68)"}
 ];
 function pickPebbleType(){
@@ -1243,9 +1243,9 @@ function obstaclesInRect(x0,y0,x1,y1){
 /* ===== Outros jogadores simulados (rivais) =====
    Cada rival é um "jogador" controlado pelo jogo: tem raridade própria
    (Velocidade e Ímã no mesmo grau, de 1 a 5, igual ao seletor de teste),
-   caça as mesmas pedrinhas que o jogador, puxa com o ímã dele — disputando
-   o puxão quando dois ímãs alcançam a mesma pedrinha — e, quando junta
-   pedrinhas suficientes, vai entregar ao coletor mais próximo, igual a
+   caça as mesmos Spectrites que o jogador, puxa com o ímã dele — disputando
+   o puxão quando dois ímãs alcançam a mesma Spectrite — e, quando junta
+   Spectrites suficientes, vai entregar ao coletor mais próximo, igual a
    um jogador de verdade. Os 6 primeiros começam ao redor da praça, com
    ímãs de todos os graus, para a disputa aparecer logo no início. */
 var RIVAL_DEFS=[
@@ -1407,7 +1407,7 @@ function collect(p){
   renderRivals();
 }
 
-/* um rival pegou a pedrinha: entra no "para entregar" dele, igual ao jogador */
+/* um rival pegou a Spectrite: entra no "para entregar" dele, igual ao jogador */
 var lastRivalToast=0;
 function collectRival(p,n){
   n.stones++; n.value+=p.type.value; n.totalStones++;
@@ -1460,7 +1460,7 @@ function renderRivals(){
   if(rivalCount===0){
     hud.hidden=true;
     $("rivalsShowBtn").hidden=true;
-    box.innerHTML='<div class="rempty">Você está jogando sozinho no mapa. Ligue os rivais acima para ver a disputa pelas pedrinhas e a diferença do ímã.</div>';
+    box.innerHTML='<div class="rempty">Você está jogando sozinho no mapa. Ligue os rivais acima para ver a disputa pelos Spectrites e a diferença do ímã.</div>';
     return;
   }
   hud.hidden=rivalsHudClosed;
@@ -1481,7 +1481,7 @@ function renderRivals(){
   box.innerHTML=rows.map(function(r,i){
     return '<div class="rrow'+(r.me?" me":"")+'"><span class="pos">'+(i+1)+'º</span>'+
       '<span style="color:'+(r.me?"inherit":r.rarity.color)+'">'+escHtml(r.name)+"</span>"+
-      '<span class="rmeta">'+r.rarity.label+" · ímã grau "+r.ima+"/5 · "+r.stones+" pedrinhas</span>"+
+      '<span class="rmeta">'+r.rarity.label+" · ímã grau "+r.ima+"/5 · "+r.stones+" Spectrites</span>"+
       '<span class="rscore">'+r.total+" interno</span></div>";
   }).join("");
 }
@@ -1495,7 +1495,7 @@ function setRivalCount(n,announce){
   if(announce){
     toast(rivalCount===0
       ? "Rivais desligados: você está sozinho no mapa."
-      : rivalCount+" outros jogadores entraram no mapa! Dispute as pedrinhas com eles e compare o ímã de cada um.");
+      : rivalCount+" outros jogadores entraram no mapa! Dispute os Spectrites com eles e compare o ímã de cada um.");
     beep(rivalCount===0?520:880,.09,"square",.035);
   }
 }
@@ -1560,7 +1560,7 @@ function updateCollectorUI(){
   var btn=$("deliverBtn");
   var show=isNear&&state.sessionStones>0&&state.playing&&!state.paused&&!state.noticeOpen;
   btn.hidden=!show;
-  if(show) btn.textContent="Entregar "+state.sessionStones+" pedrinha"+(state.sessionStones===1?"":"s")+
+  if(show) btn.textContent="Entregar "+state.sessionStones+" Spectrite"+(state.sessionStones===1?"":"s")+
     " ("+state.sessionValue+" interno) ao coletor de "+col.area;
 }
 function deliverToCollector(){
@@ -1575,20 +1575,20 @@ function deliverToCollector(){
   floatText(col.x,col.y-96,"+"+value+" interno","#ffd94d",true);
   renderCounters(false); popCounter("counterInternal");
   showNotice("ENTREGA FEITA!",
-    "Você entregou <b>"+stones+" pedrinha"+(stones===1?"":"s")+"</b> ao coletor de <b>"+col.area+"</b>.<br>"+
+    "Você entregou <b>"+stones+" Spectrite"+(stones===1?"":"s")+"</b> ao coletor de <b>"+col.area+"</b>.<br>"+
     "Entraram <b>"+value+" de saldo interno</b> na sua conta.<br>"+
-    "O coletor pagou a <b>taxinha da Ronin</b> para mandar/registrar as pedrinhas (simulado, sem valor real).<br>"+
-    "Os coletores das 9 áreas continuam ativos neste teste: entregue <b>a qualquer momento</b>, sem esperar o ciclo de 10 minutos (regra do jogo real, faltam <b>"+fmtClock(state.cycleLeft)+"</b> nele). Converta o saldo interno para Spectre na aba Pedrinhas quando quiser.");
+    "O coletor pagou a <b>taxinha da Ronin</b> para mandar/registrar os Spectrites (simulado, sem valor real).<br>"+
+    "Os coletores das 9 áreas continuam ativos neste teste: entregue <b>a qualquer momento</b>, sem esperar o ciclo de 10 minutos (regra do jogo real, faltam <b>"+fmtClock(state.cycleLeft)+"</b> nele). Converta o saldo interno para Spectre na aba Spectrites quando quiser.");
   updateCollectorUI();
 }
 $("deliverBtn").onclick=deliverToCollector;
 function endCycle(){
-  /* regra do jogo real: sem entrega em 10 minutos, as pedrinhas ficam para o
+  /* regra do jogo real: sem entrega em 10 minutos, os Spectrites ficam para o
      dono da terra. Nesta versão de teste os coletores ficam sempre ativos e
-     as pedrinhas continuam com o jogador, para poder testar a entrega. */
+     os Spectrites continuam com o jogador, para poder testar a entrega. */
   state.cycleLeft=600; state.cycleWarned60=false; state.cycleWarned30=false; lastTimerSec=-1;
   if(state.sessionStones>0)
-    toast("O ciclo de 10 minutos terminou. No jogo real, as pedrinhas ficariam para o dono da terra — neste teste elas continuam com você e os 9 coletores seguem ativos.");
+    toast("O ciclo de 10 minutos terminou. No jogo real, os Spectrites ficariam para o dono da terra — neste teste elas continuam com você e os 9 coletores seguem ativos.");
   else
     toast("Novo ciclo de 10 minutos (regra do jogo real). No teste, os 9 coletores continuam sempre ativos.");
   updateCollectorUI();
@@ -1646,7 +1646,7 @@ $("convAllBtn").onclick=function(){ convAll=true; renderConversion(); };
 $("convertBtn").onclick=function(){
   if(converting) return;               /* trava contra clique duplo/duplicação */
   var gross=convGross();
-  if(gross<=0||gross>state.internal){ convMsg("Entregue pedrinhas ao coletor primeiro para ter saldo interno.",false); return; }
+  if(gross<=0||gross>state.internal){ convMsg("Entregue Spectrites ao coletor primeiro para ter saldo interno.",false); return; }
   converting=true;
   $("convertBtn").disabled=true;
   $("convertBtn").textContent="Convertendo…";
@@ -1724,8 +1724,8 @@ function renderRarityChoice(){
       '<span class="rchance">'+r.chance+"% de chance de nascer</span></div>"+
       '<div class="rgrades">Velocidade grau '+preset.velocidade+"/5 · Ímã grau "+preset.ima+
       "/5 (soma "+(preset.velocidade+preset.ima)+" de 10)</div>"+
-      '<p class="rfx">Corre <b>'+(velPct>0?"+"+velPct+"% mais rápido":"na velocidade normal")+
-      "</b> e puxa as pedrinhas de até <b>"+MAGNET_BY_GRADE[preset.ima]+" de alcance</b>.</p>";
+      '<p class="rfx">Anda <b>'+(velPct>0?"+"+velPct+"% mais rápido":"na velocidade normal")+
+      "</b> e puxa os Spectrites de até <b>"+MAGNET_BY_GRADE[preset.ima]+" de alcance</b>.</p>";
     var b=document.createElement("button");
     b.type="button";
     b.textContent=exact?"Raridade atual":"Usar esta raridade";
@@ -1749,7 +1749,7 @@ function applyRarityChoice(r){
     "/5 e Ímã grau "+g.ima+"/5 — já vale no mapa.");
   var m=$("rarityMsg");
   m.textContent="Pronto: "+g.name+" agora é "+r.label+" (Velocidade grau "+
-    g.velocidade+"/5, Ímã grau "+g.ima+"/5). Volte ao mapa e teste a corrida e o ímã.";
+    g.velocidade+"/5, Ímã grau "+g.ima+"/5). Volte ao mapa e teste a velocidade e o ímã.";
   m.className="msg ok";
   refreshAll();
 }
@@ -1780,13 +1780,13 @@ function renderGhost(){
   $("ghostGrades").textContent="Graus somados: "+g.total+" de 10 · chance de nascer "+rar.label+": "+rar.chance+"%";
   var velPct=Math.round(SPEED_BY_GRADE[g.velocidade]*100);
   $("traits").innerHTML=
-    '<div class="attr"><div class="arow"><span class="aname">Velocidade — correr mais rápido</span>'+
+    '<div class="attr"><div class="arow"><span class="aname">Velocidade — andar mais rápido</span>'+
     '<span class="agrade">GRAU '+g.velocidade+'/5</span></div>'+pipsHtml(g.velocidade,"")+
-    '<div class="afx">Corre <b>'+(velPct>0?"+"+velPct+"%":"na velocidade normal")+'</b>'+
+    '<div class="afx">Anda <b>'+(velPct>0?"+"+velPct+"%":"na velocidade normal")+'</b>'+
     (g.velocidade<5?' · grau 5 seria +45%':' · grau máximo!')+'</div></div>'+
-    '<div class="attr"><div class="arow"><span class="aname">Ímã — puxar as pedrinhas</span>'+
+    '<div class="attr"><div class="arow"><span class="aname">Ímã — puxar os Spectrites</span>'+
     '<span class="agrade">GRAU '+g.ima+'/5</span></div>'+pipsHtml(g.ima,"magnet")+
-    '<div class="afx">Puxa as pedrinhas (moeda interna) de até <b>'+MAGNET_BY_GRADE[g.ima]+' de alcance</b>'+
+    '<div class="afx">Puxa os Spectrites (moeda interna) de até <b>'+MAGNET_BY_GRADE[g.ima]+' de alcance</b>'+
     (g.ima<5?' · grau 5 puxa de '+MAGNET_BY_GRADE[5]:' · grau máximo!')+'</div></div>';
   var lad=$("rarityLadder"); lad.innerHTML="";
   RARITIES.forEach(function(r){
@@ -1805,7 +1805,7 @@ $("summonBtn").onclick=function(){
   if(state.spectre<75){
     var mm=$("ghostMsg");
     mm.textContent="Faltam "+fmtSpectre(75-state.spectre)+" Spectre."+
-      (state.internal>0?" Converta seu saldo interno ("+state.internal+") na aba Pedrinhas!":" Entregue pedrinhas ao coletor e converta o saldo interno!");
+      (state.internal>0?" Converta seu saldo interno ("+state.internal+") na aba Spectrites!":" Entregue Spectrites ao coletor e converta o saldo interno!");
     mm.className="msg err";
     return;
   }
@@ -1891,10 +1891,10 @@ $("finishBtn").onclick=function(){
       (dpos===1?" — você liderou a coleta!":" — líder: <b>"+escHtml(drows[0].name)+"</b> com "+drows[0].total+" interno")+"<br>";
   }
   $("summaryText").innerHTML=disputeLine+
-    "Para entregar ao coletor: <b>"+state.sessionStones+" pedrinhas</b><br>"+
+    "Para entregar ao coletor: <b>"+state.sessionStones+" Spectrites</b><br>"+
     "Valor a entregar: <b>"+state.sessionValue+" de saldo interno</b> · ciclo de 10 min (regra do jogo real): faltam <b>"+fmtClock(state.cycleLeft)+"</b><br>"+
-    (state.sessionStones>0?"No teste, entregue <b>a qualquer momento</b> ao coletor mais próximo — há um no centro de cada área. No jogo real, sem entrega dentro do ciclo as pedrinhas ficam para o <b>dono da terra</b>.<br>":"")+
-    (rarest?"Pedrinha mais rara: <b>"+rarest.name+" ("+rarityById(rarest.rar).label+")</b> — "+rarest.value+" interno<br>":"")+
+    (state.sessionStones>0?"No teste, entregue <b>a qualquer momento</b> ao coletor mais próximo — há um no centro de cada área. No jogo real, sem entrega dentro do ciclo os Spectrites ficam para o <b>dono da terra</b>.<br>":"")+
+    (rarest?"Spectrite mais rara: <b>"+rarest.name+" ("+rarityById(rarest.rar).label+")</b> — "+rarest.value+" interno<br>":"")+
     (state.bestCombo>=3?"Maior combo: <b>×"+state.bestCombo+"</b><br>":"")+
     "Saldo interno: <b>"+state.internal+"</b> · Saldo Spectre: <b>"+fmtSpectre(state.spectre)+"</b><br>"+
     (state.internal>0?"Convertendo tudo agora: <b>"+fmtSpectre(netAll)+" Spectre</b> (taxa da casa de 10% já descontada)":"");
@@ -2041,7 +2041,7 @@ function canvasPos(e){
 canvas.addEventListener("pointerdown",function(e){
   /* Mouse (e caneta) NÃO movimenta: clicar no mapa só traz o foco do
      teclado para o jogo. O joystick é só do dedo, no celular — assim a
-     velocidade é uma só no computador e no celular, sem corrida. */
+     velocidade é uma só no computador e no celular, sem velocidade. */
   if(e.pointerType!=="touch"){ focusGame(false); return; }
   /* pausado / encerrado / aviso aberto: o toque não vira joystick e a
      página rola normalmente (a tela de pausa cobre o mapa nesses casos) */
@@ -2392,7 +2392,7 @@ function drawMap(t){
     }
   });
 
-  /* linhas de puxão do ímã: mostram quem está puxando cada pedrinha
+  /* linhas de puxão do ímã: mostram quem está puxando cada Spectrite
      (a sua em ciano, a dos rivais na cor da raridade deles) */
   pebbles.forEach(function(p){
     if(!p.pullers||!vis(p.x,p.y,260)) return;
@@ -2441,7 +2441,7 @@ function drawMap(t){
     ctx.setLineDash([]);
     ctx.fillStyle="rgba(0,0,0,.34)";
     ctx.beginPath(); ctx.ellipse(col.x,col.y+36,34,9,0,0,6.29); ctx.fill();
-    /* saco de pedrinhas ao lado */
+    /* saco de Spectrites ao lado */
     ctx.fillStyle="#8a5a2b";
     ctx.beginPath(); ctx.ellipse(col.x+52,col.y+22,24,19,0,0,6.29); ctx.fill();
     ctx.fillStyle="#a8743a";
@@ -2593,7 +2593,7 @@ function frame(now){
     }
     var len=Math.hypot(mx,my);
     if(len>1){ mx/=len; my/=len; }
-    /* Sem funcionalidade de corrida: analógico do celular e
+    /* Sem funcionalidade de velocidade: analógico do celular e
        setas/WASD no computador têm a mesma velocidade máxima,
        definida apenas pelo atributo Velocidade do Spectrim. */
     var maxSpeed=308*(1+bonuses().speed);
@@ -2630,11 +2630,11 @@ function frame(now){
       if(state.comboTimer<=0){ state.combo=0; $("comboBadge").classList.remove("show"); }
     }
 
-    /* ===== pedrinhas: ímã do jogador + ímãs dos rivais disputando =====
-       Cada ímã dentro do alcance puxa a pedrinha na sua direção. A força
-       cresce quando a pedrinha está perto e quando o ímã é maior (na mesma
+    /* ===== Spectrites: ímã do jogador + ímãs dos rivais disputando =====
+       Cada ímã dentro do alcance puxa a Spectrite na sua direção. A força
+       cresce quando a Spectrite está perto e quando o ímã é maior (na mesma
        distância, ímã maior puxa mais forte; e ele começa a puxar de mais
-       longe). Se dois puxam a mesma, vale a soma dos puxões: a pedrinha
+       longe). Se dois puxam a mesma, vale a soma dos puxões: a Spectrite
        vai para o lado mais forte. Quem encostar nela (46) coleta. */
     var b=bonuses();
     var rivals=activeRivals();
@@ -2689,7 +2689,7 @@ function frame(now){
     /* ===== outros jogadores: caçar, coletar e entregar ao coletor ===== */
     rivals.forEach(function(n){
       n.bob+=dt*4;
-      /* juntou pedrinhas suficientes: vai entregar, igual a você */
+      /* juntou Spectrites suficientes: vai entregar, igual a você */
       if(n.mode==="hunt"&&n.stones>=n.carryLimit) n.mode="deliver";
       var destX=null, destY=null, speed=rivalSpeed(n);
       if(n.mode==="deliver"){
@@ -2714,7 +2714,7 @@ function frame(now){
         if(n.target&&pebbles.indexOf(n.target)<0) n.target=null;
         if(n.retarget<=0){
           n.retarget=0.45+Math.random()*0.4;
-          /* escolhe a pedrinha mais vantajosa por perto: rara vale o desvio,
+          /* escolhe a Spectrite mais vantajosa por perto: rara vale o desvio,
              e ele evita a que outro rival já está prestes a pegar */
           var best=null, bestScore=Infinity;
           for(var pi=0;pi<pebbles.length;pi++){
@@ -2743,7 +2743,7 @@ function frame(now){
           destX=n.tx; destY=n.ty;
         }
         else{
-          /* sem pedrinha por perto: passeia pela região onde está */
+          /* sem Spectrite por perto: passeia pela região onde está */
           if(n.wait>0){ n.wait-=dt; }
           else{
             var wdx=n.tx-n.x, wdy=n.ty-n.y;
@@ -2903,7 +2903,7 @@ focusGame(false);
 requestAnimationFrame(function(){ focusGame(true); });
 window.addEventListener("load",function(){ focusGame(true); });
 setTimeout(function(){ focusGame(true); },350);
-setTimeout(function(){ toast("Bem-vindo a Spectria! Outros jogadores já estão coletando — dispute as pedrinhas e compare o ímã de cada um"); },500);
+setTimeout(function(){ toast("Bem-vindo a Spectria! Outros jogadores já estão coletando — dispute os Spectrites e compare o ímã de cada um"); },500);
 requestAnimationFrame(frame);
 })();
 </script>
