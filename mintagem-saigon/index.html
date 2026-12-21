@@ -39,20 +39,23 @@ footer{text-align:center;color:var(--mut);padding:26px 20px 42px;border-top:1px 
 
 <div class="hero"><img class="wm" src="../assets/spectria-wordmark-oficial-transparente.png" alt="SPECTRIA">
 <h1>Ovo Spectrim na Saigon</h1>
-<p class="lead">Teste <b>real na Ronin Saigon testnet</b> (chainId 202601), sem dinheiro real e sem mainnet. Um clique em <b>Comprar ovo</b>: sua carteira abre, você confirma e o ovo abre na mesma hora. Do ovo nasce <b>só 1 Spectrim — sem item</b>.</p></div>
+<p class="lead">Teste <b>real na Ronin Saigon testnet</b> (chainId 202601), sem dinheiro real e sem mainnet. Duas confirmações na carteira: <b>1) comprar e mintar o ovo</b> e <b>2) abrir e receber o Spectrim</b>. Cada confirmação cobra <b>0,01 RON de teste + gás</b>. Do ovo nasce <b>só 1 Spectrim — sem item</b>.</p></div>
 
 <section class="wrap"><div class="grid">
 <div class="card"><div class="ovo-box" id="ovoBox"><img src="../assets/spectria-ovo-oficial.webp" alt="Ovo oficial do Spectria"></div>
 <p class="status" style="text-align:center" id="contratoInfo">Contrato novo de compra: aguardando deploy na Saigon.</p></div>
 
-<div class="card"><h2 style="text-align:left">Comprar ovo</h2>
+<div class="card"><h2 style="text-align:left">Comprar, mintar e abrir</h2>
 <p class="status" id="wallet">Carteira ainda não conectada — é só clicar no botão.</p>
-<button class="btn" id="btnBuy" type="button">Comprar ovo</button>
-<p class="status" id="status" aria-live="polite">Um clique faz tudo: conectar, pagar em RON de teste e abrir o ovo.</p>
+<button class="btn" id="btnBuy" type="button">1 · Comprar e mintar o ovo — 0,01 RON de teste + gás</button>
+<button class="btn sec" id="btnHatch" type="button" disabled>2 · Abrir o ovo e receber o Spectrim — 0,01 RON de teste + gás</button>
+<label class="status" for="eggIdInput">Já tem um ovo fechado deste contrato? Informe o ID para abrir no passo 2:</label>
+<input id="eggIdInput" inputmode="numeric" placeholder="Ex.: 1">
+<p class="status" id="status" aria-live="polite">São duas confirmações separadas na carteira: primeiro a mintagem do ovo, depois a abertura.</p>
 <ol>
-<li><b>Clique em Comprar ovo:</b> a Ronin Wallet abre sozinha. Entre com a sua senha na carteira e confirme <b>conectar</b> neste site.</li>
-<li><b>Confirme na carteira:</b> a página confere a rede Saigon (202601), lê o preço no contrato e a carteira mostra o preço em <b>RON de teste</b> mais o gás. Você confirma uma vez só.</li>
-<li><b>O ovo abre na mesma hora:</b> compra e abertura são uma transação só (<code>buyAndHatch</code>). Nasce <b>só 1 Spectrim, sem item</b>, direto na sua carteira. Não precisa pedir ovo a ninguém.</li>
+<li><b>Confirmação 1 — comprar e mintar:</b> clique no botão 1, a Ronin Wallet abre, entre com a sua senha, confirme <b>conectar</b> e confirme <b>0,01 RON de teste + gás</b>. O ovo fechado é mintado direto na sua carteira.</li>
+<li><b>Confirmação 2 — abrir e receber:</b> clique no botão 2 e confirme de novo <b>0,01 RON de teste + gás</b>. O ovo é queimado e o Spectrim NFT é enviado para a sua carteira.</li>
+<li>Nasce <b>só 1 Spectrim, sem item</b>. Total das duas confirmações: <b>0,02 RON de teste + gás das duas transações</b>. Não precisa pedir ovo a ninguém.</li>
 <li>Nunca informe seed ou senha nesta página — senha só dentro da sua carteira.</li>
 </ol>
 </div></div>
@@ -80,20 +83,20 @@ footer{text-align:center;color:var(--mut);padding:26px 20px 42px;border-top:1px 
 <script>
 "use strict";
 /* ============================================================
-   ENDERECO DO CONTRATO NOVO (buyAndHatch) — TROCAR AQUI APOS O DEPLOY.
+   ENDERECO DO CONTRATO (buyEgg + hatch, duas confirmacoes).
    Enquanto estiver vazio, a pagina avisa honestamente que o contrato
    ainda nao foi deployado e NAO tenta nenhuma transacao.
-   O contrato antigo 0xe159...f1BD1 NAO serve: la so a administradora
-   mintava, e esse fluxo foi rejeitado. Nao reutilizar aquele endereco.
+   Contratos antigos nao servem para este fluxo de duas confirmacoes.
    ============================================================ */
-const EGG_CONTRACT_ADDRESS = "0x5b804DB315e068DE98416A0Bbcb81Fc376938F4b"; // deploy Saigon 2026-12-21, buyAndHatch 0,01 RON teste
+const EGG_CONTRACT_ADDRESS = "0x14d50B94c3fc0e3D3ba92cFf99Fd22E369F503c6"; // deploy Saigon 2026-12-21, buyEgg 0,01 + hatch 0,01 RON teste
 const CHAIN_ID=202601, CHAIN_HEX="0x31769", RPC="https://saigon-testnet.roninchain.com/rpc",
 EXPLORER="https://saigon-explorer.roninchain.com",
-SEL={price:"0xa035b1fe",buyAndHatch:"0xd91e9c00"},
+SEL={price:"0xa035b1fe",hatchPrice:"0x18ecf365",buyEgg:"0x7d635502",hatch:"0xc8c18842"},
 TOPIC_HATCHED="0xa931ed2ddfb56d09dc747443937218e92e1ae45b222b463b902c37d50d58b6ed",
+TOPIC_PURCHASED="0x1a0dfec8fad1ea3440ea7f081242ed4358929928acf29dfe73cfdd2536164975",
 RAR=[["Comum","#e5e7eb"],["Incomum","#34d399"],["Raro","#60a5fa"],["Épico","#c084fc"],["Lendário","#fbbf24"]];
 const CONFIGURADO=/^0x[0-9a-fA-F]{40}$/.test(EGG_CONTRACT_ADDRESS)&&!/^0x0{40}$/.test(EGG_CONTRACT_ADDRESS);
-let provider=null, account=null, busy=false;
+let provider=null, account=null, busy=false, currentEggId=null;
 const $=id=>document.getElementById(id);
 const words=h=>{const b=h.replace(/^0x/,"");const o=[];for(let i=0;i<b.length;i+=64)o.push(b.slice(i,i+64));return o};
 const uint=w=>BigInt("0x"+w);
@@ -104,7 +107,7 @@ function formatRon(wei){
   const inteiro=s.slice(0,-18), frac=s.slice(-18).replace(/0+$/,"");
   return frac?inteiro+","+frac:inteiro;
 }
-const AVISO_PENDENTE="⚠️ <b>Ainda não está no ar:</b> o contrato novo de compra ainda não foi deployado na Saigon, então o botão ainda não compra de verdade. Assim que o endereço for configurado aqui, um clique em <b>Comprar ovo</b> faz tudo.";
+const AVISO_PENDENTE="⚠️ <b>Ainda não está no ar:</b> o contrato novo de compra ainda não foi deployado na Saigon, então o botão ainda não compra de verdade.";
 if(!CONFIGURADO){
   $("btnBuy").textContent="Comprar ovo (aguardando deploy)";
   setStatus(AVISO_PENDENTE);
@@ -131,37 +134,67 @@ function parseHatched(receipt){
   return {eggId:uint(log.topics[1].slice(2)).toString(),spectrimId:uint(log.topics[2].slice(2)).toString(),
     rarity:Number(uint(d[0])),speed:Number(uint(d[1])),magnet:Number(uint(d[2])),shine:Number(uint(d[3]))};
 }
+async function conectar(){
+  provider=getProvider();
+  if(!provider) throw new Error("Ronin Wallet não encontrada neste navegador. Abra a extensão/app da Ronin Wallet e recarregue a página.");
+  setStatus("Abrindo a <b>Ronin Wallet</b>: entre com a sua senha e confirme <b>conectar</b>…");
+  account=(await provider.request({method:"eth_requestAccounts"}))[0];
+  setStatus("Carteira conectada. Conferindo a rede <b>Saigon (202601)</b>…");
+  await switchSaigon();
+  $("wallet").innerHTML="Carteira <b>"+account+"</b> · Saigon 202601";
+}
+async function lerPreco(sel){
+  return uint(words(await provider.request({method:"eth_call",
+    params:[{to:EGG_CONTRACT_ADDRESS,data:sel},"latest"]}))[0]);
+}
+async function enviar(data,value){
+  const hash=await provider.request({method:"eth_sendTransaction",
+    params:[{from:account,to:EGG_CONTRACT_ADDRESS,data,value:"0x"+value.toString(16)}]});
+  setStatus('Transação enviada: <a href="'+EXPLORER+"/tx/"+hash+'" target="_blank" rel="noopener">'+hash+"</a><br>Aguardando confirmação na Saigon…");
+  let receipt=null;
+  for(let i=0;i<90 && !receipt;i++){
+    receipt=await provider.request({method:"eth_getTransactionReceipt",params:[hash]});
+    if(!receipt) await new Promise(r=>setTimeout(r,2000));
+  }
+  if(!receipt) throw new Error("Sem confirmação ainda. Confira no explorer: "+EXPLORER+"/tx/"+hash);
+  if(receipt.status!=="0x1") throw new Error("Transação falhou na Saigon: "+hash);
+  return {hash,receipt};
+}
+function parsePurchased(receipt){
+  const log=(receipt.logs||[]).find(l=>l.address.toLowerCase()===EGG_CONTRACT_ADDRESS.toLowerCase()&&l.topics[0]===TOPIC_PURCHASED);
+  return log?uint(log.topics[1].slice(2)).toString():null;
+}
 async function comprar(){
   if(busy) return;
-  if(!CONFIGURADO){ setStatus(AVISO_PENDENTE); return; }
-  busy=true; $("btnBuy").disabled=true;
+  busy=true; $("btnBuy").disabled=true; $("btnHatch").disabled=true;
   try{
-    provider=getProvider();
-    if(!provider) throw new Error("Ronin Wallet não encontrada neste navegador. Abra a extensão/app da Ronin Wallet e recarregue a página.");
-    // 1) Abre a carteira: senha + confirmar conectar acontecem nela.
-    setStatus("Abrindo a <b>Ronin Wallet</b>: entre com a sua senha e confirme <b>conectar</b>…");
-    account=(await provider.request({method:"eth_requestAccounts"}))[0];
-    // 2) Confirma a rede Saigon.
-    setStatus("Carteira conectada. Conferindo a rede <b>Saigon (202601)</b>…");
-    await switchSaigon();
-    $("wallet").innerHTML="Carteira <b>"+account+"</b> · Saigon 202601";
-    // 3) Le o preco direto do contrato.
-    const price=uint(words(await provider.request({method:"eth_call",
-      params:[{to:EGG_CONTRACT_ADDRESS,data:SEL.price},"latest"]}))[0]);
-    // 4) Uma transacao so: compra + abertura. A carteira mostra preco + gas.
+    await conectar();
+    const price=await lerPreco(SEL.price);
+    setStatus("<b>Confirmação 1 de 2:</b> confirme na carteira <b>"+formatRon(price)+" RON de teste</b> + gás para <b>comprar e mintar o ovo</b>.");
+    const {hash,receipt}=await enviar(SEL.buyEgg,price);
+    currentEggId=parsePurchased(receipt);
+    if(currentEggId) $("eggIdInput").value=currentEggId;
+    setStatus("✅ <b>Ovo #"+(currentEggId||"?")+" mintado na sua carteira.</b> Agora clique no botão 2 para abrir — é a segunda confirmação.<br>"+
+      '<a href="'+EXPLORER+"/tx/"+hash+'" target="_blank" rel="noopener">'+hash+"</a>");
+    $("btnHatch").disabled=false;
+  }catch(e){
+    setStatus(e && e.code===4001
+      ? "Você cancelou na carteira. Nada foi mintado — é só clicar no botão 1 quando quiser."
+      : "⚠️ "+((e&&e.message)||e));
+  }finally{ busy=false; $("btnBuy").disabled=false; }
+}
+async function abrir(){
+  if(busy) return;
+  const eggId=($("eggIdInput").value||currentEggId||"").trim();
+  if(!/^\d+$/.test(eggId)){ setStatus("⚠️ Informe o ID do ovo fechado ou faça primeiro o passo 1."); return; }
+  busy=true; $("btnBuy").disabled=true; $("btnHatch").disabled=true;
+  try{
+    await conectar();
+    const price=await lerPreco(SEL.hatchPrice);
     $("ovoBox").classList.add("abrindo");
-    setStatus("Confirme na carteira: <b>"+formatRon(price)+" RON de teste</b> + gás. O ovo abre na mesma hora.");
-    const hash=await provider.request({method:"eth_sendTransaction",
-      params:[{from:account,to:EGG_CONTRACT_ADDRESS,data:SEL.buyAndHatch,value:"0x"+price.toString(16)}]});
-    setStatus('Compra enviada: <a href="'+EXPLORER+"/tx/"+hash+'" target="_blank" rel="noopener">'+hash+"</a><br>Aguardando confirmação na Saigon…");
-    let receipt=null;
-    for(let i=0;i<90 && !receipt;i++){
-      receipt=await provider.request({method:"eth_getTransactionReceipt",params:[hash]});
-      if(!receipt) await new Promise(r=>setTimeout(r,2000));
-    }
-    if(!receipt) throw new Error("Sem confirmação ainda. Confira no explorer: "+EXPLORER+"/tx/"+hash);
-    if(receipt.status!=="0x1") throw new Error("Transação falhou na Saigon: "+hash);
-    // 5) Revelacao do Spectrim.
+    setStatus("<b>Confirmação 2 de 2:</b> confirme na carteira <b>"+formatRon(price)+" RON de teste</b> + gás para <b>abrir o ovo #"+eggId+"</b> e receber o Spectrim.");
+    const data=SEL.hatch+BigInt(eggId).toString(16).padStart(64,"0");
+    const {hash,receipt}=await enviar(data,price);
     const r=parseHatched(receipt);
     if(r){
       const [nome,cor]=RAR[r.rarity]||RAR[0];
@@ -170,19 +203,21 @@ async function comprar(){
       $("specNome").textContent="Spectrim #"+r.spectrimId;
       $("specDesc").textContent="Nasceu do ovo #"+r.eggId+" na Saigon — só o Spectrim, sem item.";
       $("aVel").textContent=r.speed; $("aIma").textContent=r.magnet; $("aBri").textContent=r.shine;
-      $("recibo").innerHTML='Compra e abertura confirmadas: <a href="'+EXPLORER+"/tx/"+hash+'" target="_blank" rel="noopener">'+hash+"</a>";
+      $("recibo").innerHTML='Abertura confirmada: <a href="'+EXPLORER+"/tx/"+hash+'" target="_blank" rel="noopener">'+hash+"</a>";
       box.scrollIntoView({behavior:"smooth"});
-      setStatus("Pronto! <b>Spectrim #"+r.spectrimId+" "+nome+"</b> nasceu na sua carteira Saigon.");
+      setStatus("Pronto! <b>Spectrim #"+r.spectrimId+" "+nome+"</b> foi enviado para a sua carteira Saigon.");
+      currentEggId=null; $("eggIdInput").value="";
     }else{
-      setStatus('Compra confirmada: <a href="'+EXPLORER+"/tx/"+hash+'" target="_blank" rel="noopener">'+hash+"</a>");
+      setStatus('Abertura confirmada: <a href="'+EXPLORER+"/tx/"+hash+'" target="_blank" rel="noopener">'+hash+"</a>");
     }
   }catch(e){
     setStatus(e && e.code===4001
-      ? "Você cancelou na carteira. Nada foi comprado — é só clicar em <b>Comprar ovo</b> quando quiser."
+      ? "Você cancelou na carteira. O ovo continua fechado na sua carteira — clique no botão 2 quando quiser abrir."
       : "⚠️ "+((e&&e.message)||e));
-  }finally{
-    busy=false; $("btnBuy").disabled=false; $("ovoBox").classList.remove("abrindo");
-  }
+    $("btnHatch").disabled=false;
+  }finally{ busy=false; $("btnBuy").disabled=false; $("ovoBox").classList.remove("abrindo"); }
 }
 $("btnBuy").onclick=comprar;
+$("btnHatch").onclick=abrir;
+$("eggIdInput").addEventListener("input",e=>{ $("btnHatch").disabled=!/^\d+$/.test(e.target.value.trim()); });
 </script></body></html>
