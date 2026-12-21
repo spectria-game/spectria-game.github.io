@@ -38,8 +38,16 @@ section{padding:38px 0}h2{font-size:clamp(1.9rem,4vw,2.7rem)}.sub{color:var(--mu
 .track-scroll{overflow-x:auto;overflow-y:hidden;padding:14px 4px 18px;scrollbar-color:#8b5cf6 #1b0b3d;scrollbar-width:thin;cursor:grab}
 .track-scroll:active{cursor:grabbing}
 .track{display:grid;grid-template-columns:repeat(50,138px);gap:12px;width:max-content;position:relative}
-.track:before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);background:linear-gradient(90deg,#22d3ee,#8b5cf6,#fbbf24);border-radius:99px;opacity:.55}
-.col{display:grid;grid-template-rows:176px 54px 176px;gap:8px;position:relative;z-index:1}
+.track:before{content:"";position:absolute;left:0;right:0;top:259px;height:6px;transform:translateY(-50%);background:linear-gradient(90deg,#22d3ee,#8b5cf6,#fbbf24);border-radius:99px;opacity:.55}
+.col{display:grid;grid-template-rows:176px 42px 54px 176px 42px;gap:8px;position:relative;z-index:1}
+.claim-btn{width:100%;border-radius:12px;padding:9px 6px;font:inherit;font-weight:900;font-size:.9rem;border:1px solid var(--line);background:rgba(24,10,54,.9);color:var(--muted);cursor:not-allowed}
+.claim-btn.available{background:linear-gradient(90deg,#22d3ee,#8b5cf6);color:#fff;border-color:#fff;cursor:pointer;box-shadow:0 0 18px rgba(139,92,246,.55)}
+.claim-btn.available.paid-btn{background:linear-gradient(90deg,#fde68a,var(--gold),#f59e0b);color:#2a1503}
+.claim-btn.claimed{background:rgba(34,197,94,.18);color:#86efac;border-color:rgba(34,197,94,.6)}
+.claim-btn.requires{color:var(--gold);border-color:rgba(251,191,36,.55)}
+.reward.selected{outline:3px solid #fff;outline-offset:2px}
+.xp-table{width:100%;border-collapse:collapse;background:rgba(24,10,54,.82);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.xp-table th,.xp-table td{padding:14px 16px;text-align:left;border-bottom:1px solid rgba(196,181,253,.18);vertical-align:top}.xp-table th{color:var(--cyan);text-transform:uppercase;letter-spacing:.08em;font-size:.85rem}.xp-table td{color:var(--muted)}.xp-table td b{color:#fff}.xp-wrap{overflow-x:auto;border-radius:20px}
 .reward{border-radius:18px;padding:10px 9px;text-align:center;cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;align-items:center}
 .reward:hover{transform:translateY(-3px)}
 .reward.free{background:linear-gradient(180deg,rgba(14,116,144,.55),rgba(24,10,54,.94));border:1.5px solid rgba(103,232,249,.65)}
@@ -87,7 +95,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 
 <main class="wrap">
 <section id="trilha"><p class="kicker">A trilha completa</p><h2>Free em cima, passe embaixo</h2>
-<p class="sub">Cada coluna é um nível. O número fica no meio, ligando as duas recompensas. Clique em qualquer quadrado para ver o detalhe. Use o controle de nível para simular o progresso: recompensas já alcançadas ganham o sinal verde.</p>
+<p class="sub">Cada coluna é um nível. O número fica no meio, ligando as duas recompensas. Clique em qualquer quadrado para ver a descrição da recompensa. Abaixo de cada quadrado fica o botão de resgate: verde quando já foi resgatado, aceso quando está disponível e apagado quando ainda está bloqueado. Use o controle de nível para simular o progresso.</p>
 
 <div class="pass-shell">
 <div class="pass-head">
@@ -98,6 +106,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <button type="button" id="prevBtn">← Anterior</button><button type="button" id="nextBtn">Próximo →</button>
 <button type="button" id="startBtn">Nível 1</button><button type="button" id="endBtn">Nível 50</button>
 <label for="levelRange">Simular nível</label><input id="levelRange" type="range" min="1" max="50" value="21">
+<label><input type="checkbox" id="passOwned" checked> Simular passe comprado</label>
 </div>
 <div class="legend"><span class="free">▲ Trilha gratuita — em cima</span><span class="paid">▼ Trilha do passe — embaixo</span><span style="border:1px solid var(--line);color:var(--muted)">★ Marco de Spectre a cada 10 níveis</span></div>
 
@@ -111,6 +120,22 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <div class="card"><h3>1. Jogue e ganhe XP</h3><p>Missões e a coleta e entrega de Spectrites fazem o passe subir de nível.</p></div>
 <div class="card"><h3>2. Resgate o free</h3><p>Todo jogador recebe a recompensa de cima em cada nível, sem pagar nada.</p></div>
 <div class="card"><h3>3. Desbloqueie o passe</h3><p>A recompensa de baixo abre em todos os níveis já alcançados e segue até o nível 50.</p></div>
+</div></section>
+
+<section id="xp"><p class="kicker">Regras de XP</p><h2>O que faz a barra de XP subir</h2>
+<p class="sub">Cada nível pede <b>120 XP</b>, do nível 1 ao 50, sem curva escondida. Para sair do nível 1 e chegar ao 50 são 49 subidas × 120 = <b>5.880 XP</b>. Jogando de forma normal, a meta é fechar o passe em cerca de 30 dias: missões diárias (75 XP) + jogar, coletar e entregar (cerca de 60 XP) + missões semanais divididas pelos dias (cerca de 70 XP por dia) = <b>cerca de 205 XP por dia</b>, ou seja, 5.880 ÷ 205 ≈ <b>29 dias</b>. Quem joga mais avança mais rápido, mas os tetos diários impedem virar uma corrida de grind infinito.</p>
+<div class="xp-wrap"><table class="xp-table"><thead><tr><th>Atividade</th><th>XP</th><th>Teto e regra</th></tr></thead><tbody>
+<tr><td><b>Jogar de verdade</b><br>Tempo ativo no mapa, se movimentando e participando da partida. Ficar parado não conta.</td><td><b>2 XP por minuto</b> ativo</td><td>Máximo de <b>60 XP por dia</b> nesta fonte (30 minutos ativos).</td></tr>
+<tr><td><b>Coletar Spectrites</b><br>Cada Spectrite coletado no mapa soma para o passe.</td><td><b>1 XP a cada 10</b> Spectrites coletados</td><td>Máximo de <b>40 XP por dia</b> nesta fonte (400 Spectrites).</td></tr>
+<tr><td><b>Entregar Spectrites</b><br>Levar a coleta até o ponto de entrega e confirmar a entrega no servidor.</td><td><b>5 XP por entrega</b> confirmada</td><td>Máximo de <b>50 XP por dia</b> nesta fonte (10 entregas).</td></tr>
+<tr><td><b>Missões diárias</b><br>Três missões curtas por dia, por exemplo coletar uma quantidade, entregar uma vez e jogar uma partida completa.</td><td><b>25 XP por missão</b><br>3 missões = 75 XP/dia</td><td>Renovam todo dia no horário do servidor. Missão não feita não acumula para o dia seguinte.</td></tr>
+<tr><td><b>Missões semanais</b><br>Cinco missões maiores por semana, por exemplo entregar em dias diferentes, participar de evento e completar missões diárias.</td><td><b>100 XP por missão</b><br>5 missões = 500 XP/semana</td><td>Valem pela semana inteira, para quem só consegue jogar no fim de semana não ficar para trás.</td></tr>
+<tr><td><b>Eventos</b><br>Eventos do mapa e eventos da comunidade anunciados no site e no Discord.</td><td><b>50 a 150 XP</b> por evento, conforme a duração</td><td>O XP de cada evento é anunciado antes. Evento repetido no mesmo dia dá metade do XP na segunda vez.</td></tr>
+</tbody></table></div>
+<div class="grid3" style="margin-top:16px">
+<div class="card"><h3>Sem pay-to-win</h3><p>Comprar o passe, mintar item, gastar Spectre na Forja ou ter mais Spectrims <b>não dá XP</b>. A trilha gratuita e a trilha do passe sobem com o mesmo XP, jogando.</p></div>
+<div class="card"><h3>Tetos anti-grind</h3><p>Jogar, coletar e entregar têm teto diário por fonte. Depois do teto, você continua jogando e coletando normalmente, só não ganha mais XP daquela fonte naquele dia.</p></div>
+<div class="card"><h3>Validação no servidor</h3><p>Coleta, entrega e missão só contam quando o servidor confirma. Tempo parado, repetir a mesma entrega sem jogar e automação não geram XP.</p></div>
 </div></section>
 
 <section><p class="kicker">Marcos e prêmio final</p><h2>Nível 50: título exclusivo + abertura de item RNG</h2>
@@ -130,25 +155,62 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 const FREE=[{"name": "10 Spectrites Baishu", "icon": "gem"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "Emote: Olá!", "icon": "emote"}, {"name": "Moldura Névoa", "icon": "frame"}, {"name": "5 Fragmentos de Aura", "icon": "aura"}, {"name": "15 Spectrites Baishu", "icon": "gem"}, {"name": "Adesivo Spectrim", "icon": "sticker"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "5 Spectre", "icon": "coin"}, {"name": "Emote: Brilho", "icon": "emote"}, {"name": "20 Spectrites Baishu", "icon": "gem"}, {"name": "Moldura Lago", "icon": "frame"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Título: Explorador", "icon": "title"}, {"name": "Adesivo Estrela", "icon": "sticker"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Emote: Dança", "icon": "emote"}, {"name": "5 Spectre", "icon": "coin"}, {"name": "Fragmento Raro", "icon": "fragment"}, {"name": "25 Spectrites Zijing", "icon": "gem"}, {"name": "Moldura Cristal", "icon": "frame"}, {"name": "Emote Animado", "icon": "emote"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Adesivo Lua", "icon": "sticker"}, {"name": "Fragmento Raro", "icon": "fragment"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Título: Caçador", "icon": "title"}, {"name": "10 Spectre", "icon": "coin"}, {"name": "Fragmento Épico", "icon": "fragment"}, {"name": "30 Spectrites Zijing", "icon": "gem"}, {"name": "Aura Névoa Simples", "icon": "aura"}, {"name": "Moldura Aurora", "icon": "frame"}, {"name": "Emote: Vitória", "icon": "emote"}, {"name": "Fragmento Épico", "icon": "fragment"}, {"name": "Adesivo Coroa", "icon": "item-cabeca"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Título: Guardião", "icon": "title"}, {"name": "10 Spectre", "icon": "coin"}, {"name": "Fragmento Final", "icon": "fragment"}, {"name": "Emote Exclusivo", "icon": "emote"}, {"name": "Moldura da Temporada", "icon": "frame"}, {"name": "35 Spectrites Feicui", "icon": "gem"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Adesivo Lendário", "icon": "sticker"}, {"name": "Prévia do Título", "icon": "title"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Fragmento Final", "icon": "fragment"}, {"name": "Título Grátis + 20 Spectre", "icon": "coin"}], PAID=[{"name": "Cachecol Arcano", "icon": "item-corpo"}, {"name": "30 Spectrites Zijing", "icon": "gem"}, {"name": "Aura Violeta", "icon": "aura"}, {"name": "Óculos Estrela", "icon": "item-rosto"}, {"name": "Fragmento de Equipamento", "icon": "fragment"}, {"name": "Emote Premium", "icon": "emote"}, {"name": "Lanterna Alada", "icon": "item-flutuante"}, {"name": "Moldura Dourada", "icon": "frame"}, {"name": "40 Spectrites Zijing", "icon": "gem"}, {"name": "20 Spectre + Cosmético", "icon": "coin"}, {"name": "Coroa Real", "icon": "item-cabeca"}, {"name": "Aura Temática", "icon": "aura"}, {"name": "Título: Nobre", "icon": "title"}, {"name": "Material de Forja", "icon": "forge"}, {"name": "Halo Violeta", "icon": "item-aura"}, {"name": "Rastro de Brilho", "icon": "trail"}, {"name": "50 Spectrites Feicui", "icon": "gem"}, {"name": "Emote Premium", "icon": "emote"}, {"name": "Moldura Cristal Dourada", "icon": "frame"}, {"name": "20 Spectre + Aura", "icon": "coin"}, {"name": "Cosmético Raro", "icon": "fragment"}, {"name": "Rastro Cristal", "icon": "trail"}, {"name": "Título: Caçador Raro", "icon": "title"}, {"name": "Material de Forja Raro", "icon": "forge"}, {"name": "Óculos Aurora", "icon": "item-rosto"}, {"name": "60 Spectrites Feicui", "icon": "gem"}, {"name": "Aura Rara", "icon": "aura"}, {"name": "Emote Animado Premium", "icon": "emote"}, {"name": "Desconto da Forja", "icon": "forge"}, {"name": "30 Spectre + Rastro", "icon": "coin"}, {"name": "Aura Épica", "icon": "aura"}, {"name": "Cosmético Épico", "icon": "fragment"}, {"name": "Título: Lenda Viva", "icon": "title"}, {"name": "Material de Forja Épico", "icon": "forge"}, {"name": "Coroa Aurora", "icon": "item-cabeca"}, {"name": "75 Spectrites Hongbao", "icon": "gem"}, {"name": "Efeito de Nascimento", "icon": "trail"}, {"name": "Moldura Épica", "icon": "frame"}, {"name": "Desconto da Forja", "icon": "forge"}, {"name": "30 Spectre + Cosmético Épico", "icon": "coin"}, {"name": "Cosmético Exclusivo", "icon": "fragment"}, {"name": "Aura Exclusiva", "icon": "aura"}, {"name": "Título: Quase Eterno", "icon": "title"}, {"name": "Material de Forja Limitado", "icon": "forge"}, {"name": "Halo Aurora", "icon": "item-aura"}, {"name": "100 Spectrites Hongbao", "icon": "gem"}, {"name": "Efeito Premium", "icon": "trail"}, {"name": "Moldura Final Dourada", "icon": "frame"}, {"name": "Fragmento Lendário", "icon": "fragment"}, {"name": "Título Exclusivo + Abertura de Item RNG + 50 Spectre", "icon": "ovo"}];
 const IMGS={'item-cabeca':'../assets/item-cabeca-coroa.webp','item-rosto':'../assets/item-rosto-oculos.webp','item-corpo':'../assets/item-corpo-cachecol.webp','item-flutuante':'../assets/item-flutuante-lanterna.webp','item-aura':'../assets/item-aura-halo.webp','ovo':'../assets/spectria-ovo-oficial.webp'};
 const SYM={coin:'S',gem:'✦',aura:'◎',title:'♛',emote:'☺',frame:'▣',quest:'★',forge:'⚒',trail:'≋',sticker:'✿',fragment:'◆'};
-let currentLevel=21, selected={level:21,track:'paid'};
+let currentLevel=21, selected={level:21,track:'paid'}, passOwned=true, claimedSet=new Set();
+function resetClaims(){claimedSet=new Set();for(let lv=1;lv<currentLevel;lv++){claimedSet.add(lv+':free');claimedSet.add(lv+':paid');}}
+resetClaims();
 function art(r){ if(IMGS[r.icon]) return '<img src="'+IMGS[r.icon]+'" alt="">';
  const cls=r.icon==='coin'?'symbol coin':r.icon==='gem'?'symbol gem':'symbol';
  return '<div class="'+cls+'"><span>'+(SYM[r.icon]||'✦')+'</span></div>'; }
+
+function describe(r,level,track){
+ if(level===50&&track==='paid')return 'Prêmio final da trilha do passe: título exclusivo da temporada, que não pode ser transferido, mais uma abertura de item com RNG de um dos cinco slots e 50 Spectre. Cada nova compra do passe dá outra abertura, sem duplicar o título e sem garantir raridade.';
+ if(level===50&&track==='free')return 'Prêmio final da trilha gratuita: título da temporada para todo jogador que chegar ao nível 50, mais 20 Spectre.';
+ const byIcon={
+  coin:'Moeda Spectre creditada na conta ao resgatar. Faz parte dos marcos de Spectre do passe e respeita o teto de emissão planejado.',
+  gem:'Spectrites creditados ao resgatar, do tipo indicado no nome. Servem para jogar e evoluir o seu Spectrim; não são promessa de lucro.',
+  aura:'Efeito visual de aura para o seu Spectrim. É cosmético: muda o visual, não aumenta poder de forma pay-to-win.',
+  title:'Título exibido junto ao seu nome no jogo e no perfil. É cosmético e mostra o progresso na temporada.',
+  emote:'Emote para usar no jogo e se comunicar com outros jogadores. É cosmético.',
+  frame:'Moldura cosmética para o retrato do seu Spectrim e para o perfil.',
+  quest:'Missão bônus que libera uma tarefa extra com recompensa própria ao ser concluída.',
+  forge:'Material ou benefício ligado à Forja, conforme o nome da recompensa. As chances e a taxa em Spectre continuam visíveis antes de qualquer gasto na Forja.',
+  trail:'Efeito visual de rastro ao se movimentar pelo mapa. É cosmético.',
+  sticker:'Adesivo cosmético para usar no perfil e nas conversas do jogo.',
+  fragment:'Fragmento usado para completar recompensas cosméticas da temporada. Juntando fragmentos, você troca pelo item cosmético correspondente.',
+  'item-cabeca':'Item de exemplo do slot Cabeça, ligado a +XP. Ao equipar, o bônus segue a raridade do item, de +0,1 a +0,5.',
+  'item-rosto':'Item de exemplo do slot Rosto, ligado a +Brilho. Ao equipar, o bônus segue a raridade do item, de +0,1 a +0,5.',
+  'item-corpo':'Item de exemplo do slot Corpo, ligado a +Velocidade. Ao equipar, o bônus segue a raridade do item, de +0,1 a +0,5.',
+  'item-flutuante':'Item de exemplo do slot Flutuante, ligado a +Ímã. Ao equipar, o bônus segue a raridade do item, de +0,1 a +0,5.',
+  'item-aura':'Item de exemplo do slot Aura, ligado a +Vínculo. Ao equipar, o bônus segue a raridade do item, de +0,1 a +0,5.',
+  ovo:'Abertura de item com RNG: um item de um dos cinco slots, sorteado pelas chances públicas.'
+ };
+ return byIcon[r.icon]||'Recompensa da temporada, resgatável ao alcançar este nível.';
+}
+function claimState(level,track){
+ if(claimedSet.has(level+':'+track))return {key:'claimed',label:'✓ Resgatado',disabled:true};
+ if(level>currentLevel)return {key:'locked',label:'🔒 Bloqueado',disabled:true};
+ if(track==='paid'&&!passOwned)return {key:'requires',label:'Requer passe',disabled:true};
+ return {key:'available',label:'Resgatar',disabled:false};
+}
+function claimButton(level,track){
+ const st=claimState(level,track);
+ return '<button type="button" class="claim-btn '+st.key+(track==='paid'?' paid-btn':'')+'" data-claim-level="'+level+'" data-claim-track="'+track+'" '+(st.disabled?'disabled':'')+'>'+st.label+'</button>';
+}
 function rewardHTML(r,level,track){
- const claimed=level<currentLevel||(level===currentLevel);
- const state=level<currentLevel?'Resgatado':level===currentLevel?'Nível atual':'Bloqueado';
- const cls=['reward',track,claimed?'claimed':'locked',level===currentLevel?'current':''].join(' ');
+ const claimed=claimedSet.has(level+':'+track);
+ const state=claimed?'Resgatado':level<=currentLevel?(track==='paid'&&!passOwned?'Requer passe':'Disponível para resgate'):'Bloqueado';
+ const cls=['reward',track,claimed?'claimed':'locked',level===currentLevel?'current':'',(selected.level===level&&selected.track===track)?'selected':''].join(' ');
  return '<article class="'+cls+'" data-level="'+level+'" data-track="'+track+'" tabindex="0" role="button" aria-label="Nível '+level+', '+(track==='free'?'trilha gratuita':'trilha do passe')+': '+r.name+'">'
  +'<span class="check">✓</span><span class="tag">'+(track==='free'?'Free':'Passe')+'</span>'
- +'<div class="art">'+art(r)+'</div><div class="name">'+r.name+'</div><div class="state">'+(claimed?'✓ ':'🔒 ')+state+'</div></article>';
+ +'<div class="art">'+art(r)+'</div><div class="name">'+r.name+'</div><div class="state">'+(claimed?'✓ ':level<=currentLevel?'● ':'🔒 ')+state+'</div></article>';
 }
 function render(){
  let h='';
  for(let lv=1;lv<=50;lv++){
    const lvlCls='level'+(lv%10===0?' milestone':'')+(lv<currentLevel?' done':'')+(lv===currentLevel?' now':'');
-   h+='<div class="col">'+rewardHTML(FREE[lv-1],lv,'free')
+   h+='<div class="col">'+rewardHTML(FREE[lv-1],lv,'free')+claimButton(lv,'free')
      +'<div class="'+lvlCls+'"><span>'+lv+'</span></div>'
-     +rewardHTML(PAID[lv-1],lv,'paid')+'</div>';
+     +rewardHTML(PAID[lv-1],lv,'paid')+claimButton(lv,'paid')+'</div>';
  }
  document.getElementById('track').innerHTML=h;
  document.getElementById('levelLabel').textContent='Nível '+currentLevel;
@@ -156,18 +218,22 @@ function render(){
  document.getElementById('progressBar').style.width=(currentLevel===50?100:57)+'%';
  document.getElementById('levelRange').value=currentLevel;
  document.querySelectorAll('.reward').forEach(el=>{
-   const open=()=>{selected={level:+el.dataset.level,track:el.dataset.track};showDetail();};
+   const open=()=>{selected={level:+el.dataset.level,track:el.dataset.track};render();};
    el.addEventListener('click',open);
    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+ });
+ document.querySelectorAll('.claim-btn:not([disabled])').forEach(btn=>{
+   btn.addEventListener('click',()=>{const lv=+btn.dataset.claimLevel,tr=btn.dataset.claimTrack;claimedSet.add(lv+':'+tr);selected={level:lv,track:tr};render();});
  });
  showDetail();
 }
 function showDetail(){
  const r=selected.track==='free'?FREE[selected.level-1]:PAID[selected.level-1];
  const trackName=selected.track==='free'?'Trilha gratuita (em cima)':'Trilha do passe (embaixo)';
- const state=selected.level<currentLevel?'Já alcançado nesta simulação.':selected.level===currentLevel?'É o nível atual da simulação.':'Ainda bloqueado nesta simulação.';
+ const st=claimState(selected.level,selected.track);
+ const state=st.key==='claimed'?'Já resgatado nesta simulação.':st.key==='available'?'Disponível: use o botão Resgatar abaixo do quadrado.':st.key==='requires'?'Nível alcançado, mas a recompensa de baixo só abre com o passe comprado.':'Ainda bloqueado: suba de nível ganhando XP para liberar.';
  const extra=(selected.level===50&&selected.track==='paid')?'<p><b>Título exclusivo intransferível + uma abertura de item RNG</b> (Comum 60%, Incomum 25%, Raro 10%, Épico 4%, Lendário 1%). Cada nova compra do passe dá outra abertura, sem duplicar o título e sem garantir raridade. Sem promessa de lucro.</p>':'';
- document.getElementById('detail').innerHTML='<div class="art">'+art(r)+'</div><div><h3>Nível '+selected.level+' — '+r.name+'</h3><p>'+trackName+'. '+state+'</p>'+extra+'</div><span class="pill2">'+(selected.track==='free'?'FREE':'PASSE')+'</span>';
+ document.getElementById('detail').innerHTML='<div class="art">'+art(r)+'</div><div><h3>Nível '+selected.level+' — '+r.name+'</h3><p>'+describe(r,selected.level,selected.track)+'</p><p><b>'+trackName+'.</b> '+state+'</p>'+extra+'</div><span class="pill2">'+(selected.track==='free'?'FREE':'PASSE')+'</span>';
 }
 const scroller=document.getElementById('trackScroll');
 function scrollToLevel(lv){ const col=scroller.querySelectorAll('.col')[lv-1]; if(col) scroller.scrollTo({left:col.offsetLeft-scroller.clientWidth/2+70,behavior:'smooth'}); }
@@ -175,9 +241,10 @@ document.getElementById('prevBtn').onclick=()=>scroller.scrollBy({left:-620,beha
 document.getElementById('nextBtn').onclick=()=>scroller.scrollBy({left:620,behavior:'smooth'});
 document.getElementById('startBtn').onclick=()=>scrollToLevel(1);
 document.getElementById('endBtn').onclick=()=>scrollToLevel(50);
-document.getElementById('levelRange').addEventListener('input',e=>{currentLevel=+e.target.value;render();});
+document.getElementById('levelRange').addEventListener('input',e=>{currentLevel=+e.target.value;resetClaims();render();});
+document.getElementById('passOwned').addEventListener('change',e=>{passOwned=e.target.checked;render();});
 let drag=null;
-scroller.addEventListener('pointerdown',e=>{drag={x:e.clientX,left:scroller.scrollLeft};scroller.setPointerCapture(e.pointerId);});
+scroller.addEventListener('pointerdown',e=>{if(e.target.closest('.claim-btn'))return;drag={x:e.clientX,left:scroller.scrollLeft};});
 scroller.addEventListener('pointermove',e=>{if(drag)scroller.scrollLeft=drag.left-(e.clientX-drag.x);});
 scroller.addEventListener('pointerup',()=>drag=null);
 const RNG_ITEMS=[['Coroa Real','Cabeça · +XP','../assets/item-cabeca-coroa.webp'],['Óculos Estrela','Rosto · +Brilho','../assets/item-rosto-oculos.webp'],['Cachecol Arcano','Corpo · +Velocidade','../assets/item-corpo-cachecol.webp'],['Lanterna Alada','Flutuante · +Ímã','../assets/item-flutuante-lanterna.webp'],['Halo Violeta','Aura · +Vínculo','../assets/item-aura-halo.webp']];
