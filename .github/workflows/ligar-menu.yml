@@ -1,0 +1,29 @@
+name: Ligar Forja e Passe no menu
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  menu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ligar links e remover esta automacao
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          a = '<a href="#forja" data-tab="forja">Forja</a>'
+          b = '<a href="forja/">Forja</a><a href="passe/">Passe</a>'
+          c = '<a href="#forja">Forja</a><a href="#fusao">Fusão</a>'
+          d = '<a href="forja/">Forja</a><a href="passe/">Passe</a><a href="#fusao">Fusão</a>'
+          assert s.count(a) == 1, s.count(a)
+          assert s.count(c) == 1, s.count(c)
+          p.write_text(s.replace(a, b).replace(c, d), encoding='utf-8')
+          PY
+          rm .github/workflows/ligar-menu.yml
+          git config user.name spectria-game
+          git config user.email spectria-game@users.noreply.github.com
+          git add index.html .github/workflows/ligar-menu.yml
+          git commit -m 'Liga Forja e Passe no menu do site'
+          git push
