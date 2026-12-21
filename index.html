@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spectria — Test Drive</title>
+<meta name="description" content="Test drive jogável de Spectria no navegador.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(1000px 600px at 50% -10%,#3b2d8f,#0b0620 60%);color:#fff;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(920px,100%);text-align:center}h1{font-size:clamp(44px,8vw,84px);letter-spacing:.18em;margin:.1em 0;background:linear-gradient(90deg,#7df9ff,#b388ff,#ff80bf,#ffe57f);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{color:#d8d2ff;font-size:18px}.hud{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px}.hud b{background:#ffffff1c;border:1px solid #ffffff33;padding:10px 16px;border-radius:999px}
+canvas{width:100%;max-width:860px;aspect-ratio:16/9;background:#120a33;border:1px solid #ffffff44;border-radius:20px;box-shadow:0 24px 80px #0009;touch-action:none}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 24px;background:linear-gradient(90deg,#00e5ff,#7c4dff,#ff4081);color:white;cursor:pointer;margin:16px}small{display:block;color:#aaa3d9}
+</style>
+</head>
+<body><main>
+<div>✦ TEST DRIVE ✦</div><h1>SPECTRIA</h1>
+<p>Guie o prisma, colete os fragmentos espectrais e desvie das sombras por 60 segundos.</p>
+<div class="hud"><b>Fragmentos: <span id="score">0</span></b><b>Tempo: <span id="time">60</span>s</b><b id="msg">Use WASD, setas ou toque/arraste</b></div>
+<canvas id="game" width="860" height="484" aria-label="Jogo Spectria"></canvas><br>
+<button id="start">▶ Jogar</button>
+<small>Spectria · protótipo jogável publicado com GitHub Pages</small>
+</main>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d');
+let p,s,g,keys={},playing=false,score=0,timer=60,last=0,spawn=0;
+function reset(){p={x:430,y:242,r:18};s=[];g=[];score=0;timer=60;spawn=0;upd()}
+function upd(){document.getElementById('score').textContent=score;document.getElementById('time').textContent=Math.ceil(timer)}
+function add(){s.push({x:30+Math.random()*800,y:30+Math.random()*424,r:11,h:Math.random()*360});if(Math.random()<.65)g.push({x:Math.random()*860,y:Math.random()<.5?-20:504,r:16,v:45+Math.random()*55})}
+function draw(){x.clearRect(0,0,860,484);for(let i=0;i<70;i++){x.fillStyle='#ffffff55';x.fillRect((i*137)%860,(i*83)%484,2,2)}
+s.forEach(o=>{x.save();x.translate(o.x,o.y);x.rotate(Date.now()/400);x.fillStyle='hsl('+o.h+' 100% 70%)';x.beginPath();x.moveTo(0,-14);x.lineTo(10,10);x.lineTo(-10,10);x.closePath();x.fill();x.restore()});
+g.forEach(o=>{x.fillStyle='#05030f';x.strokeStyle='#ff4081';x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill();x.stroke()});
+x.save();x.translate(p.x,p.y);x.rotate(Date.now()/600);let gr=x.createLinearGradient(-20,-20,20,20);gr.addColorStop(0,'#7df9ff');gr.addColorStop(.5,'#b388ff');gr.addColorStop(1,'#ff80bf');x.fillStyle=gr;x.beginPath();x.moveTo(0,-24);x.lineTo(20,16);x.lineTo(-20,16);x.closePath();x.fill();x.restore()}
+function loop(t){if(!playing)return;let dt=Math.min(.033,(t-last)/1000||0);last=t;timer-=dt;spawn-=dt;if(spawn<0){add();spawn=.75}
+let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+p.x=Math.max(20,Math.min(840,p.x+dx*330*dt));p.y=Math.max(20,Math.min(464,p.y+dy*330*dt));
+g.forEach(o=>{let a=Math.atan2(p.y-o.y,p.x-o.x);o.x+=Math.cos(a)*o.v*dt;o.y+=Math.sin(a)*o.v*dt});
+s=s.filter(o=>{if(Math.hypot(o.x-p.x,o.y-p.y)<32){score++;return false}return true});
+if(g.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<31)||timer<=0){playing=false;document.getElementById('msg').textContent=timer<=0?'Fim! Você coletou '+score+' fragmentos.':'A sombra alcançou o prisma. Pontos: '+score;document.getElementById('start').textContent='↻ Jogar de novo'}
+upd();draw();if(playing)requestAnimationFrame(loop)}
+document.getElementById('start').onclick=()=>{reset();playing=true;last=performance.now();document.getElementById('msg').textContent='Colete os fragmentos!';requestAnimationFrame(loop)};
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
+function move(e){let r=c.getBoundingClientRect(),q=e.touches?e.touches[0]:e;p.x=(q.clientX-r.left)*860/r.width;p.y=(q.clientY-r.top)*484/r.height;if(!playing)draw()}
+c.addEventListener('pointermove',e=>{if(e.buttons)move(e)});c.addEventListener('pointerdown',move);
+reset();for(let i=0;i<8;i++)add();draw();
+</script></body></html>
