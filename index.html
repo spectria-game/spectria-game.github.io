@@ -692,7 +692,7 @@
             <span class="sim-line">Teste simulado · sem dinheiro real</span>
             <h2>PAUSADO</h2>
             <p class="controls-box"><b>Computador:</b> WASD ou setas para andar (o mouse não movimenta) · Shift corre · P ou Esc pausa<br>
-            <b>Celular:</b> arraste o dedo no mapa (joystick touch) · empurre o joystick até o fim para correr<br><b>Tela:</b> o jogo cabe na tela, sem rolagem da página; só a lista do painel lateral rola por dentro. Com o jogo rodando, o toque dentro do mapa só mexe no jogo.<br><b>Painel lateral:</b> o botão “Recolher painel” no canto do mapa (ou a tecla F) esconde a barra da direita para ver o jogo em tela cheia; “Mostrar painel” traz de volta<br><b>Aba da esquerda (disputa):</b> o × no canto da caixinha “Disputa · rivais” (ou a tecla R) fecha o ranking da esquerda; o botão “Disputa »” que fica no mesmo canto mostra de volta<br><b>Outros jogadores (teste):</b> rivais simulados coletam as mesmas pedrinhas, cada um com sua raridade e ímã — o anel tracejado mostra o alcance do ímã de cada um e as linhas tracejadas mostram quem está puxando cada pedrinha. Ímã maior puxa de mais longe e mais forte; na disputa pela mesma pedrinha, vence o puxão mais forte. A quantidade de rivais (0, 4, 8 ou 12) muda na aba “Escolha sua raridade”, onde também fica o ranking da disputa<br><b>Coletores (teste):</b> há um coletor sempre ativo no centro de cada uma das 9 áreas — entregue a qualquer momento, sem esperar o ciclo. No jogo real vale o ciclo de 10 minutos: sem entrega, as pedrinhas ficam para o dono da terra</p>
+            <b>Celular:</b> arraste o dedo no mapa (joystick touch) · a velocidade máxima é igual à das setas no computador<br><b>Tela:</b> o jogo cabe na tela, sem rolagem da página; só a lista do painel lateral rola por dentro. Com o jogo rodando, o toque dentro do mapa só mexe no jogo.<br><b>Painel lateral:</b> o botão “Recolher painel” no canto do mapa (ou a tecla F) esconde a barra da direita para ver o jogo em tela cheia; “Mostrar painel” traz de volta<br><b>Aba da esquerda (disputa):</b> o × no canto da caixinha “Disputa · rivais” (ou a tecla R) fecha o ranking da esquerda; o botão “Disputa »” que fica no mesmo canto mostra de volta<br><b>Outros jogadores (teste):</b> rivais simulados coletam as mesmas pedrinhas, cada um com sua raridade e ímã — o anel tracejado mostra o alcance do ímã de cada um e as linhas tracejadas mostram quem está puxando cada pedrinha. Ímã maior puxa de mais longe e mais forte; na disputa pela mesma pedrinha, vence o puxão mais forte. A quantidade de rivais (0, 4, 8 ou 12) muda na aba “Escolha sua raridade”, onde também fica o ranking da disputa<br><b>Coletores (teste):</b> há um coletor sempre ativo no centro de cada uma das 9 áreas — entregue a qualquer momento, sem esperar o ciclo. No jogo real vale o ciclo de 10 minutos: sem entrega, as pedrinhas ficam para o dono da terra</p>
             <div class="btn-row2">
               <button class="big-btn" id="resumeBtn">Continuar jogando</button>
             </div>
@@ -732,7 +732,7 @@
         <button class="plain-btn" id="soundBtn" aria-pressed="true">Som: ligado</button>
       </div>
 
-      <p class="controls-hint"><span class="hint-desktop">Clique no mapa e use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas p/ andar · <kbd>Shift</kbd> corre · <kbd>P</kbd>/<kbd>Esc</kbd> pausa · entregue ao coletor ◆ dourado</span><span class="hint-touch">Arraste o dedo no mapa p/ andar e correr · entregue ao ◆ dourado</span></p>
+      <p class="controls-hint"><span class="hint-desktop">Clique no mapa e use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas p/ andar · <kbd>Shift</kbd> corre · <kbd>P</kbd>/<kbd>Esc</kbd> pausa · entregue ao coletor ◆ dourado</span><span class="hint-touch">Arraste o dedo no mapa p/ andar · entregue ao ◆ dourado</span></p>
 
     </section>
 
@@ -2550,8 +2550,10 @@ function frame(now){
     }
     var len=Math.hypot(mx,my);
     if(len>1){ mx/=len; my/=len; }
-    var joySprint=joy&&Math.hypot(joy.x-joy.ox,joy.y-joy.oy)>46;
-    var sprinting=keys["shift"]||joySprint;
+    /* Paridade de velocidade: o analógico do celular tem a mesma
+       velocidade máxima das setas/WASD sem Shift no computador.
+       Empurrar o dedo mais longe não ativa corrida automática. */
+    var sprinting=keys["shift"];
     var maxSpeed=308*(1+bonuses().speed)*(sprinting?1.62:1);
     /* smooth acceleration / friction */
     var accel=1900, friction=Math.pow(0.0001,dt);
