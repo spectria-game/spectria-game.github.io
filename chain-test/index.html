@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spectria — teste Ronin Saigon</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif; }
+    body { margin: 0; background: #12091f; color: #f4efff; }
+    main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+    .card { background: #1d1230; border: 1px solid #513477; border-radius: 18px; padding: 18px; margin: 16px 0; box-shadow: 0 12px 36px #0006; }
+    h1 { margin-bottom: 6px; } h2 { margin-top: 0; }
+    .warn { background: #3a2408; border-color: #a86f13; }
+    button { background: #7c3aed; color: white; border: 0; border-radius: 999px; padding: 11px 16px; font-weight: 700; cursor: pointer; margin: 4px 6px 4px 0; }
+    button.secondary { background: #34234f; border: 1px solid #6d4ca3; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    input, textarea { width: 100%; box-sizing: border-box; background: #10081d; color: #fff; border: 1px solid #513477; border-radius: 12px; padding: 11px; margin: 6px 0 12px; }
+    label { font-weight: 700; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #0c0616; border-radius: 12px; padding: 14px; overflow: auto; }
+    a { color: #c4b5fd; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .muted { color: #cbbce8; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Spectria — teste com carteira Ronin</h1>
+  <p class="muted">Fluxo funcional somente na <strong>Ronin Saigon testnet</strong> (chainId 202601). Sem dinheiro real e sem mainnet.</p>
+
+  <section class="card warn">
+    <h2>Segurança</h2>
+    <p>Esta página nunca pede seed phrase, senha ou chave privada. Conecte somente uma carteira de teste. Confira na carteira se a rede é <strong>Saigon</strong> antes de assinar qualquer transação.</p>
+  </section>
+
+  <section class="card">
+    <h2>1. Conectar carteira</h2>
+    <button id="connect">Conectar Ronin Wallet</button>
+    <button id="switch" class="secondary">Trocar/adicionar Saigon</button>
+    <button id="read" class="secondary">Ler estado on-chain</button>
+    <pre id="wallet">Carteira ainda não conectada.</pre>
+  </section>
+
+  <section class="card">
+    <h2>2. Spectrim, itens e configuração efetiva</h2>
+    <div class="grid">
+      <div>
+        <label for="spectrimId">ID do Spectrim</label>
+        <input id="spectrimId" inputmode="numeric" value="2">
+      </div>
+      <div>
+        <label for="itemId">ID do item para equipar</label>
+        <input id="itemId" inputmode="numeric" value="103">
+      </div>
+      <div>
+        <label for="slot">Slot para desequipar (0–4)</label>
+        <input id="slot" inputmode="numeric" value="2">
+      </div>
+    </div>
+    <p class="muted">Slots: 0 cabeça/experiência, 1 rosto/brilho, 2 corpo/velocidade, 3 flutuante/ímã, 4 aura/vínculo. O contrato guarda posse/configuração; o servidor aplica o efeito no jogo.</p>
+    <button id="approve" class="secondary">Aprovar equipamento</button>
+    <button id="equip">Equipar item</button>
+    <button id="unequip" class="secondary">Desequipar slot</button>
+    <pre id="state">Conecte a carteira e clique em “Ler estado on-chain”.</pre>
+  </section>
+
+  <section class="card">
+    <h2>3. Conversão de Spectrites</h2>
+    <p class="muted">Cole o recibo JSON emitido pelo servidor de teste. A carteira envia <code>PebbleConverter.convert</code> na Saigon; o contrato confere assinatura, anti-replay e teto de 2.000 Spectre líquidos por dia.</p>
+    <label for="receipt">Recibo assinado pelo servidor</label>
+    <textarea id="receipt" rows="9" placeholder='{"grossPoints":10,"receiptId":"0x...","expiry":1234567890,"signature":"0x..."}'></textarea>
+    <button id="convert">Converter na Saigon</button>
+    <pre id="conversion">Nenhuma conversão enviada nesta página.</pre>
+  </section>
+
+  <section class="card">
+    <h2>Contratos Saigon</h2>
+    <pre id="contracts"></pre>
+  </section>
+</main>
+
+<script>
+const CHAIN_ID = 202601;
+const CHAIN_ID_HEX = '0x31769';
+const RPC_URL = 'https://saigon-testnet.roninchain.com/rpc';
+const EXPLORER = 'https://saigon-explorer.roninchain.com';
+const CONTRACTS = {
+  SpectreToken: '0x3D6A7E154C9E6D5688348C4AED57d290e6Aa2E51',
+  SpectrimNFT: '0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c',
+  SpectriaItems: '0xa66C2De99F9Aa7a0226180b65955eAbb2163Fb5C',
+  SpectriaEquipment: '0x8CBE39584f17A611602d306DBF4aab3Db3BC9322',
+  PebbleConverter: '0x15268f1cA93D193e27f134CEbBA4795a1EdAE302'
+};
+const SELECTORS = {
+  balanceOf: '0x70a08231',
+  ownerOf: '0x6352211e',
+  traitsOf: '0x5efab6e4',
+  unlockedSlots: '0x35f7c4a0',
+  items: '0xbfb231d2',
+  itemBalanceOf: '0x00fdd58e',
+  getEquipped: '0xf2ae16bb',
+  dailyCap: '0x801c1672',
+  houseWallet: '0x77818f02',
+  serverSigner: '0x31af1908',
+  convertedOnDay: '0xa8f814e6',
+  setApprovalForAll: '0xa22cb465',
+  isApprovedForAll: '0xe985e9c5',
+  equip: '0x28257532',
+  unequip: '0xcdb6dd5c',
+  convert: '0xcefbe0af'
+};
+const RARITIES = ['Comum', 'Incomum', 'Raro', 'Épico', 'Lendário'];
+const RARITY_WORLD = [
+  { speed: 180, magnet: 50 }, { speed: 200, magnet: 70 },
+  { speed: 220, magnet: 100 }, { speed: 245, magnet: 120 },
+  { speed: 270, magnet: 150 }
+];
+const SLOTS = [
+  ['Cabeça', 'experiência'], ['Rosto', 'brilho'], ['Corpo', 'velocidade'],
+  ['Flutuante', 'ímã'], ['Aura', 'vínculo']
+];
+
+let provider = null;
+let account = null;
+const $ = (id) => document.getElementById(id);
+$('contracts').textContent = Object.entries(CONTRACTS)
+  .map(([name, address]) => `${name}: ${address}\n${EXPLORER}/address/${address}`)
+  .join('\n\n');
+
+function getProvider() {
+  return window.ronin?.provider || window.ethereum || null;
+}
+function word(value) { return BigInt(value).toString(16).padStart(64, '0'); }
+function addressWord(address) { return address.toLowerCase().replace(/^0x/, '').padStart(64, '0'); }
+function words(hex) {
+  const body = hex.replace(/^0x/, '');
+  const out = [];
+  for (let i = 0; i < body.length; i += 64) out.push(body.slice(i, i + 64));
+  return out;
+}
+function uint(hexWord) { return BigInt('0x' + hexWord); }
+function addressFromWord(hexWord) { return '0x' + hexWord.slice(24).toLowerCase(); }
+function formatEther(value) {
+  const bigint = BigInt(value);
+  const whole = bigint / 10n ** 18n;
+  const fraction = (bigint % 10n ** 18n).toString().padStart(18, '0').replace(/0+$/, '');
+  return fraction ? `${whole}.${fraction}` : whole.toString();
+}
+function show(id, value) {
+  $(id).textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+}
+async function rpc(method, params = []) {
+  if (provider) return provider.request({ method, params });
+  const response = await fetch(RPC_URL, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method, params })
+  });
+  const payload = await response.json();
+  if (payload.error) throw new Error(payload.error.message || 'RPC error');
+  return payload.result;
+}
+async function call(contract, data) {
+  return rpc('eth_call', [{ to: CONTRACTS[contract], data }, 'latest']);
+}
+async function assertSaigon() {
+  const chainId = Number(BigInt(await rpc('eth_chainId')));
+  if (chainId !== CHAIN_ID) throw new Error(`Rede errada: chainId ${chainId}. Troque para Saigon ${CHAIN_ID}.`);
+  return chainId;
+}
+async function connect() {
+  provider = getProvider();
+  if (!provider) throw new Error('Ronin Wallet não encontrada neste navegador. Instale/abra a extensão e recarregue a página.');
+  const accounts = await provider.request({ method: 'eth_requestAccounts' });
+  account = accounts[0];
+  await switchToSaigon();
+  show('wallet', { account, chainId: await assertSaigon(), network: 'Ronin Saigon testnet', realMoney: false });
+  await readState();
+}
+async function switchToSaigon() {
+  provider = provider || getProvider();
+  if (!provider) throw new Error('Carteira não encontrada.');
+  try {
+    await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_ID_HEX }] });
+  } catch (error) {
+    if (error.code !== 4902) throw error;
+    await provider.request({
+      method: 'wallet_addEthereumChain',
+      params: [{
+        chainId: CHAIN_ID_HEX,
+        chainName: 'Ronin Saigon Testnet',
+        nativeCurrency: { name: 'RON', symbol: 'RON', decimals: 18 },
+        rpcUrls: [RPC_URL],
+        blockExplorerUrls: [EXPLORER]
+      }]
+    });
+  }
+  await assertSaigon();
+}
+async function readState() {
+  provider = provider || getProvider();
+  if (!account && provider) {
+    const accounts = await provider.request({ method: 'eth_accounts' });
+    account = accounts[0] || null;
+  }
+  if (!account) throw new Error('Conecte a carteira primeiro.');
+  await assertSaigon();
+  const spectrimId = $('spectrimId').value.trim();
+  if (!/^\d+$/.test(spectrimId)) throw new Error('ID do Spectrim inválido.');
+  const day = Math.floor(Date.now() / 86400000);
+
+  const [ronHex, spectreHex, nftBalanceHex, ownerHex, traitsHex, unlockedHex, equippedHex,
+    capHex, convertedHex, poolHex, signerHex, houseHex, approvedHex] = await Promise.all([
+    rpc('eth_getBalance', [account, 'latest']),
+    call('SpectreToken', SELECTORS.balanceOf + addressWord(account)),
+    call('SpectrimNFT', SELECTORS.balanceOf + addressWord(account)),
+    call('SpectrimNFT', SELECTORS.ownerOf + word(spectrimId)),
+    call('SpectrimNFT', SELECTORS.traitsOf + word(spectrimId)),
+    call('SpectrimNFT', SELECTORS.unlockedSlots + word(spectrimId)),
+    call('SpectriaEquipment', SELECTORS.getEquipped + word(spectrimId)),
+    call('PebbleConverter', SELECTORS.dailyCap),
+    call('PebbleConverter', SELECTORS.convertedOnDay + addressWord(account) + word(day)),
+    call('SpectreToken', SELECTORS.balanceOf + addressWord(CONTRACTS.PebbleConverter)),
+    call('PebbleConverter', SELECTORS.serverSigner),
+    call('PebbleConverter', SELECTORS.houseWallet),
+    call('SpectriaItems', SELECTORS.isApprovedForAll + addressWord(account) + addressWord(CONTRACTS.SpectriaEquipment))
+  ]);
+
+  const traitWords = words(traitsHex).map(uint);
+  const traits = {
+    rarity: Number(traitWords[0]), speed: Number(traitWords[1]), magnet: Number(traitWords[2]),
+    shine: Number(traitWords[3]), bond: Number(traitWords[4]), xp: Number(traitWords[5])
+  };
+  const equippedIds = words(equippedHex).map(uint);
+  const equipped = [];
+  const bonuses = { experience: 0, shine: 0, speed: 0, magnet: 0, bond: 0 };
+  const statusKeys = ['experience', 'shine', 'speed', 'magnet', 'bond'];
+  for (let slot = 0; slot < 5; slot++) {
+    const itemId = equippedIds[slot];
+    if (itemId === 0n) {
+      equipped.push({ slot, slotLabel: SLOTS[slot][0], status: SLOTS[slot][1], itemId: null });
+      continue;
+    }
+    const infoWords = words(await call('SpectriaItems', SELECTORS.items + word(itemId))).map(uint);
+    const rarity = Number(infoWords[1]);
+    const bonus = (rarity + 1) / 10;
+    bonuses[statusKeys[slot]] += bonus;
+    equipped.push({
+      slot, slotLabel: SLOTS[slot][0], status: SLOTS[slot][1], itemId: itemId.toString(),
+      itemSlot: Number(infoWords[0]), rarity, rarityLabel: RARITIES[rarity], bonus
+    });
+  }
+  const baseWorld = RARITY_WORLD[traits.rarity];
+  const cap = uint(words(capHex)[0]);
+  const converted = uint(words(convertedHex)[0]);
+
+  const result = {
+    network: 'Ronin Saigon testnet', chainId: CHAIN_ID, realMoney: false, account,
+    ronTestBalance: formatEther(BigInt(ronHex)),
+    spectreBalance: formatEther(uint(words(spectreHex)[0])),
+    spectrimBalance: uint(words(nftBalanceHex)[0]).toString(),
+    equipmentApproved: uint(words(approvedHex)[0]) !== 0n,
+    spectrim: {
+      id: spectrimId,
+      owner: addressFromWord(words(ownerHex)[0]),
+      ownedByConnectedWallet: addressFromWord(words(ownerHex)[0]) === account.toLowerCase(),
+      rarityLabel: RARITIES[traits.rarity], traits,
+      unlockedSlots: Number(uint(words(unlockedHex)[0])),
+      equipped
+    },
+    effectiveConfigAppliedByServer: {
+      bonuses,
+      speed: traits.speed + bonuses.speed,
+      magnet: traits.magnet + bonuses.magnet,
+      shine: traits.shine + bonuses.shine,
+      bond: traits.bond + bonuses.bond,
+      experienceMultiplier: 1 + bonuses.experience,
+      worldSpeedMaximum: baseWorld.speed + bonuses.speed * 20,
+      magnetRadius: baseWorld.magnet + bonuses.magnet * 20,
+      sprint: false
+    },
+    converter: {
+      dailyCapPlayerSpectre: formatEther(cap),
+      convertedTodaySpectre: formatEther(converted),
+      remainingTodaySpectre: formatEther(cap > converted ? cap - converted : 0n),
+      poolSpectre: formatEther(uint(words(poolHex)[0])),
+      serverSigner: addressFromWord(words(signerHex)[0]),
+      houseWallet: addressFromWord(words(houseHex)[0])
+    }
+  };
+  show('wallet', { account, chainId: CHAIN_ID, network: 'Ronin Saigon testnet', realMoney: false });
+  show('state', result);
+  return result;
+}
+async function sendTransaction(to, data, outputId) {
+  if (!provider || !account) throw new Error('Conecte a carteira primeiro.');
+  await assertSaigon();
+  const hash = await provider.request({
+    method: 'eth_sendTransaction',
+    params: [{ from: account, to, data, value: '0x0' }]
+  });
+  show(outputId, { transactionHash: hash, explorer: `${EXPLORER}/tx/${hash}`, status: 'enviada; aguarde confirmação e leia o estado novamente' });
+  return hash;
+}
+async function approve() {
+  return sendTransaction(
+    CONTRACTS.SpectriaItems,
+    SELECTORS.setApprovalForAll + addressWord(CONTRACTS.SpectriaEquipment) + word(1),
+    'state'
+  );
+}
+async function equip() {
+  const spectrimId = $('spectrimId').value.trim();
+  const itemId = $('itemId').value.trim();
+  if (!/^\d+$/.test(spectrimId) || !/^\d+$/.test(itemId)) throw new Error('IDs inválidos.');
+  return sendTransaction(CONTRACTS.SpectriaEquipment, SELECTORS.equip + word(spectrimId) + word(itemId), 'state');
+}
+async function unequip() {
+  const spectrimId = $('spectrimId').value.trim();
+  const slot = $('slot').value.trim();
+  if (!/^\d+$/.test(spectrimId) || !/^[0-4]$/.test(slot)) throw new Error('Spectrim ou slot inválido.');
+  return sendTransaction(CONTRACTS.SpectriaEquipment, SELECTORS.unequip + word(spectrimId) + word(slot), 'state');
+}
+async function convert() {
+  const receipt = JSON.parse($('receipt').value);
+  const gross = receipt.grossPoints;
+  const receiptId = receipt.receiptId;
+  const expiry = receipt.expiry;
+  const signature = receipt.signature;
+  if (!Number.isInteger(gross) || gross <= 0) throw new Error('grossPoints inválido.');
+  if (!/^0x[0-9a-fA-F]{64}$/.test(receiptId)) throw new Error('receiptId inválido.');
+  if (!Number.isInteger(expiry) || expiry <= Math.floor(Date.now() / 1000)) throw new Error('Recibo expirado ou expiry inválido.');
+  if (!/^0x[0-9a-fA-F]{130}$/.test(signature)) throw new Error('Assinatura inválida.');
+  if (receipt.player && receipt.player.toLowerCase() !== account.toLowerCase()) {
+    throw new Error('Este recibo foi emitido para outra carteira.');
+  }
+  const signatureBody = signature.slice(2);
+  const paddedSignature = signatureBody.padEnd(Math.ceil(signatureBody.length / 64) * 64, '0');
+  const data = SELECTORS.convert + word(gross) + receiptId.slice(2) + word(expiry) + word(128) + word(65) + paddedSignature;
+  return sendTransaction(CONTRACTS.PebbleConverter, data, 'conversion');
+}
+function bind(id, fn, outputId) {
+  $(id).addEventListener('click', async () => {
+    try { await fn(); } catch (error) { show(outputId, `Erro: ${error.message || error}`); }
+  });
+}
+bind('connect', connect, 'wallet');
+bind('switch', async () => { await switchToSaigon(); show('wallet', { account, chainId: CHAIN_ID, network: 'Ronin Saigon testnet' }); }, 'wallet');
+bind('read', readState, 'state');
+bind('approve', approve, 'state');
+bind('equip', equip, 'state');
+bind('unequip', unequip, 'state');
+bind('convert', convert, 'conversion');
+</script>
+</body>
+</html>
