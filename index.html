@@ -1,46 +1,208 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Spectria — Test Drive</title>
-<meta name="description" content="Test drive jogável de Spectria no navegador.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Spectria — Test Drive jogável no browser</title>
+<meta name="description" content="Spectria Test Drive: protótipo gratuito jogável no browser. Sem carteira, sem venda aberta, sem dinheiro real e sem promessa de lucro.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(1000px 600px at 50% -10%,#3b2d8f,#0b0620 60%);color:#fff;min-height:100vh;display:grid;place-items:center;padding:24px}
-main{width:min(920px,100%);text-align:center}h1{font-size:clamp(44px,8vw,84px);letter-spacing:.18em;margin:.1em 0;background:linear-gradient(90deg,#7df9ff,#b388ff,#ff80bf,#ffe57f);-webkit-background-clip:text;background-clip:text;color:transparent}
-p{color:#d8d2ff;font-size:18px}.hud{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px}.hud b{background:#ffffff1c;border:1px solid #ffffff33;padding:10px 16px;border-radius:999px}
-canvas{width:100%;max-width:860px;aspect-ratio:16/9;background:#120a33;border:1px solid #ffffff44;border-radius:20px;box-shadow:0 24px 80px #0009;touch-action:none}
-button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 24px;background:linear-gradient(90deg,#00e5ff,#7c4dff,#ff4081);color:white;cursor:pointer;margin:16px}small{display:block;color:#aaa3d9}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#120826;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#app{height:100dvh;display:flex;flex-direction:column}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;background:linear-gradient(90deg,#24104d,#3b1470);border-bottom:2px solid #f5c542;flex-wrap:wrap}
+h1{font-size:20px;margin:0;letter-spacing:.12em}h1 span{color:#f5c542}
+.badge{background:#0d5c2e;border:1px solid #39d98a;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700}
+a.btn,button{background:#f5c542;color:#24104d;border:0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;text-decoration:none;font-size:14px}
+button.ghost{background:#2c1660;color:#fff;border:1px solid #7b5cff}
+#hud{display:flex;gap:8px;flex-wrap:wrap;padding:7px 10px;background:#1a0b38;font-size:13px;align-items:center}
+.pill{background:#2c1660;border:1px solid #54359e;border-radius:999px;padding:5px 10px}.pill b{color:#ffe27a}
+select{background:#120826;color:#fff;border:1px solid #7b5cff;border-radius:8px;padding:6px}
+#wrap{position:relative;flex:1;min-height:0;background:#171038}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#mini{position:absolute;top:10px;right:10px;width:128px;height:128px;background:rgba(10,5,30,.78);border:2px solid #7b5cff;border-radius:12px}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(10,5,30,.86);border:1px solid #f5c542;border-radius:12px;padding:8px 14px;font-weight:700;text-align:center;max-width:92%;pointer-events:none}
+#help{position:absolute;left:10px;bottom:10px;background:rgba(10,5,30,.82);border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.45;max-width:340px}
+#joy{position:absolute;right:22px;bottom:22px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35);touch-action:none;display:none}
+#knob{position:absolute;left:39px;top:39px;width:40px;height:40px;border-radius:50%;background:#f5c542}
+@media(pointer:coarse){#joy{display:block}#help{display:none}#mini{width:92px;height:92px}}
+footer{padding:6px 12px;background:#0d0522;font-size:12px;color:#cfc4ff;text-align:center}
 </style>
 </head>
-<body><main>
-<div>✦ TEST DRIVE ✦</div><h1>SPECTRIA</h1>
-<p>Guie o prisma, colete os fragmentos espectrais e desvie das sombras por 60 segundos.</p>
-<div class="hud"><b>Fragmentos: <span id="score">0</span></b><b>Tempo: <span id="time">60</span>s</b><b id="msg">Use WASD, setas ou toque/arraste</b></div>
-<canvas id="game" width="860" height="484" aria-label="Jogo Spectria"></canvas><br>
-<button id="start">▶ Jogar</button>
-<small>Spectria · protótipo jogável publicado com GitHub Pages</small>
-</main>
+<body>
+<div id="app">
+<header>
+  <h1>SPECTRIA <span>TEST DRIVE</span></h1>
+  <span class="badge">GRÁTIS • SEM CARTEIRA • SEM DINHEIRO REAL</span>
+  <span>
+    <a class="btn" href="https://discord.gg/NDQxSJ3UJ" target="_blank" rel="noopener">Discord oficial</a>
+    <button class="ghost" id="pauseBtn" type="button">Pausar</button>
+  </span>
+</header>
+<div id="hud">
+  <label>Raridade do teste
+    <select id="rarity">
+      <option value="0">Comum — vel. 1 • ímã 50</option>
+      <option value="1">Incomum — vel. 2 • ímã 70</option>
+      <option value="2" selected>Raro — vel. 3 • ímã 100</option>
+      <option value="3">Épico — vel. 4 • ímã 120</option>
+      <option value="4">Lendário — vel. 5 • ímã 150</option>
+    </select>
+  </label>
+  <span class="pill">Pedrinhas: <b id="count">0</b></span>
+  <span class="pill">Pontos na mochila: <b id="bag">0</b></span>
+  <span class="pill">Spectre de teste: <b id="spectre">0</b> / 2.000 hoje</span>
+  <span class="pill">Casa 10%: <b id="house">0</b></span>
+  <span class="pill">Ciclo do coletor: <b id="cycle">10:00</b></span>
+  <button id="deliver" type="button">Entregar no coletor</button>
+</div>
+<div id="wrap">
+  <canvas id="game" tabindex="0" aria-label="Spectria Test Drive jogável"></canvas>
+  <canvas id="mini" width="256" height="256" aria-hidden="true"></canvas>
+  <div id="msg">Colete pedrinhas e entregue no coletor dourado. WASD/setas andam, Shift corre.</div>
+  <div id="help"><b>Como jogar:</b> WASD ou setas para andar • Shift para correr • P/Esc pausa.<br>
+  Baishu ×1 • Zijing ×2 • Feicui ×5 • Hongbao ×10 • Zuanshi ×25.<br>
+  Na entrega: <b>90% jogador / 10% casa</b>, teto de teste de 2.000 Spectre/dia.</div>
+  <div id="joy"><div id="knob"></div></div>
+</div>
+<footer>Protótipo público de teste no browser. Nenhuma venda aberta, nenhum mint, nenhuma promessa de lucro. Contratos apenas na testnet Saigon.</footer>
+</div>
 <script>
-const c=document.getElementById('game'),x=c.getContext('2d');
-let p,s,g,keys={},playing=false,score=0,timer=60,last=0,spawn=0;
-function reset(){p={x:430,y:242,r:18};s=[];g=[];score=0;timer=60;spawn=0;upd()}
-function upd(){document.getElementById('score').textContent=score;document.getElementById('time').textContent=Math.ceil(timer)}
-function add(){s.push({x:30+Math.random()*800,y:30+Math.random()*424,r:11,h:Math.random()*360});if(Math.random()<.65)g.push({x:Math.random()*860,y:Math.random()<.5?-20:504,r:16,v:45+Math.random()*55})}
-function draw(){x.clearRect(0,0,860,484);for(let i=0;i<70;i++){x.fillStyle='#ffffff55';x.fillRect((i*137)%860,(i*83)%484,2,2)}
-s.forEach(o=>{x.save();x.translate(o.x,o.y);x.rotate(Date.now()/400);x.fillStyle='hsl('+o.h+' 100% 70%)';x.beginPath();x.moveTo(0,-14);x.lineTo(10,10);x.lineTo(-10,10);x.closePath();x.fill();x.restore()});
-g.forEach(o=>{x.fillStyle='#05030f';x.strokeStyle='#ff4081';x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill();x.stroke()});
-x.save();x.translate(p.x,p.y);x.rotate(Date.now()/600);let gr=x.createLinearGradient(-20,-20,20,20);gr.addColorStop(0,'#7df9ff');gr.addColorStop(.5,'#b388ff');gr.addColorStop(1,'#ff80bf');x.fillStyle=gr;x.beginPath();x.moveTo(0,-24);x.lineTo(20,16);x.lineTo(-20,16);x.closePath();x.fill();x.restore()}
-function loop(t){if(!playing)return;let dt=Math.min(.033,(t-last)/1000||0);last=t;timer-=dt;spawn-=dt;if(spawn<0){add();spawn=.75}
-let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
-p.x=Math.max(20,Math.min(840,p.x+dx*330*dt));p.y=Math.max(20,Math.min(464,p.y+dy*330*dt));
-g.forEach(o=>{let a=Math.atan2(p.y-o.y,p.x-o.x);o.x+=Math.cos(a)*o.v*dt;o.y+=Math.sin(a)*o.v*dt});
-s=s.filter(o=>{if(Math.hypot(o.x-p.x,o.y-p.y)<32){score++;return false}return true});
-if(g.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<31)||timer<=0){playing=false;document.getElementById('msg').textContent=timer<=0?'Fim! Você coletou '+score+' fragmentos.':'A sombra alcançou o prisma. Pontos: '+score;document.getElementById('start').textContent='↻ Jogar de novo'}
-upd();draw();if(playing)requestAnimationFrame(loop)}
-document.getElementById('start').onclick=()=>{reset();playing=true;last=performance.now();document.getElementById('msg').textContent='Colete os fragmentos!';requestAnimationFrame(loop)};
-addEventListener('keydown',e=>{keys[e.key]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
-function move(e){let r=c.getBoundingClientRect(),q=e.touches?e.touches[0]:e;p.x=(q.clientX-r.left)*860/r.width;p.y=(q.clientY-r.top)*484/r.height;if(!playing)draw()}
-c.addEventListener('pointermove',e=>{if(e.buttons)move(e)});c.addEventListener('pointerdown',move);
-reset();for(let i=0;i<8;i++)add();draw();
-</script></body></html>
+'use strict';
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const mini=document.getElementById('mini'),mctx=mini.getContext('2d');
+const $=id=>document.getElementById(id);
+const WORLD=43200, VIEW=1400;
+const RAR=[
+ {name:'Comum',speed:1,magnet:50,color:'#e8e8f2',aura:'rgba(232,232,242,.35)'},
+ {name:'Incomum',speed:2,magnet:70,color:'#39d98a',aura:'rgba(57,217,138,.38)'},
+ {name:'Raro',speed:3,magnet:100,color:'#3fa9ff',aura:'rgba(63,169,255,.42)'},
+ {name:'Épico',speed:4,magnet:120,color:'#b45cff',aura:'rgba(180,92,255,.45)'},
+ {name:'Lendário',speed:5,magnet:150,color:'#ff8a1e',aura:'rgba(255,138,30,.5)'}];
+const PEB=[
+ {name:'Baishu',value:1,color:'#f4f4ff',w:.70,r:9},
+ {name:'Zijing',value:2,color:'#39d98a',w:.18,r:11},
+ {name:'Feicui',value:5,color:'#3fa9ff',w:.08,r:13},
+ {name:'Hongbao',value:10,color:'#b45cff',w:.03,r:16},
+ {name:'Zuanshi',value:25,color:'#ff8a1e',w:.01,r:20}];
+let W=0,H=0,paused=false,last=performance.now(),cycleEnd=Date.now()+600000;
+let player={x:WORLD/2,y:WORLD/2,vx:0,vy:0,rarity:2,count:0,bag:0,spectre:0,house:0,face:1};
+let keys={},joy={x:0,y:0,active:false};
+const collectors=[];
+for(let gy=0;gy<3;gy++)for(let gx=0;gx<3;gx++)collectors.push({x:(gx+.5)*WORLD/3,y:(gy+.5)*WORLD/3});
+let pebbles=[];
+function randPebble(near){
+  let roll=Math.random(),acc=0,k=0;
+  for(let i=0;i<PEB.length;i++){acc+=PEB[i].w;if(roll<=acc){k=i;break}}
+  const base=near?player:{x:WORLD/2,y:WORLD/2};
+  const a=Math.random()*Math.PI*2,d=near?500+Math.random()*2600:Math.random()*9000;
+  return{x:clamp(base.x+Math.cos(a)*d,80,WORLD-80),y:clamp(base.y+Math.sin(a)*d,80,WORLD-80),k,vx:0,vy:0,taken:false};
+}
+for(let i=0;i<420;i++)pebbles.push(randPebble(i>80));
+const rivals=Array.from({length:4},(_,i)=>({x:WORLD/2+(i-1.5)*700,y:WORLD/2+((i%2)?650:-650),rarity:i%5,name:['Luna','Kai','Mimi','Rex'][i],score:0,tx:0,ty:0}));
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function resize(){const r=cv.parentElement.getBoundingClientRect();W=cv.width=Math.max(320,r.width);H=cv.height=Math.max(320,r.height)}
+addEventListener('resize',resize);resize();cv.focus();
+function msg(t){$('msg').textContent=t}
+function hud(){$('count').textContent=player.count;$('bag').textContent=player.bag;$('spectre').textContent=Math.floor(player.spectre);$('house').textContent=Math.floor(player.house);
+ const s=Math.max(0,Math.ceil((cycleEnd-Date.now())/1000));$('cycle').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+$('rarity').addEventListener('change',e=>{player.rarity=+e.target.value;msg(RAR[player.rarity].name+': velocidade '+RAR[player.rarity].speed+' e ímã '+RAR[player.rarity].magnet+'.');cv.focus()});
+function togglePause(){paused=!paused;$('pauseBtn').textContent=paused?'Continuar':'Pausar';msg(paused?'Pausado.':'Valendo! Colete e entregue no coletor dourado.')}
+$('pauseBtn').onclick=togglePause;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='p'||e.key==='Escape')togglePause()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+cv.addEventListener('pointerdown',()=>cv.focus());
+function nearestCollector(){let best=collectors[0],bd=1e18;for(const c of collectors){const d=(c.x-player.x)**2+(c.y-player.y)**2;if(d<bd){bd=d;best=c}}return{c:best,d:Math.sqrt(bd)}}
+function deliver(){
+ const{c,d}=nearestCollector();
+ if(d>520){msg('Chegue perto de um coletor dourado para entregar. Distância: '+Math.round(d/10)+' m.');return}
+ if(player.bag<=0){msg('Mochila vazia. Colete pedrinhas primeiro.');return}
+ const room=Math.max(0,2000-player.spectre),gain=Math.min(player.bag*.9,room),house=gain/9;
+ player.spectre+=gain;player.house+=house;player.bag=0;player.count=0;
+ msg(room<=0?'Teto de teste de 2.000 Spectre/dia atingido. Acima disso, investigação anti-bot.':'Entrega feita: +'+Math.floor(gain)+' Spectre de teste para você e '+Math.floor(house)+' para a casa (90/10).');
+ hud();
+}
+$('deliver').onclick=deliver;
+// touch joystick
+const joyEl=$('joy'),knob=$('knob');
+function joyMove(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const m=Math.hypot(dx,dy),max=42;if(m>max){dx*=max/m;dy*=max/m}joy.x=dx/max;joy.y=dy/max;knob.style.left=(39+dx)+'px';knob.style.top=(39+dy)+'px'}
+joyEl.addEventListener('pointerdown',e=>{joy.active=true;joyEl.setPointerCapture(e.pointerId);joyMove(e)});
+joyEl.addEventListener('pointermove',e=>{if(joy.active)joyMove(e)});
+const joyEnd=()=>{joy.active=false;joy.x=joy.y=0;knob.style.left='39px';knob.style.top='39px'};
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+
+function update(dt){
+ if(paused)return;
+ if(Date.now()>cycleEnd){cycleEnd=Date.now()+600000;msg('Novo ciclo do coletor de 10 minutos. No teste, suas pedrinhas não somem.')}
+ let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+ let dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
+ const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+ const run=(keys.shift||Math.hypot(joy.x,joy.y)>.92)?1.65:1;
+ const sp=(150+RAR[player.rarity].speed*42)*run;
+ player.x=clamp(player.x+dx*sp*dt,40,WORLD-40);player.y=clamp(player.y+dy*sp*dt,40,WORLD-40);
+ if(dx)player.face=dx>0?1:-1;
+ const magnet=RAR[player.rarity].magnet*3.2;
+ for(const p of pebbles){
+   if(p.taken)continue;
+   const ddx=player.x-p.x,ddy=player.y-p.y,d=Math.hypot(ddx,ddy);
+   if(d<magnet&&d>1){const pull=(1-d/magnet)*620*dt;p.x+=ddx/d*pull;p.y+=ddy/d*pull}
+   if(d<42){p.taken=true;player.count++;player.bag+=PEB[p.k].value;Object.assign(p,randPebble(true));hud()}
+ }
+ for(const r of rivals){
+   let best=null,bd=1e18;
+   for(const p of pebbles){if(p.taken)continue;const d=(p.x-r.x)**2+(p.y-r.y)**2;if(d<bd){bd=d;best=p}}
+   if(best){const d=Math.sqrt(bd)||1,sp2=120+RAR[r.rarity].speed*34;r.x+=(best.x-r.x)/d*sp2*dt;r.y+=(best.y-r.y)/d*sp2*dt;
+     if(d<38){r.score+=PEB[best.k].value;Object.assign(best,randPebble(true))}}
+ }
+ hud();
+}
+function drawGhost(x,y,scale,color,aura,face,label){
+ ctx.save();ctx.translate(x,y);ctx.scale(face*scale,scale);
+ ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,46,0,7);ctx.fill();
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,-8,30,Math.PI,0);ctx.lineTo(30,28);
+ for(let i=0;i<5;i++)ctx.lineTo(18-i*12,18+((i%2)*10));ctx.lineTo(-30,28);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#24104d';ctx.beginPath();ctx.arc(-11,-10,4.5,0,7);ctx.arc(11,-10,4.5,0,7);ctx.fill();
+ ctx.strokeStyle='#24104d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,2,8,.15*Math.PI,.85*Math.PI);ctx.stroke();
+ ctx.restore();
+ if(label){ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(label,x,y-58*scale)}
+}
+function draw(){
+ const scale=Math.min(W,H)/VIEW,camX=player.x-W/(2*scale),camY=player.y-H/(2*scale);
+ const sx=x=>(x-camX)*scale,sy=y=>(y-camY)*scale;
+ ctx.fillStyle='#1d1247';ctx.fillRect(0,0,W,H);
+ // land parcels 6x6 + 9 areas
+ ctx.strokeStyle='rgba(123,92,255,.28)';ctx.lineWidth=1;
+ const step=WORLD/6;
+ for(let i=0;i<=6;i++){ctx.beginPath();ctx.moveTo(sx(i*step),0);ctx.lineTo(sx(i*step),H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,sy(i*step));ctx.lineTo(W,sy(i*step));ctx.stroke()}
+ ctx.strokeStyle='rgba(245,197,66,.35)';ctx.lineWidth=2;
+ for(let i=0;i<=3;i++){ctx.beginPath();ctx.moveTo(sx(i*WORLD/3),0);ctx.lineTo(sx(i*WORLD/3),H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,sy(i*WORLD/3));ctx.lineTo(W,sy(i*WORLD/3));ctx.stroke()}
+ for(const c of collectors){const x=sx(c.x),y=sy(c.y);if(x<-90||y<-90||x>W+90||y>H+90)continue;
+   ctx.fillStyle='rgba(245,197,66,.18)';ctx.beginPath();ctx.arc(x,y,74*scale+18,0,7);ctx.fill();
+   ctx.fillStyle='#f5c542';ctx.beginPath();ctx.arc(x,y,34,0,7);ctx.fill();
+   ctx.fillStyle='#24104d';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText('⬢',x,y+8);
+   ctx.fillStyle='#ffe27a';ctx.font='bold 12px system-ui';ctx.fillText('COLETOR',x,y+52)}
+ for(const p of pebbles){if(p.taken)continue;const x=sx(p.x),y=sy(p.y);if(x<-30||y<-30||x>W+30||y>H+30)continue;
+   const r=PEB[p.k].r;ctx.fillStyle=PEB[p.k].color;ctx.shadowColor=PEB[p.k].color;ctx.shadowBlur=p.k===4?18:6;
+   ctx.save();ctx.translate(x,y);ctx.rotate(.78);ctx.fillRect(-r/1.4,-r/1.4,r*1.42,r*1.42);ctx.restore();ctx.shadowBlur=0}
+ // magnet ring
+ ctx.strokeStyle=RAR[player.rarity].aura;ctx.lineWidth=2;ctx.setLineDash([8,8]);
+ ctx.beginPath();ctx.arc(W/2,H/2,RAR[player.rarity].magnet*3.2*scale,0,7);ctx.stroke();ctx.setLineDash([]);
+ for(const r of rivals){const x=sx(r.x),y=sy(r.y);if(x>-80&&y>-80&&x<W+80&&y<H+80)drawGhost(x,y,.78,RAR[r.rarity].color,RAR[r.rarity].aura,1,r.name+' • '+r.score)}
+ drawGhost(W/2,H/2,1,RAR[player.rarity].color,RAR[player.rarity].aura,player.face,'Você • '+RAR[player.rarity].name);
+ // arrow to nearest collector when far
+ const{c,d}=nearestCollector();
+ if(d>520){const a=Math.atan2(c.y-player.y,c.x-player.x),x=W/2+Math.cos(a)*92,y=H/2+Math.sin(a)*92;
+   ctx.fillStyle='#f5c542';ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-10,-9);ctx.lineTo(-10,9);ctx.closePath();ctx.fill();ctx.restore();
+   ctx.fillStyle='#ffe27a';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(Math.round(d/10)+' m',x,y-16)}
+ // minimap
+ mctx.clearRect(0,0,256,256);mctx.fillStyle='#170b38';mctx.fillRect(0,0,256,256);
+ mctx.strokeStyle='rgba(245,197,66,.5)';for(let i=0;i<=3;i++){mctx.beginPath();mctx.moveTo(i*256/3,0);mctx.lineTo(i*256/3,256);mctx.stroke();mctx.beginPath();mctx.moveTo(0,i*256/3);mctx.lineTo(256,i*256/3);mctx.stroke()}
+ mctx.fillStyle='#f5c542';for(const c of collectors){mctx.beginPath();mctx.arc(c.x/WORLD*256,c.y/WORLD*256,5,0,7);mctx.fill()}
+ mctx.fillStyle='#fff';mctx.strokeStyle='#f5c542';mctx.lineWidth=3;mctx.beginPath();mctx.arc(player.x/WORLD*256,player.y/WORLD*256,7,0,7);mctx.fill();mctx.stroke();
+ if(paused){ctx.fillStyle='rgba(10,5,30,.55)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillText('PAUSADO',W/2,H/2)}
+}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
+hud();requestAnimationFrame(loop);
+// tiny self-test hook for automated checks (no wallet, no network)
+window.__SPECTRIA_TEST__={player,pebbles,collectors,deliver,RAR,PEB,version:'test-drive-1'};
+</script>
+</body>
+</html>
