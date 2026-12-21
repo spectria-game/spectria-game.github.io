@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spectria — Passe de Temporada</title>
+<meta name="description" content="Passe de Temporada do Spectria: 50 níveis, trilha gratuita e trilha paga, recompensas principalmente estéticas, título exclusivo e pacote RNG no nível 50.">
+<link rel="icon" href="../assets/spectria-icone-oficial.jpg">
+<style>
+  :root{
+    --bg:#120626; --bg2:#1b0b3d; --card:rgba(43,22,92,.62); --card2:rgba(24,10,54,.82);
+    --line:rgba(196,181,253,.28); --text:#f5f1ff; --muted:#cfc3f5; --lav:#c4b5fd;
+    --violet:#8b5cf6; --purple:#6d28d9; --gold:#fbbf24; --gold2:#f59e0b; --cyan:#67e8f9; --pink:#f0abfc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:
+    radial-gradient(1100px 520px at 85% -5%,rgba(139,92,246,.38),transparent 60%),
+    radial-gradient(900px 500px at -10% 22%,rgba(109,40,217,.30),transparent 60%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 45%,#0d041f 100%);
+    color:var(--text);line-height:1.55;overflow-x:hidden}
+  img{max-width:100%;display:block}
+  .wrap{width:min(1160px,92%);margin:0 auto}
+  /* topo */
+  header.top{position:sticky;top:0;z-index:20;background:rgba(13,4,31,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .top-in{display:flex;align-items:center;gap:14px;padding:10px 0}
+  .top-in .icon{width:44px;height:44px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}
+  .top-in .word{height:34px;width:auto}
+  .top nav{margin-left:auto;display:flex;gap:22px;font-size:.95rem}
+  .top nav a{color:var(--muted);text-decoration:none}
+  .top nav a:hover{color:#fff}
+  .badge-soon{margin-left:18px;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1b0b3d;background:linear-gradient(90deg,var(--gold),#fde68a);padding:6px 12px;border-radius:999px;white-space:nowrap}
+  /* hero */
+  .hero{position:relative;padding:64px 0 54px;isolation:isolate}
+  .hero-bg{position:absolute;inset:0;z-index:-2}
+  .hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 38%}
+  .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(18,6,38,.62),rgba(18,6,38,.78) 55%,var(--bg) 100%)}
+  .hero-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:36px;align-items:center}
+  .hero .wordmark{width:min(520px,88%);filter:drop-shadow(0 6px 22px rgba(139,92,246,.55))}
+  .kicker{margin-top:20px;font-size:.85rem;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan)}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.5rem,6vw,4.4rem);line-height:1.04;margin:10px 0 14px;
+     background:linear-gradient(180deg,#fff 8%,#e9d5ff 45%,#a78bfa 78%,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent;
+     filter:drop-shadow(0 3px 14px rgba(124,58,237,.45))}
+  .swoosh{height:5px;width:min(430px,80%);border-radius:99px;background:linear-gradient(90deg,transparent,var(--violet),var(--pink),transparent);margin:4px 0 18px}
+  .hero p.lead{font-size:1.14rem;color:#ece5ff;max-width:36rem}
+  .pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .pill{border:1px solid var(--line);background:rgba(24,10,54,.66);color:var(--muted);padding:7px 14px;border-radius:999px;font-size:.9rem}
+  .pill b{color:#fff}
+  .price-card{background:linear-gradient(165deg,rgba(76,29,149,.88),rgba(24,10,54,.94));border:1px solid rgba(251,191,36,.45);
+    border-radius:22px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.04) inset}
+  .price-card .ghost{width:104px;height:104px;border-radius:20px;object-fit:cover;margin:0 auto 14px;border:1px solid var(--line)}
+  .price-card h2{font-family:Georgia,serif;text-align:center;font-size:1.5rem}
+  .price{text-align:center;margin:12px 0 2px}
+  .price .approx{color:var(--muted);font-size:.95rem}
+  .price .value{font-size:2.7rem;font-weight:900;background:linear-gradient(180deg,#fff7d6,var(--gold) 60%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .price .per{color:var(--muted)}
+  .price-card ul{list-style:none;margin:16px 0 20px;display:grid;gap:9px;color:#ece5ff;font-size:.97rem}
+  .price-card li::before{content:"✦ ";color:var(--gold)}
+  .btn{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:15px 18px;font-size:1.02rem;font-weight:800;
+    color:#2a1503;background:linear-gradient(90deg,#fde68a,var(--gold),var(--gold2));cursor:not-allowed;opacity:.92}
+  .btn-note{text-align:center;color:var(--muted);font-size:.86rem;margin-top:10px}
+  /* seções */
+  section{padding:54px 0 8px}
+  .sec-kicker{font-size:.8rem;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:var(--cyan)}
+  h2.sec{font-family:Georgia,serif;font-size:clamp(1.8rem,4vw,2.6rem);margin:8px 0 10px;
+    background:linear-gradient(180deg,#fff,#d8b4fe 60%,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sec-sub{color:var(--muted);max-width:46rem;margin-bottom:28px}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .step .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;
+    background:linear-gradient(145deg,var(--violet),var(--purple));box-shadow:0 0 18px rgba(139,92,246,.55);margin-bottom:14px}
+  .step h3{margin-bottom:8px;font-size:1.08rem}
+  .step p{color:var(--muted);font-size:.96rem}
+  /* trilha */
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+  .legend span{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.9rem;color:var(--muted);background:rgba(24,10,54,.6)}
+  .dot-free{color:var(--cyan);font-weight:900}.dot-paid{color:var(--gold);font-weight:900}
+  .blocks{display:grid;gap:16px}
+  .block{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:22px 24px}
+  .block-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:14px}
+  .block-head h3{font-family:Georgia,serif;font-size:1.35rem}
+  .block-head .range{color:var(--lav);font-weight:700}
+  .track{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-bottom:18px}
+  .lvl{position:relative;text-align:center;padding:10px 2px 8px;border-radius:12px;border:1px solid rgba(196,181,253,.22);
+    background:linear-gradient(180deg,rgba(103,232,249,.14),rgba(103,232,249,.03) 52%,rgba(251,191,36,.16) 53%,rgba(251,191,36,.04));
+    font-weight:800;font-size:.95rem}
+  .lvl small{display:block;font-size:.62rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .lvl.milestone{border-color:rgba(251,191,36,.75);box-shadow:0 0 16px rgba(251,191,36,.28)}
+  .lvl.milestone::after{content:"★";position:absolute;top:-11px;right:-4px;color:var(--gold);font-size:1rem;text-shadow:0 0 8px rgba(251,191,36,.8)}
+  .lvl.final{background:linear-gradient(160deg,rgba(251,191,36,.4),rgba(139,92,246,.45));border-color:var(--gold);font-size:1.1rem}
+  .block-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .col{border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+  .col.free{background:rgba(8,47,73,.35)} .col.paid{background:rgba(69,26,3,.32);border-color:rgba(251,191,36,.35)}
+  .col h4{margin-bottom:8px;font-size:.95rem;letter-spacing:.04em;text-transform:uppercase}
+  .col.free h4{color:var(--cyan)} .col.paid h4{color:var(--gold)}
+  .col p{color:#e7defc;font-size:.96rem}
+  /* marcos */
+  .milestones{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .mile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center}
+  .mile.top{border-color:rgba(251,191,36,.7);background:linear-gradient(170deg,rgba(120,53,15,.55),rgba(43,22,92,.75))}
+  .mile .lv{font-family:Georgia,serif;font-size:2rem;font-weight:700}
+  .mile .lv small{display:block;font-family:inherit;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--lav)}
+  .mile .row{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:.92rem;color:var(--muted)}
+  .mile .row b{color:#fff}
+  .mile .item{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);color:#ece5ff;font-size:.93rem}
+  .total-note{margin-top:18px;background:rgba(24,10,54,.7);border:1px solid var(--line);border-radius:16px;padding:18px 22px;color:var(--muted)}
+  .total-note b{color:#fff}
+  /* prêmio final + chances */
+  .final-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:stretch}
+  .final-img{border-radius:22px;overflow:hidden;border:1px solid var(--line);min-height:320px}
+  .final-img img{width:100%;height:100%;object-fit:cover}
+  .final-card{background:linear-gradient(165deg,rgba(76,29,149,.8),rgba(24,10,54,.94));border:1px solid rgba(251,191,36,.45);border-radius:22px;padding:28px}
+  .final-card h3{font-family:Georgia,serif;font-size:1.7rem;margin-bottom:12px}
+  .final-card p{color:#ece5ff;margin-bottom:14px}
+  .final-card ul{list-style:none;display:grid;gap:10px;margin-bottom:6px}
+  .final-card li::before{content:"✦ ";color:var(--gold)}
+  .chances{margin-top:22px;background:var(--card2);border:1px solid var(--line);border-radius:22px;padding:26px}
+  .chances h3{font-family:Georgia,serif;font-size:1.45rem;margin-bottom:6px}
+  .chances .sub{color:var(--muted);margin-bottom:20px}
+  .chance{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:14px;margin-bottom:13px}
+  .chance .name{font-weight:700}
+  .bar{height:18px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px}
+  .chance .pct{text-align:right;font-weight:900;font-size:1.05rem}
+  .c-comum{background:linear-gradient(90deg,#94a3b8,#cbd5e1)} .c-incomum{background:linear-gradient(90deg,#22c55e,#86efac)}
+  .c-raro{background:linear-gradient(90deg,#2563eb,#67e8f9)} .c-epico{background:linear-gradient(90deg,#7c3aed,#e879f9)}
+  .c-lendario{background:linear-gradient(90deg,#f59e0b,#fde68a)}
+  .chance-note{color:var(--muted);font-size:.94rem;border-top:1px dashed var(--line);padding-top:16px;margin-top:6px}
+  .chance-note b{color:#fff}
+  /* avisos */
+  .notices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .notice{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .notice h3{margin-bottom:8px;font-size:1.05rem}
+  .notice p{color:var(--muted);font-size:.95rem}
+  .cta{margin:56px 0 10px;text-align:center;background:linear-gradient(165deg,rgba(76,29,149,.75),rgba(24,10,54,.92));
+    border:1px solid var(--line);border-radius:24px;padding:40px 26px}
+  .cta img{width:min(380px,80%);margin:0 auto 8px}
+  .cta h2{font-family:Georgia,serif;font-size:clamp(1.7rem,4vw,2.4rem);margin-bottom:10px}
+  .cta p{color:var(--muted);max-width:38rem;margin:0 auto 24px}
+  .cta .btn{width:min(420px,100%);margin:0 auto}
+  footer{padding:34px 0 44px;color:var(--muted);font-size:.9rem;text-align:center}
+  footer .fine{max-width:52rem;margin:0 auto}
+  @media (max-width:960px){
+    .hero-grid,.final-grid{grid-template-columns:1fr}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .milestones{grid-template-columns:repeat(2,1fr)}
+    .notices{grid-template-columns:1fr}
+    .top nav{display:none}
+  }
+  @media (max-width:640px){
+    .steps,.block-cols{grid-template-columns:1fr}
+    .track{grid-template-columns:repeat(5,1fr)}
+    .chance{grid-template-columns:92px 1fr 54px}
+    .hero{padding-top:42px}
+    .badge-soon{display:none}
+  }
+body{font-size:19px} .card p,.sub{font-size:1.05rem} @media(max-width:640px){body{font-size:18px} .g5{grid-template-columns:1fr} .slot .item-img{width:150px;height:150px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <img class="icon" src="../assets/spectria-icone-oficial.jpg" alt="Fantasminha do Spectria segurando uma Spectrite roxa">
+    <img class="word" src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
+    <nav>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#trilha">Trilha 1–50</a>
+      <a href="#marcos">Marcos</a>
+      <a href="#premio-final">Prêmio final</a>
+      <a href="#avisos">Avisos</a>
+    </nav>
+    <span class="badge-soon">Em breve</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-bg"><img src="../assets/spectria-cinco-spectrim.jpg" alt="Cinco Spectrim de cores diferentes segurando Spectrites"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
+      <p class="kicker">Temporada · 50 níveis · duas trilhas</p>
+      <h1>Passe de Temporada</h1>
+      <div class="swoosh"></div>
+      <p class="lead">Jogue, complete missões e colete Spectrites para subir de nível. Todo mundo avança na
+        <b>trilha gratuita</b>; quem tiver o passe desbloqueia também a <b>trilha paga</b>, com uma recompensa
+        melhor em cada um dos 50 níveis — principalmente itens estéticos para o seu Spectrim brilhar.</p>
+      <div class="pills">
+        <span class="pill"><b>50</b> níveis</span>
+        <span class="pill">Temporada de <b>cerca de 30 dias</b></span>
+        <span class="pill"><b>Ilimitado</b> — sem limite de assinantes</span>
+        <span class="pill">Só <b>fora do jogo, no site</b></span>
+        <span class="pill"><b>Retroativo</b> ao comprar</span>
+      </div>
+    </div>
+    <aside class="price-card" aria-label="Resumo do passe">
+      <img class="ghost" src="../assets/spectria-icone-oficial.jpg" alt="Fantasminha do Spectria">
+      <h2>Passe da Temporada</h2>
+      <p class="price"><span class="approx">cerca de</span><br><span class="value">10 USDT</span><br><span class="per">por temporada · valor de referência</span></p>
+      <ul>
+        <li>50 recompensas na trilha paga, uma por nível</li>
+        <li>Retroativo: recebe os níveis já alcançados</li>
+        <li>Principalmente cosméticos, auras, rastros e títulos</li>
+        <li>Nível 50: título exclusivo + pacote RNG de equipamento</li>
+        <li>Sem limite de assinantes</li>
+      </ul>
+      <button class="btn" type="button" disabled>Em breve / aguardando aprovação</button>
+      <p class="btn-note">Prévia visual. Nenhuma compra real está aberta nesta página.</p>
+    </aside>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="como-funciona">
+    <p class="sec-kicker">Como funciona</p>
+    <h2 class="sec">Suba jogando, resgate nas duas trilhas</h2>
+    <p class="sec-sub">O passe acompanha a temporada inteira. Você não precisa comprar no primeiro dia:
+      o progresso conta desde o começo e, ao desbloquear a trilha paga, as recompensas dos níveis já
+      alcançados são liberadas retroativamente.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Jogue e ganhe XP do passe</h3>
+        <p>Missões diárias e semanais, além da coleta e entrega de Spectrites, dão o XP que faz o passe subir.</p></div>
+      <div class="step"><div class="n">2</div><h3>Avance na trilha gratuita</h3>
+        <p>Todo jogador sobe e recebe uma recompensa em cada nível, sem pagar nada.</p></div>
+      <div class="step"><div class="n">3</div><h3>Desbloqueie a trilha paga</h3>
+        <p>O passe fica fora do jogo, no site. Ao comprar, a trilha paga abre e paga retroativamente os níveis já alcançados.</p></div>
+      <div class="step"><div class="n">4</div><h3>Brilhe sem pay-to-win forte</h3>
+        <p>As recompensas pagas são principalmente estéticas: cosméticos de slot, aura, rastro, emote, moldura e título.</p></div>
+    </div>
+  </section>
+
+  <section id="trilha">
+    <p class="sec-kicker">A trilha completa</p>
+    <h2 class="sec">Níveis 1 a 50, bloco a bloco</h2>
+    <p class="sec-sub">Cada nível entrega uma recompensa na trilha gratuita e uma recompensa melhor na trilha paga.
+      Os níveis com estrela são os marcos de Spectre, a cada 10 níveis.</p>
+    <div class="legend">
+      <span><span class="dot-free">●</span> Trilha gratuita — para todo jogador</span>
+      <span><span class="dot-paid">●</span> Trilha paga — com o passe, retroativa</span>
+      <span>★ Marco de Spectre</span>
+    </div>
+    <div class="blocks" id="blocks"></div>
+  </section>
+
+  <section id="marcos">
+    <p class="sec-kicker">Marcos de Spectre</p>
+    <h2 class="sec">Spectre nos níveis 10, 20, 30, 40 e 50</h2>
+    <p class="sec-sub">A cada 10 níveis, as duas trilhas entregam um valor baixo de Spectre, a moeda do jogo,
+      sempre dentro do orçamento fechado da temporada e do teto de emissão.</p>
+    <div class="milestones">
+      <div class="mile"><div class="lv"><small>Nível</small>10</div>
+        <div class="row"><span>Grátis</span><b>5 Spectre</b></div>
+        <div class="row"><span>Pago</span><b>20 Spectre</b></div>
+        <p class="item">+ cosmético de slot da temporada</p></div>
+      <div class="mile"><div class="lv"><small>Nível</small>20</div>
+        <div class="row"><span>Grátis</span><b>5 Spectre</b></div>
+        <div class="row"><span>Pago</span><b>20 Spectre</b></div>
+        <p class="item">+ aura visual temática</p></div>
+      <div class="mile"><div class="lv"><small>Nível</small>30</div>
+        <div class="row"><span>Grátis</span><b>10 Spectre</b></div>
+        <div class="row"><span>Pago</span><b>30 Spectre</b></div>
+        <p class="item">+ rastro / efeito de movimento</p></div>
+      <div class="mile"><div class="lv"><small>Nível</small>40</div>
+        <div class="row"><span>Grátis</span><b>10 Spectre</b></div>
+        <div class="row"><span>Pago</span><b>30 Spectre</b></div>
+        <p class="item">+ cosmético épico visual</p></div>
+      <div class="mile top"><div class="lv"><small>Nível</small>50</div>
+        <div class="row"><span>Grátis</span><b>20 Spectre</b></div>
+        <div class="row"><span>Pago</span><b>50 Spectre</b></div>
+        <p class="item">+ título exclusivo e pacote RNG de equipamento</p></div>
+    </div>
+    <p class="total-note">Completando os 50 níveis, a trilha gratuita soma <b>50 Spectre</b> nos marcos e a trilha paga soma
+      <b>150 Spectre</b>. Quem tem o passe recebe as duas: <b>200 Spectre</b> no total de planejamento, sempre dentro do teto de emissão.
+      Se o teto apertar, ajusta-se a temporada seguinte — nunca se emite além do teto.</p>
+  </section>
+
+  <section id="premio-final">
+    <p class="sec-kicker">Prêmio final</p>
+    <h2 class="sec">Nível 50: título exclusivo + pacote RNG</h2>
+    <p class="sec-sub">O topo da trilha paga guarda as duas recompensas mais especiais da temporada.</p>
+    <div class="final-grid">
+      <div class="final-img"><img src="../assets/spectria-hero-site-atual.jpg" alt="Mundo do Spectria com fantasminhas caçadores de Spectrites e o logo atual do site"></div>
+      <div class="final-card">
+        <h3>O que espera no nível 50</h3>
+        <ul>
+          <li><b>Título exclusivo da temporada</b> — só quem completa a trilha paga recebe, e ele é intransferível.</li>
+          <li><b>Pacote RNG de equipamento</b> — um equipamento sorteado pelas chances públicas abaixo.</li>
+          <li>Depois de aberto, o equipamento é <b>negociável</b> pelo valor que o mercado pagar.</li>
+          <li>Na trilha gratuita, o nível 50 entrega o título gratuito da temporada e um cosmético final simples.</li>
+        </ul>
+        <p>O passe vale pelo conjunto: 50 recompensas, cosméticos, título, missões e a chance do RNG.
+          Ele não é vendido como investimento e não promete recuperar o valor pago.</p>
+      </div>
+    </div>
+
+    <div class="chances">
+      <h3>Chances do pacote RNG de equipamento</h3>
+      <p class="sub">Chances públicas, mostradas antes de qualquer compra. São as mesmas do pacote RNG de equipamentos do Spectria.</p>
+      <div class="chance"><span class="name">Comum</span><div class="bar"><i class="c-comum" style="width:60%"></i></div><span class="pct">60%</span></div>
+      <div class="chance"><span class="name">Incomum</span><div class="bar"><i class="c-incomum" style="width:25%"></i></div><span class="pct">25%</span></div>
+      <div class="chance"><span class="name">Raro</span><div class="bar"><i class="c-raro" style="width:10%"></i></div><span class="pct">10%</span></div>
+      <div class="chance"><span class="name">Épico</span><div class="bar"><i class="c-epico" style="width:4%"></i></div><span class="pct">4%</span></div>
+      <div class="chance"><span class="name">Lendário</span><div class="bar"><i class="c-lendario" style="width:1%"></i></div><span class="pct">1%</span></div>
+      <p class="chance-note">Na maioria das vezes sai um item <b>comum</b>. O equipamento pode valer pouco ou muito no mercado,
+        que pode pagar menos ou mais do que qualquer referência. <b>Não há promessa de lucro nem retorno garantido.</b></p>
+    </div>
+  </section>
+
+  <section id="avisos">
+    <p class="sec-kicker">Antes de decidir</p>
+    <h2 class="sec">Avisos importantes</h2>
+    <p class="sec-sub">Transparência faz parte do Spectria: o que o passe é, e o que ele não é.</p>
+    <div class="notices">
+      <div class="notice"><h3>Só fora do jogo, no site</h3>
+        <p>O passe não é vendido dentro do jogo. Quando estiver disponível, ele ficará no site oficial do Spectria — e esta página é apenas uma prévia visual, sem compra real.</p></div>
+      <div class="notice"><h3>Ilimitado e retroativo</h3>
+        <p>Não há limite de assinantes: quanto mais jogadores, melhor. E quem compra no meio da temporada recebe retroativamente as recompensas dos níveis já alcançados.</p></div>
+      <div class="notice"><h3>Principalmente estético</h3>
+        <p>Cosméticos de slot, aura, rastro, emote, moldura e título são o coração do passe. Não é pay-to-win forte e não promete vantagem decisiva no jogo.</p></div>
+      <div class="notice"><h3>Sem promessa de lucro</h3>
+        <p>O passe é diversão, coleção e título. O pacote RNG final é um bônus com chances públicas: o item pode valer pouco, e não existe retorno garantido sobre os cerca de 10 USDT de referência.</p></div>
+      <div class="notice"><h3>Spectre dentro do teto</h3>
+        <p>Os valores de Spectre dos marcos são de planejamento e saem de um orçamento fechado da temporada, dentro do teto de emissão. Ajustes, se necessários, valem para temporadas seguintes.</p></div>
+      <div class="notice"><h3>Título intransferível</h3>
+        <p>O título exclusivo do nível 50 fica na conta de quem completou a trilha paga e não pode ser vendido ou transferido. Já o equipamento do pacote RNG é negociável depois de aberto.</p></div>
+    </div>
+
+    <div class="cta">
+      <img src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
+      <h2>Pronto para a temporada?</h2>
+      <p>O Passe de Temporada ainda está em preparação. Quando for aprovado e liberado no site,
+        esta página passa a mostrar a compra de verdade — por enquanto, é só a prévia.</p>
+      <button class="btn" type="button" disabled>Em breve / aguardando aprovação</button>
+      <p class="btn-note">Sem compra real nesta prévia.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="fine">Spectria — Passe de Temporada (prévia visual, sem venda). Preço de cerca de 10 USDT por temporada é valor de
+      referência de planejamento e pode mudar antes do lançamento. Recompensas, valores de Spectre e chances do pacote RNG
+      seguem o planejamento aprovado e serão confirmados na página oficial de venda. Nada aqui é promessa de lucro ou retorno.</p>
+  </div>
+</footer>
+
+<script>
+  var blocks = [
+    {from:1,to:10,title:"O começo da jornada",
+     free:"Alterna entre poucas Spectrites, fragmento cosmético, emote ou moldura simples, pequeno crédito de Spectre limitado e missão bônus.",
+     paid:"Alterna entre mais Spectrites dentro do teto, cosmético da temporada, aura visual simples, crédito de Spectre maior e fragmento de equipamento cosmético."},
+    {from:11,to:20,title:"Pegando o ritmo",
+     free:"Spectrites ocasionais, adesivo ou emote, fragmento de aura, título comum e crédito pequeno de Spectre.",
+     paid:"Cosmético completo de slot, aura temática, título incomum, crédito médio de Spectre e chance de material de Forja comum ou incomum."},
+    {from:21,to:30,title:"Brilho raro",
+     free:"Fragmento cosmético raro, Spectrites raras dentro do teto, moldura, emote animado simples e crédito pequeno de Spectre.",
+     paid:"Item cosmético raro visual, efeito de rastro, título raro, crédito médio de Spectre e material de Forja raro limitado."},
+    {from:31,to:40,title:"Rumo ao épico",
+     free:"Título simples da temporada, fragmento cosmético épico, Spectrites muito limitadas, aura simples e crédito pequeno de Spectre.",
+     paid:"Aura épica visual, cosmético épico visual, título épico, crédito maior de Spectre e desconto pequeno de Forja por tempo limitado."},
+    {from:41,to:49,title:"A reta final",
+     free:"Fragmentos finais, emote ou moldura exclusiva gratuita, crédito pequeno de Spectre, Spectrites limitadas e prévia do título.",
+     paid:"Cosméticos exclusivos da temporada, efeito de nascimento visual, título quase final, crédito maior de Spectre e material de Forja limitado."},
+    {from:50,to:50,title:"O topo da temporada",
+     free:"Título gratuito da temporada e cosmético final simples — mais o marco de 20 Spectre.",
+     paid:"Título exclusivo pago da temporada, intransferível, mais o pacote RNG de equipamento negociável — e o marco de 50 Spectre."}
+  ];
+  var html = "";
+  blocks.forEach(function(b){
+    html += '<article class="block"><div class="block-head"><h3>' + b.title + '</h3>' +
+      '<span class="range">Níveis ' + b.from + (b.to > b.from ? '–' + b.to : '') + '</span></div><div class="track">';
+    for (var lv = b.from; lv <= b.to; lv++){
+      var cls = "lvl" + (lv % 10 === 0 ? " milestone" : "") + (lv === 50 ? " final" : "");
+      html += '<div class="' + cls + '">' + lv + '<small>grátis + pago</small></div>';
+    }
+    if (b.from === 50){
+      for (var i = 0; i < 9; i++){ html += '<div class="lvl" aria-hidden="true" style="opacity:.25">✦<small>marco final</small></div>'; }
+    }
+    html += '</div><div class="block-cols">' +
+      '<div class="col free"><h4>● Trilha gratuita</h4><p>' + b.free + '</p></div>' +
+      '<div class="col paid"><h4>● Trilha paga</h4><p>' + b.paid + '</p></div>' +
+      '</div></article>';
+  });
+  document.getElementById("blocks").innerHTML = html;
+</script>
+</body>
+</html>
