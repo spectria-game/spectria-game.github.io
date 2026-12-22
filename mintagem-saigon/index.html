@@ -169,12 +169,13 @@ function mostrarSpectrim(r,buyHash,hatchHash){
   const [nome,cor]=RAR[r.rarity]||RAR[0];
   const box=$("revela"); box.style.setProperty("--rc",cor); box.classList.add("mostrar");
   $("rar").textContent=nome; $("rar").style.background=cor;
-  $("specNome").textContent="Spectrim #"+r.spectrimId;
+  const nomeProprio=SpectrimVisual.nameFor(r.spectrimId);
+  $("specNome").textContent=nomeProprio+" · Spectrim #"+r.spectrimId;
   const visualInput={chainId:CHAIN_ID,contract:SPECTRIM_CONTRACT_ADDRESS,tokenId:r.spectrimId,
     rarity:r.rarity,speed:r.speed,magnet:r.magnet,shine:r.shine};
   const visual=SpectrimVisual.drawPortrait($("specImg"),visualInput);
-  $("specImg").setAttribute("aria-label","Spectrim #"+r.spectrimId+" "+nome+", "+visual.paletteName+", padrão "+visual.pattern+", "+visual.crest);
-  $("specDesc").innerHTML="Imagem única do token <b>#"+r.spectrimId+"</b> · "+visual.paletteName+" · "+visual.pattern+
+  $("specImg").setAttribute("aria-label",nomeProprio+", Spectrim #"+r.spectrimId+" "+nome+", tipo "+visual.typeName+", "+visual.paletteName+", padrão "+visual.pattern+", "+visual.crest);
+  $("specDesc").innerHTML="<b>"+nomeProprio+"</b> · Spectrim <b>#"+r.spectrimId+"</b> · Tipo: "+visual.typeName+" · "+visual.paletteName+" · "+visual.pattern+
     " · "+visual.eyes+" · "+visual.crest+"<br>Contrato "+SPECTRIM_CONTRACT_ADDRESS+
     "<br>Assinatura visual "+visual.fingerprint;
   $("aVel").textContent=r.speed; $("aIma").textContent=r.magnet; $("aBri").textContent=r.shine;
@@ -186,7 +187,7 @@ function mostrarSpectrim(r,buyHash,hatchHash){
     '<a href="'+$("specImg").toDataURL("image/png")+'" download="spectrim-'+r.spectrimId+'.png">Baixar imagem única</a> · '+
     '<a href="'+metadataUrl+'" download="spectrim-'+r.spectrimId+'-metadados.json">Baixar metadados</a>';
   box.scrollIntoView({behavior:"smooth"});
-  setStatus("Pronto! <b>Spectrim #"+r.spectrimId+" "+nome+"</b> foi enviado para a sua carteira Saigon.");
+  setStatus("Pronto! <b>"+nomeProprio+" · Spectrim #"+r.spectrimId+" "+nome+"</b> foi enviado para a sua carteira Saigon.");
 }
 async function comprarOvo(){
   if(busy) return;
