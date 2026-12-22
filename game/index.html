@@ -3239,8 +3239,7 @@ function onlineConnect(){
       if(m.passXpGained!=null){
         passTxt="<br>🎫 Passe: <b>+"+m.passXpGained+" XP</b>"+
           (m.passLeveledUp?(" — <b>subiu para o nível "+m.passLevelAfter+"!</b>"):(" · nível "+m.passLevelAfter))+
-          (online.pass?(" ("+online.pass.xpIntoLevel+"/"+online.pass.xpPerLevel+" XP)"):"")+
-          ;
+          (online.pass?(" ("+online.pass.xpIntoLevel+"/"+online.pass.xpPerLevel+" XP)"):"");
       }
       showNotice(m.passLeveledUp?"🎫 PASSE NÍVEL "+m.passLevelAfter+"!":"ENTREGA FEITA!",
         "Você entregou <b>"+m.deliveredPoints+" de saldo interno</b> ao coletor."+passTxt+"<br>"+
@@ -3509,13 +3508,12 @@ function ownedSpectrims(wallet){
     return chain.then(function(){ return ids; });
   });
 }
-$("walletBtn").onclick=function(){
-  var btn=$("walletBtn"); btn.disabled=true; btn.textContent="Abrindo carteira…";
-  SpectriaFlow.connect().then(function(account){
-    online.wallet=account;
-    btn.textContent="Carteira conectada";
-    return ownedSpectrims(account);
-  }).then(function(ids){
+function useWalletAccount(account){
+  if(!account||online.wallet===account) return Promise.resolve();
+  var btn=$("walletBtn");
+  online.wallet=account;
+  btn.disabled=true; btn.textContent="Carteira conectada";
+  return ownedSpectrims(account).then(function(ids){
     var sel=$("spectrimSelect");
     if(ids&&ids.length){
       sel.hidden=false; sel.innerHTML="";
@@ -3537,7 +3535,19 @@ $("walletBtn").onclick=function(){
     btn.disabled=false; btn.textContent="Conectar carteira Saigon";
     toast(e&&e.message?e.message:"Não foi possível conectar a carteira.");
   });
+}
+$("walletBtn").onclick=function(){
+  var btn=$("walletBtn"); btn.disabled=true; btn.textContent="Abrindo carteira…";
+  SpectriaFlow.connect().then(useWalletAccount).catch(function(e){
+    btn.disabled=false; btn.textContent="Conectar carteira Saigon";
+    toast(e&&e.message?e.message:"Não foi possível conectar a carteira.");
+  });
 };
+/* Carteira pedida ao entrar no site (assets/wallet-nfts.js): a conta
+   conectada la ja entra no jogo com o Spectrim dela, sem conectar de novo. */
+window.addEventListener("spectria:wallet",function(e){
+  if(e.detail&&e.detail.account) useWalletAccount(e.detail.account);
+});
 onlineConnect();
 
 
@@ -3555,5 +3565,6 @@ setTimeout(function(){ toast("Bem-vindo a Spectria! Outros jogadores já estão 
 requestAnimationFrame(frame);
 })();
 </script>
+<script src="../assets/wallet-nfts.js"></script>
 </body>
 </html>
