@@ -164,7 +164,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <div class="pass-shell">
 <div class="pass-head">
 <div class="season"><img src="../assets/spectria-icone-oficial.jpg" alt=""><div><b>Temporada 1 — O Despertar</b><span>50 níveis · recompensas principalmente estéticas</span></div></div>
-<div class="progress-box"><div class="progress-label"><span id="levelLabel">Nível 21</span><span id="xpLabel">68 / 120 XP</span></div><div class="progress"><i id="progressBar"></i></div></div>
+<div class="progress-box"><div class="progress-label"><span id="levelLabel">Nível 21</span><span id="xpLabel">simulação · conecte a carteira</span></div><div class="progress"><i id="progressBar"></i></div></div>
 </div>
 <div class="controls">
 <button type="button" id="prevBtn">← Anterior</button><button type="button" id="nextBtn">Próximo →</button>
@@ -183,25 +183,24 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 
 <section><p class="kicker">Como funciona</p><h2>Suba jogando, resgate nas duas trilhas</h2><p class="sub">O progresso conta desde o primeiro dia da temporada. Quem compra o passe depois recebe retroativamente as recompensas pagas dos níveis já alcançados.</p>
 <div class="grid3">
-<div class="card"><h3>1. Jogue e ganhe XP</h3><p>Missões e a coleta e entrega de Spectrites fazem o passe subir de nível.</p></div>
+<div class="card"><h3>1. Entregue Spectrites</h3><p>O passe sobe pela <b>quantidade de Spectrites entregues</b> no coletor: cada Spectrite entregue vale <b>1 XP</b>, qualquer que seja o tipo. Sem missão diária e sem XP por login.</p></div>
 <div class="card"><h3>2. Resgate o free</h3><p>Todo jogador recebe a recompensa de cima em cada nível, sem pagar nada.</p></div>
 <div class="card"><h3>3. Desbloqueie o passe</h3><p>A recompensa de baixo abre em todos os níveis já alcançados e segue até o nível 50.</p></div>
 </div></section>
 
-<section id="xp"><p class="kicker">Regras de XP</p><h2>O que faz a barra de XP subir</h2>
-<p class="sub">Cada nível pede <b>120 XP</b>, do nível 1 ao 50, sem curva escondida. Para sair do nível 1 e chegar ao 50 são 49 subidas × 120 = <b>5.880 XP</b>. Jogando de forma normal, a meta é fechar o passe em cerca de 30 dias: missões diárias (75 XP) + jogar, coletar e entregar (cerca de 60 XP) + missões semanais divididas pelos dias (cerca de 70 XP por dia) = <b>cerca de 205 XP por dia</b>, ou seja, 5.880 ÷ 205 ≈ <b>29 dias</b>. Quem joga mais avança mais rápido, mas os tetos diários impedem virar uma corrida de grind infinito.</p>
-<div class="xp-wrap"><table class="xp-table"><thead><tr><th>Atividade</th><th>XP</th><th>Teto e regra</th></tr></thead><tbody>
-<tr><td><b>Jogar de verdade</b><br>Tempo ativo no mapa, se movimentando e participando da partida. Ficar parado não conta.</td><td><b>2 XP por minuto</b> ativo</td><td>Máximo de <b>60 XP por dia</b> nesta fonte (30 minutos ativos).</td></tr>
-<tr><td><b>Coletar Spectrites</b><br>Cada Spectrite coletado no mapa soma para o passe.</td><td><b>1 XP a cada 10</b> Spectrites coletados</td><td>Máximo de <b>40 XP por dia</b> nesta fonte (400 Spectrites).</td></tr>
-<tr><td><b>Entregar Spectrites</b><br>Levar a coleta até o ponto de entrega e confirmar a entrega no servidor.</td><td><b>5 XP por entrega</b> confirmada</td><td>Máximo de <b>50 XP por dia</b> nesta fonte (10 entregas).</td></tr>
-<tr><td><b>Missões diárias</b><br>Três missões curtas por dia, por exemplo coletar uma quantidade, entregar uma vez e jogar uma partida completa.</td><td><b>25 XP por missão</b><br>3 missões = 75 XP/dia</td><td>Renovam todo dia no horário do servidor. Missão não feita não acumula para o dia seguinte.</td></tr>
-<tr><td><b>Missões semanais</b><br>Cinco missões maiores por semana, por exemplo entregar em dias diferentes, participar de evento e completar missões diárias.</td><td><b>100 XP por missão</b><br>5 missões = 500 XP/semana</td><td>Valem pela semana inteira, para quem só consegue jogar no fim de semana não ficar para trás.</td></tr>
-<tr><td><b>Eventos</b><br>Eventos do mapa e eventos da comunidade anunciados no site e no Discord.</td><td><b>50 a 150 XP</b> por evento, conforme a duração</td><td>O XP de cada evento é anunciado antes. Evento repetido no mesmo dia dá metade do XP na segunda vez.</td></tr>
+<section id="xp"><p class="kicker">Regras de XP</p><h2>O passe sobe entregando Spectrites</h2>
+<p class="sub">Sem missão diária e sem XP por login: <b>só a quantidade de Spectrites entregues no coletor faz o passe subir</b>. Cada Spectrite entregue vale <b>1 XP</b> — Baishu, Zijing, Feicui, Hongbao e Zuanshi valem o mesmo 1 XP no passe; o valor maior da Spectrite rara continua valendo para saldo e conversão, mas não acelera o passe. Cada nível pede <b>120 XP</b>, do nível 1 ao 50, sem curva escondida: são 49 subidas × 120 = <b>5.880 Spectrites entregues</b> para fechar o passe. No ritmo regular do jogo, cerca de 120 Spectrites por hora, é <b>um nível por hora</b>: jogando 2 horas por dia, cerca de 240 por dia, fecha em cerca de <b>25 dias</b>, dentro da temporada de cerca de 30 dias. Quem joga mais avança mais rápido, até o teto diário.</p>
+<div class="xp-wrap"><table class="xp-table"><thead><tr><th>Spectrite entregue</th><th>XP do passe</th><th>Regra</th></tr></thead><tbody>
+<tr><td><b>Baishu</b></td><td><b>1 XP</b> por Spectrite</td><td rowspan="5">O XP entra na hora da entrega confirmada pelo servidor. Coletar sem entregar não dá XP: tem que levar até o coletor e entregar. Teto de <b>360 XP por dia</b> (no máximo 3 níveis por dia); entregue acima do teto continua valendo saldo e conversão, só não dá mais XP naquele dia.</td></tr>
+<tr><td><b>Zijing</b></td><td><b>1 XP</b> por Spectrite</td></tr>
+<tr><td><b>Feicui</b></td><td><b>1 XP</b> por Spectrite</td></tr>
+<tr><td><b>Hongbao</b></td><td><b>1 XP</b> por Spectrite</td></tr>
+<tr><td><b>Zuanshi</b></td><td><b>1 XP</b> por Spectrite</td></tr>
 </tbody></table></div>
 <div class="grid3" style="margin-top:16px">
-<div class="card"><h3>Sem pay-to-win</h3><p>Comprar o passe, mintar item, gastar Spectre na Forja ou ter mais Spectrims <b>não dá XP</b>. A trilha gratuita e a trilha do passe sobem com o mesmo XP, jogando.</p></div>
-<div class="card"><h3>Tetos anti-grind</h3><p>Jogar, coletar e entregar têm teto diário por fonte. Depois do teto, você continua jogando e coletando normalmente, só não ganha mais XP daquela fonte naquele dia.</p></div>
-<div class="card"><h3>Validação no servidor</h3><p>Coleta, entrega e missão só contam quando o servidor confirma. Tempo parado, repetir a mesma entrega sem jogar e automação não geram XP.</p></div>
+<div class="card"><h3>Sem pay-to-win</h3><p>Comprar o passe, mintar item, gastar Spectre na Forja ou ter mais Spectrims <b>não dá XP</b>. A trilha gratuita e a trilha do passe sobem com o mesmo XP, entregando Spectrites.</p></div>
+<div class="card"><h3>Teto anti-grind</h3><p>Máximo de <b>360 XP por dia</b> (3 níveis). Depois do teto você continua jogando, coletando e entregando normalmente — o saldo e a conversão seguem valendo, só o XP do passe espera o dia seguinte.</p></div>
+<div class="card"><h3>Validação no servidor</h3><p>Só conta a entrega que o servidor confirma no coletor. Ficar parado, só logar ou só coletar sem entregar não gera XP.</p></div>
 </div></section>
 
 <section><p class="kicker">Marcos e prêmio final</p><h2>Nível 50: título exclusivo + ovo</h2>
@@ -219,8 +218,8 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 const FREE=[{"name": "10 Spectrites Baishu", "icon": "gem"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "Emote: Olá!", "icon": "emote"}, {"name": "Moldura Névoa", "icon": "frame"}, {"name": "5 Fragmentos de Aura", "icon": "aura"}, {"name": "15 Spectrites Baishu", "icon": "gem"}, {"name": "Adesivo Spectrim", "icon": "sticker"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "5 Spectre", "icon": "coin"}, {"name": "Emote: Brilho", "icon": "emote"}, {"name": "20 Spectrites Baishu", "icon": "gem"}, {"name": "Moldura Lago", "icon": "frame"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Título: Explorador", "icon": "title"}, {"name": "Adesivo Estrela", "icon": "sticker"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Emote: Dança", "icon": "emote"}, {"name": "5 Spectre", "icon": "coin"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "25 Spectrites Zijing", "icon": "gem"}, {"name": "Moldura Cristal", "icon": "frame"}, {"name": "Emote Animado", "icon": "emote"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Adesivo Lua", "icon": "sticker"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Título: Caçador", "icon": "title"}, {"name": "10 Spectre", "icon": "coin"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "30 Spectrites Zijing", "icon": "gem"}, {"name": "Aura Névoa Simples", "icon": "aura"}, {"name": "Moldura Aurora", "icon": "frame"}, {"name": "Emote: Vitória", "icon": "emote"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "Adesivo Coroa", "icon": "sticker"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Título: Guardião", "icon": "title"}, {"name": "10 Spectre", "icon": "coin"}, {"name": "Fragmento Final", "icon": "fragment"}, {"name": "Emote Exclusivo", "icon": "emote"}, {"name": "Moldura da Temporada", "icon": "frame"}, {"name": "35 Spectrites Feicui", "icon": "gem"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Adesivo Comum", "icon": "sticker"}, {"name": "Prévia do Título", "icon": "title"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Fragmento Final", "icon": "fragment"}, {"name": "Título Grátis + 20 Spectre", "icon": "coin"}], PAID=[{"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "30 Spectrites Zijing", "icon": "gem"}, {"name": "Aura Violeta", "icon": "aura"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Fragmento de Equipamento", "icon": "fragment"}, {"name": "Emote Premium", "icon": "emote"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Moldura Dourada", "icon": "frame"}, {"name": "40 Spectrites Zijing", "icon": "gem"}, {"name": "20 Spectre + Cosmético", "icon": "coin"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Aura Temática", "icon": "aura"}, {"name": "Título: Nobre", "icon": "title"}, {"name": "Material de Forja", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Rastro de Brilho", "icon": "trail"}, {"name": "50 Spectrites Feicui", "icon": "gem"}, {"name": "Emote Premium", "icon": "emote"}, {"name": "Moldura Cristal Dourada", "icon": "frame"}, {"name": "20 Spectre + Aura", "icon": "coin"}, {"name": "Cosmético Comum", "icon": "fragment"}, {"name": "Rastro Cristal", "icon": "trail"}, {"name": "Título: Caçador", "icon": "title"}, {"name": "Material de Forja Comum", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "60 Spectrites Feicui", "icon": "gem"}, {"name": "Aura Comum", "icon": "aura"}, {"name": "Emote Animado Premium", "icon": "emote"}, {"name": "Desconto da Forja", "icon": "forge"}, {"name": "30 Spectre + Rastro", "icon": "coin"}, {"name": "Aura Comum", "icon": "aura"}, {"name": "Cosmético Comum", "icon": "fragment"}, {"name": "Título: Veterano", "icon": "title"}, {"name": "Material de Forja Comum", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "75 Spectrites Hongbao", "icon": "gem"}, {"name": "Efeito de Nascimento", "icon": "trail"}, {"name": "Moldura Épica", "icon": "frame"}, {"name": "Desconto da Forja", "icon": "forge"}, {"name": "30 Spectre + Cosmético Comum", "icon": "coin"}, {"name": "Cosmético Exclusivo", "icon": "fragment"}, {"name": "Aura Exclusiva", "icon": "aura"}, {"name": "Título: Quase Eterno", "icon": "title"}, {"name": "Material de Forja Limitado", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "100 Spectrites Hongbao", "icon": "gem"}, {"name": "Efeito Premium", "icon": "trail"}, {"name": "Moldura Final Dourada", "icon": "frame"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "Título Exclusivo + Ovo + 50 Spectre", "icon": "ovo"}];
 const IMGS={'item-cabeca':'../assets/item-cabeca-coroa.webp','item-rosto':'../assets/item-rosto-oculos.webp','item-corpo':'../assets/item-corpo-cachecol.webp','item-flutuante':'../assets/item-flutuante-lanterna.webp','item-aura':'../assets/item-aura-halo.webp','ovo':'../assets/spectria-ovo-oficial.webp'};
 const SYM={coin:'S',gem:'✦',aura:'◎',title:'♛',emote:'☺',frame:'▣',quest:'★',forge:'⚒',trail:'≋',sticker:'✿',fragment:'◆','item-rng':'◆'};
-let currentLevel=21, selected={level:21,track:'paid'}, passOwned=false, claimedSet=new Set(), walletSynced=false;
-window.SpectriaPassUI={setWalletState:function(state){passOwned=!!(state&&state.activePassId);walletSynced=!!(state&&state.account);claimedSet=new Set((state&&state.claimed)||[]);const box=document.getElementById('passOwned');if(box)box.checked=passOwned;render();},markClaimed:function(level,track){claimedSet.add(level+':'+track);render();}};
+let currentLevel=21, selected={level:21,track:'paid'}, passOwned=false, claimedSet=new Set(), walletSynced=false, realProgress=null;
+window.SpectriaPassUI={setWalletState:function(state){passOwned=!!(state&&state.activePassId);walletSynced=!!(state&&state.account);claimedSet=new Set((state&&state.claimed)||[]);const box=document.getElementById('passOwned');if(box)box.checked=passOwned;if(walletSynced&&!realProgress){currentLevel=1;}render();},setProgress:function(pass){if(!pass)return;realProgress=pass;currentLevel=Math.max(1,Math.min(50,pass.level||1));render();},markClaimed:function(level,track){claimedSet.add(level+':'+track);render();}};
 function art(r){ if(IMGS[r.icon]) return '<img src="'+IMGS[r.icon]+'" alt="">';
  const cls=r.icon==='coin'?'symbol coin':r.icon==='gem'?'symbol gem':'symbol';
  return '<div class="'+cls+'"><span>'+(SYM[r.icon]||'✦')+'</span></div>'; }
@@ -273,8 +272,16 @@ function render(){
  }
  document.getElementById('track').innerHTML=h;
  document.getElementById('levelLabel').textContent='Nível '+currentLevel;
- document.getElementById('xpLabel').textContent=(currentLevel===50?'120 / 120 XP':'68 / 120 XP');
- document.getElementById('progressBar').style.width=(currentLevel===50?100:57)+'%';
+ if(realProgress){
+   document.getElementById('xpLabel').textContent=realProgress.xpIntoLevel+' / '+realProgress.xpPerLevel+' XP · '+realProgress.xp+' de '+realProgress.totalXp+' entregues';
+   document.getElementById('progressBar').style.width=Math.round(100*realProgress.xpIntoLevel/realProgress.xpPerLevel)+'%';
+ }else if(walletSynced){
+   document.getElementById('xpLabel').textContent='buscando seu progresso no servidor…';
+   document.getElementById('progressBar').style.width='0%';
+ }else{
+   document.getElementById('xpLabel').textContent='simulação · conecte a carteira para ver seu nível real';
+   document.getElementById('progressBar').style.width='57%';
+ }
  document.getElementById('levelRange').value=currentLevel;
  document.querySelectorAll('.reward').forEach(el=>{
    const open=()=>{selected={level:+el.dataset.level,track:el.dataset.track};render();};
@@ -300,7 +307,7 @@ document.getElementById('prevBtn').onclick=()=>scroller.scrollBy({left:-620,beha
 document.getElementById('nextBtn').onclick=()=>scroller.scrollBy({left:620,behavior:'smooth'});
 document.getElementById('startBtn').onclick=()=>scrollToLevel(1);
 document.getElementById('endBtn').onclick=()=>scrollToLevel(50);
-document.getElementById('levelRange').addEventListener('input',e=>{currentLevel=+e.target.value;render();});
+document.getElementById('levelRange').addEventListener('input',e=>{if(realProgress||walletSynced)return;currentLevel=+e.target.value;render();});
 let drag=null;
 scroller.addEventListener('pointerdown',e=>{if(e.target.closest('.claim-btn'))return;drag={x:e.clientX,left:scroller.scrollLeft};});
 scroller.addEventListener('pointermove',e=>{if(drag)scroller.scrollLeft=drag.left-(e.clientX-drag.x);});
@@ -589,6 +596,13 @@ async function syncClaims(account,passId){
   }
   return claimed;
 }
+async function showPassProgress(account){
+  try{
+    var r=await fetch(BACKEND+"/pass/progress?address="+account);
+    var d=await r.json();
+    if(d.ok&&window.SpectriaPassUI)window.SpectriaPassUI.setProgress(d.pass);
+  }catch(e){}
+}
 async function showSpectriteBalance(account){
   try{
     var r=await fetch(BACKEND+"/pass/spectrites?address="+account);
@@ -617,7 +631,7 @@ async function refresh(account,preferredPassId){
   if(seq!==detectSeq)return state;
   var pendingEggs=await findEggs(account);
   state={account:account,activePassId:activeId,inactivePassId:activeId?null:found.inactive,activePassIds:found.active,claimed:claimed,pendingEggs:pendingEggs};
-  setUI(); showSpectriteBalance(account);
+  setUI(); showSpectriteBalance(account); showPassProgress(account);
   if(activeId)status("✅ Reconheci seu <b>Passe #"+activeId+" ativo</b>. Você não precisa comprar de novo.");
   else if(found.inactive)status("Reconheci seu <b>Passe #"+found.inactive+" mintado</b>. Falta só ativar.");
   else status("Nenhum passe ativo nesta carteira.");
