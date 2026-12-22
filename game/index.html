@@ -704,6 +704,15 @@
   <div class="grid">
     <!-- ============ GAME ============ -->
     <section class="stage-card" aria-label="Mapa de coleta">
+      <div id="onlineBar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid #3b2d7a;border-radius:14px;background:#1b1440">
+        <span id="onlineDot" style="width:10px;height:10px;border-radius:50%;background:#f5c542;display:inline-block"></span>
+        <span id="onlineStatus" style="font-weight:700">Conectando ao servidor…</span>
+        <span id="onlineCap" style="opacity:.85"></span>
+        <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="spectrimSelect" hidden aria-label="Escolher seu Spectrim da carteira" style="padding:8px;border-radius:10px"></select>
+          <button class="plain-btn" id="walletBtn" type="button">Conectar carteira Saigon</button>
+        </span>
+      </div>
       <div class="counters">
         <div class="counter stones" id="counterStones">
           <small>◆ P/ entregar</small><b id="hudStones">0</b>
@@ -888,6 +897,7 @@
 </div>
 
 <script src="../assets/spectrim-visual.js"></script>
+<script src="../assets/saigon-flow.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1293,7 +1303,7 @@ RIVAL_DEFS.forEach(function(def,ni){
 });
 var rivalCount=8;   /* quantos rivais estão jogando (0 = sozinho) */
 var rivalsHudClosed=false;   /* aba da esquerda (disputa) fechada pelo jogador */
-function activeRivals(){ return npcs.slice(0,rivalCount); }
+function activeRivals(){ return (typeof online!=="undefined"&&online.on)?[]:npcs.slice(0,rivalCount); }
 function rivalMagnet(n){ return MAGNET_BY_GRADE[n.ima]; }
 function rivalSpeed(n){ return 225*(1+SPEED_BY_GRADE[n.velocidade])*n.pace; }
 function rivalTotal(n){ return n.deliveredValue+n.value; }
@@ -1579,6 +1589,7 @@ function updateCollectorUI(){
     " ("+state.sessionValue+" interno) ao coletor de "+col.area;
 }
 function deliverToCollector(){
+  if(typeof online!=="undefined"&&online.on){ onlineDeliver(); return; }
   var near=nearestCollector(), col=near.collector;
   if(state.sessionStones<=0||near.dist>col.r+30) return;
   var stones=state.sessionStones, value=state.sessionValue;
@@ -1662,6 +1673,7 @@ $("convertBtn").onclick=function(){
   if(converting) return;               /* trava contra clique duplo/duplicação */
   var gross=convGross();
   if(gross<=0||gross>state.internal){ convMsg("Entregue Spectrites ao coletor primeiro para ter saldo interno.",false); return; }
+  if(typeof online!=="undefined"&&online.on){ onlineConvert(gross); return; }
   converting=true;
   $("convertBtn").disabled=true;
   $("convertBtn").textContent="Convertendo…";
@@ -2435,6 +2447,16 @@ function drawMap(t){
   });
 
 
+  /* outros jogadores reais (servidor) */
+  if(typeof onlinePlayers!=="undefined") onlinePlayers.forEach(function(n){
+    if(!vis(n.x,n.y,300)) return;
+    var rar=rarityById(n.rarityId||"comum");
+    ctx.fillStyle="rgba(0,0,0,.3)";
+    ctx.beginPath(); ctx.ellipse(n.x,n.y+24,19,6,0,0,6.29); ctx.fill();
+    drawGhost(ctx,n.x,n.y+Math.sin(t*3+n.x)*2.5,58,2,{visual:visualInputFor({id:n.spectrimId||777,rarity:rar,velocidade:3,ima:3})},1,false);
+    queueLabel(1,n.x,n.y-44,n.name+(n.carriedPoints>0?" · ◆"+n.carriedPoints:""),rar.color,"700 13px 'Chakra Petch',sans-serif",null);
+  });
+
   /* coletores: um no centro de cada área, sempre presentes e ativos */
   COLLECTORS.forEach(function(col){
     if(!vis(col.x,col.y,230)) return;
@@ -2599,6 +2621,7 @@ function frame(now){
     }
     var len=Math.hypot(mx,my);
     if(len>1){ mx/=len; my/=len; }
+    if(typeof onlineTick==="function") onlineTick(mx,my);
     /* Sem funcionalidade de velocidade: analógico do celular e
        setas/WASD no computador têm a mesma velocidade máxima,
        definida apenas pelo atributo Velocidade do Spectrim. */
@@ -2644,6 +2667,7 @@ function frame(now){
        vai para o lado mais forte. Quem encostar nela (46) coleta. */
     var b=bonuses();
     var rivals=activeRivals();
+    if(!(typeof online!=="undefined"&&online.on)){
     for(var i=pebbles.length-1;i>=0;i--){
       var p=pebbles[i];
       p.age+=dt;
@@ -2691,6 +2715,7 @@ function frame(now){
       if(respawnQueue[r]<=0){ respawnQueue.splice(r,1); spawnPebble(true); }
     }
     while(pebbles.length+respawnQueue.length<TARGET_PEBBLES) spawnPebble(false);
+    }
 
     /* ===== outros jogadores: caçar, coletar e entregar ao coletor ===== */
     rivals.forEach(function(n){
@@ -2898,6 +2923,185 @@ $("downloadBtn").onclick=function(){
   setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
   saveMsg("Arquivo baixado com o código do seu progresso.",true);
 };
+
+/* ================= ONLINE: servidor Cloudflare + carteira Saigon =================
+   Spectrites = saldo interno do site (servidor). Todo o resto (Spectrim,
+   itens, passe, Spectre) fica na carteira Saigon. Coleta, entrega e
+   conversão com teto diário de 2.000 Spectre são autoritativas no servidor. */
+var online={on:false,ws:null,id:null,wallet:null,spectrimId:null,convertedToday:0,remainingCap:2000,lastMove:0,retry:0};
+var onlinePlayers=[];
+var SERVER_HTTP="https://spectria-test-server.spectria-game.workers.dev";
+var SERVER_WS="wss://spectria-test-server.spectria-game.workers.dev/ws";
+var RARITY_TO_SERVER={comum:"common",incomum:"uncommon",raro:"rare",epico:"epic",lendario:"legendary"};
+var RARITY_FROM_SERVER={common:"comum",uncommon:"incomum",rare:"raro",epic:"epico",legendary:"lendario"};
+var TYPE_TO_CLIENT={baishu:"musgo",zijing:"brasa",feicui:"gelo",hongbao:"nevoa",zuanshi:"sol"};
+function onlineStatus(txt,color){
+  var el=$("onlineStatus"); if(el) el.textContent=txt;
+  var dot=$("onlineDot"); if(dot) dot.style.background=color||"#5ff2c0";
+  var cap=$("onlineCap");
+  if(cap) cap.textContent=online.on?("Teto de hoje: "+online.convertedToday+"/2.000 Spectre · restam "+online.remainingCap):"";
+}
+function guestId(){
+  var id=null;
+  try{ id=localStorage.getItem("spectria-tester-id"); }catch(e){}
+  if(!id){ id="tester-"+Math.random().toString(36).slice(2,10);
+    try{ localStorage.setItem("spectria-tester-id",id); }catch(e){} }
+  return id;
+}
+function onlineSend(obj){
+  if(online.ws&&online.ws.readyState===1) online.ws.send(JSON.stringify(obj));
+}
+function onlineJoin(){
+  online.id=online.wallet?("w-"+online.wallet.slice(2).toLowerCase()):guestId();
+  var msg={type:"join",id:online.id,name:state.ghost.name,rarity:RARITY_TO_SERVER[state.ghost.rarity.id]||"common"};
+  if(online.wallet) msg.walletAddress=online.wallet;
+  if(online.wallet&&online.spectrimId) msg.spectrimId=String(online.spectrimId);
+  onlineSend(msg);
+}
+function syncFromServer(you){
+  if(!you) return;
+  var carried=you.carried||{}, stones=0;
+  PEBBLES.forEach(function(pb){
+    var key=Object.keys(TYPE_TO_CLIENT).find(function(k){return TYPE_TO_CLIENT[k]===pb.id;});
+    var n=Number(carried[key])||0; stones+=n;
+    state.byType[pb.id]={count:n,earned:n*pb.value};
+  });
+  state.sessionStones=stones;
+  state.sessionValue=you.carriedPoints||0;
+  state.internal=(you.internalPoints!=null?you.internalPoints:(you.deliveredPoints||0));
+  state.spectre=you.spectre||0;
+  online.convertedToday=you.convertedToday||0;
+  online.remainingCap=(you.remainingCap!=null?you.remainingCap:Math.max(0,2000-online.convertedToday));
+  if(you.rarity&&RARITY_FROM_SERVER[you.rarity]&&online.spectrimId){
+    var preset=RARITY_PRESETS[RARITY_FROM_SERVER[you.rarity]];
+    if(preset){ state.ghost.velocidade=preset.velocidade; state.ghost.ima=preset.ima;
+      state.ghost.total=preset.velocidade+preset.ima; state.ghost.rarity=rarityFromTotal(state.ghost.total); }
+  }
+  var drift=Math.hypot(player.x-you.x,player.y-you.y);
+  if(drift>320){ player.x=you.x; player.y=you.y; player.vx=0; player.vy=0;
+    cam.x=player.x-W/2; cam.y=player.y-H/2; clampCam(); }
+  renderCounters(false); updateCollectorUI();
+  onlineStatus(online.wallet?("Online · carteira "+online.wallet.slice(0,6)+"…"+online.wallet.slice(-4)+(online.spectrimId?" · Spectrim #"+online.spectrimId:"")):"Online · testador (conecte a carteira para usar seu Spectrim)","#5ff2c0");
+}
+function onlineConnect(){
+  var ws;
+  try{ ws=new WebSocket(SERVER_WS); }catch(e){ onlineStatus("Servidor indisponível — modo local","#ff7ad9"); return; }
+  online.ws=ws;
+  ws.onopen=function(){ online.retry=0; onlineJoin(); };
+  ws.onmessage=function(ev){
+    var m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
+    if(m.type==="joined"){ online.on=true; syncFromServer(m.player);
+      toast("Conectado ao servidor Spectria! Colete, entregue ao coletor e converta com teto de 2.000 Spectre/dia."); }
+    else if(m.type==="state"){
+      online.on=true; syncFromServer(m.you);
+      onlinePlayers=(m.players||[]).filter(function(pl){return pl.id!==online.id;}).map(function(pl){
+        return {name:pl.name,x:pl.x,y:pl.y,rarityId:RARITY_FROM_SERVER[pl.rarity]||"comum",
+                carriedPoints:pl.carriedPoints||0,spectrimId:pl.spectrimId}; });
+      if(m.pebbles) pebbles=m.pebbles.map(function(pb){
+        var type=PEBBLES.find(function(x){return x.name===pb.name;})||PEBBLES[0];
+        var num=parseInt(String(pb.id).replace(/\D/g,""),10)||1;
+        return {x:pb.x,y:pb.y,type:type,phase:(num%628)/100,age:1,pullers:null};
+      });
+    }
+    else if(m.type==="collected"){
+      (m.pebbles||[]).forEach(function(pb){
+        var type=PEBBLES.find(function(x){return x.name===pb.name;})||PEBBLES[0];
+        burst(pb.x,pb.y,type.main,pb.value>=10?26:13);
+        floatText(pb.x,pb.y-30,"+"+pb.value+" p/ entregar",type.light,pb.value>=10);
+        collectSound(pb.value);
+      });
+    }
+    else if(m.type==="delivered"){
+      syncFromServer(m.player); buySound();
+      showNotice("ENTREGA FEITA!",
+        "Você entregou <b>"+m.deliveredPoints+" de saldo interno</b> ao coletor.<br>"+
+        "Os Spectrites ficam no <b>saldo interno do site</b>, sem carteira. Converta para Spectre na aba Spectrites (90% para você, 10% para a casa, teto de 2.000 Spectre por dia).");
+    }
+    else if(m.type==="converted"){
+      syncFromServer(m.player); converting=false;
+      convMsg("Pronto: "+m.gross+" interno viraram "+m.playerAmount+" Spectre. A casa ficou com "+m.houseAmount+" (10%). Restam "+m.remainingCap+" do teto de hoje.",true);
+      toast("Convertido! +"+m.playerAmount+" Spectre · teto restante hoje: "+m.remainingCap);
+      renderConversion();
+    }
+    else if(m.type==="error"){
+      if(m.error==="too_far_from_collector") toast("Chegue mais perto do coletor ◆ para entregar.");
+      else if(m.error==="spectrim_not_owned_by_wallet") toast("Esse Spectrim não está nessa carteira.");
+      else if(m.error!=="rate_limited") toast("Servidor: "+m.error);
+      converting=false; renderConversion();
+    }
+  };
+  ws.onclose=function(){
+    var was=online.on; online.on=false; onlinePlayers=[];
+    onlineStatus("Reconectando ao servidor…","#f5c542");
+    if(was) toast("Conexão com o servidor caiu — reconectando. Seu saldo interno está guardado no servidor.");
+    online.retry=Math.min(15000,1000*Math.pow(2,online.retry||0)+1000);
+    setTimeout(onlineConnect,online.retry);
+  };
+  ws.onerror=function(){ try{ws.close();}catch(e){} };
+}
+function onlineTick(mx,my){
+  if(!online.on) return;
+  var now=performance.now();
+  if(now-online.lastMove<100) return;
+  online.lastMove=now;
+  onlineSend({type:"move",dx:mx,dy:my});
+}
+function onlineDeliver(){ onlineSend({type:"deliver"}); }
+function onlineConvert(gross){
+  converting=true; renderConversion();
+  onlineSend({type:"convert",points:gross});
+  setTimeout(function(){ if(converting){ converting=false; renderConversion(); } },4000);
+}
+/* carteira Saigon: conectar, listar Spectrins da carteira e entrar com ele */
+var SPECTRIM_NFT="0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c";
+function rpcCall(to,data){
+  return fetch("https://saigon-testnet.roninchain.com/rpc",{method:"POST",
+    headers:{"content-type":"application/json"},
+    body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",params:[{to:to,data:data},"latest"]})})
+    .then(function(r){return r.json();}).then(function(j){return j.result;});
+}
+function ownedSpectrims(wallet){
+  var word=function(n){return BigInt(n).toString(16).padStart(64,"0");};
+  return rpcCall(SPECTRIM_NFT,"0x18160ddd").then(function(supplyHex){
+    var supply=Number(BigInt(supplyHex||"0x0")), ids=[];
+    var chain=Promise.resolve();
+    var check=function(id){
+      return rpcCall(SPECTRIM_NFT,"0x6352211e"+word(id)).then(function(ownerHex){
+        if(ownerHex&&("0x"+ownerHex.slice(-40)).toLowerCase()===wallet.toLowerCase()) ids.push(id);
+      }).catch(function(){});
+    };
+    for(var i=1;i<=supply;i++){ (function(id){ chain=chain.then(function(){return check(id);}); })(i); }
+    return chain.then(function(){ return ids; });
+  });
+}
+$("walletBtn").onclick=function(){
+  var btn=$("walletBtn"); btn.disabled=true; btn.textContent="Abrindo carteira…";
+  SpectriaFlow.connect().then(function(account){
+    online.wallet=account;
+    btn.textContent="Carteira conectada";
+    return ownedSpectrims(account);
+  }).then(function(ids){
+    var sel=$("spectrimSelect");
+    if(ids&&ids.length){
+      sel.hidden=false; sel.innerHTML="";
+      ids.forEach(function(id){
+        var o=document.createElement("option"); o.value=id; o.textContent="Spectrim #"+id; sel.appendChild(o);
+      });
+      online.spectrimId=ids[0];
+      sel.onchange=function(){ online.spectrimId=Number(sel.value); onlineJoin(); };
+      toast("Carteira Saigon conectada! Entrando com o Spectrim #"+ids[0]+".");
+    }else{
+      sel.hidden=true; online.spectrimId=null;
+      toast("Carteira conectada, mas nenhum Spectrim nela ainda — compre um ovo para jogar com o seu.");
+    }
+    onlineJoin();
+  }).catch(function(e){
+    btn.disabled=false; btn.textContent="Conectar carteira Saigon";
+    toast(e&&e.message?e.message:"Não foi possível conectar a carteira.");
+  });
+};
+onlineConnect();
+
 
 renderPebbleList();
 refreshAll();
