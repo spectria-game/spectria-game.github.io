@@ -316,6 +316,7 @@ window.SpectriaSpectrimReveal=function(input){
   canvasDraw:cv=>{if(window.SpectrimVisual)SpectrimVisual.drawPortrait(cv,input);},
   spectrim:{
    tokenId:String(input.tokenId),
+   name:traits?traits.name:(window.SpectrimVisual?SpectrimVisual.nameFor(input.tokenId):''),
    rarityName:traits?traits.rarityName:['Comum','Incomum','Raro','Épico','Lendário'][input.rarity||0],
    paletteName:traits?traits.paletteName:'',
    pattern:traits?traits.pattern:'',
@@ -329,7 +330,7 @@ function spectrimInfoHTML(s){
  const cls=s.rarityName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const tipo=[s.paletteName,s.pattern?('padrão '+s.pattern):'',s.spectriteName?('Spectrite '+s.spectriteName):'']
   .filter(Boolean).join(' · ');
- return '<div class="reveal-title">Spectrim #'+s.tokenId+'</div>'
+ return '<div class="reveal-title">'+(s.name?s.name+' · ':'')+'Spectrim #'+s.tokenId+'</div>'
   +'<span class="reveal-rarity '+cls+'">'+s.rarityName+'</span>'
   +(tipo?'<p class="reveal-detail"><b>Tipo:</b> '+tipo+'</p>':'')
   +'<div class="reveal-stats"><span>Velocidade '+s.speed+'/5</span>'
@@ -560,7 +561,7 @@ async function openEggPopup(eggId){
     var d=F.words(log.data);
     var specId=F.topicUint(log.topics[2]).toString();
     var rar=Number(F.uint(d[0])),spd=Number(F.uint(d[1])),mag=Number(F.uint(d[2])),shi=Number(F.uint(d[3]));
-    claimStatus("✅ <b>Spectrim #"+specId+"</b> nasceu do ovo e já está na sua carteira.");
+    claimStatus("✅ <b>"+(window.SpectrimVisual?SpectrimVisual.displayName(specId):"Spectrim #"+specId)+"</b> nasceu do ovo e já está na sua carteira.");
     return window.SpectriaSpectrimReveal({chainId:202601,contract:"0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c",tokenId:specId,rarity:rar,speed:spd,magnet:mag,shine:shi});
   }});
   if(opened&&opened.error)claimStatus("O ovo continua fechado na sua carteira. Use o botão <b>Abrir ovo</b> quando quiser, sem mintar outro.");
