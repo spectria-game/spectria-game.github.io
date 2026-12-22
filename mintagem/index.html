@@ -209,7 +209,7 @@
       <div class="card spectrim-card" id="spectrimCard">
         <div class="halo"></div>
         <span class="raridade" id="raridade">Comum</span>
-        <img id="spectrimImg" src="../assets/spectria-icone-oficial.jpg" alt="Spectrim revelado">
+        <canvas id="spectrimImg" width="320" height="320" role="img" aria-label="Imagem pixel art única do Spectrim revelado" style="width:min(320px,86vw);height:auto;aspect-ratio:1;border-radius:18px;image-rendering:pixelated"></canvas>
         <h3 id="spectrimNome">Spectrim</h3>
         <p class="nota" id="spectrimDesc">Um fantasminha pronto para coletar Spectrites.</p>
         <div class="attrs">
@@ -254,6 +254,7 @@
   <p>Spectria — colecione Spectrims, junte Spectrites e forje o seu estilo.</p>
 </footer>
 
+<script src="../assets/spectrim-visual.js"></script>
 <script>
 (function(){
   "use strict";
@@ -339,10 +340,13 @@
     var selo=document.getElementById("raridade");
     selo.textContent=rar.nome; selo.style.background=rar.cor;
     var img=document.getElementById("spectrimImg");
-    img.style.filter=rar.filtro; img.style.borderColor=rar.cor; img.style.boxShadow="0 0 54px "+rar.cor;
+    var visual=SpectrimVisual.drawPortrait(img,{chainId:202601,
+      contract:"0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c",tokenId:contador,
+      rarity:RARIDADES.indexOf(rar),speed:vel,magnet:ima,shine:bri});
+    img.style.borderColor=rar.cor; img.style.boxShadow="0 0 54px "+rar.cor;
     document.getElementById("spectrimNome").textContent=nome+" · Spectrim #"+contador;
     document.getElementById("spectrimDesc").textContent=
-      "Um Spectrim "+rar.nome.toLowerCase()+" pronto para coletar Spectrites pelo mapa.";
+      "Imagem única do token #"+contador+": "+visual.paletteName+", padrão "+visual.pattern+", "+visual.crest+".";
     document.getElementById("attrVel").textContent=vel;
     document.getElementById("attrIma").textContent=ima;
     document.getElementById("attrBri").textContent=bri;
