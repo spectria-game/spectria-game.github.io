@@ -786,7 +786,7 @@
         <button class="plain-btn" id="soundBtn" aria-pressed="true">Som: ligado</button>
       </div>
 
-      <p class="controls-hint"><span class="hint-desktop">Clique no mapa e use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas p/ andar · <kbd>P</kbd>/<kbd>Esc</kbd> pausa · entregue ao coletor ◆ dourado</span><span class="hint-touch">Arraste o dedo no mapa p/ andar · entregue ao ◆ dourado</span></p>
+      <p class="controls-hint"><span class="hint-desktop">Clique no mapa e use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas p/ andar · <kbd>P</kbd>/<kbd>Esc</kbd> pausa · entregue ao coletor ◆ dourado · lands FOR SALE não se atravessa e Spectrite não nasce nelas</span><span class="hint-touch">Arraste o dedo no mapa p/ andar · entregue ao ◆ dourado</span></p>
 
     </section>
 
@@ -1215,6 +1215,80 @@ for(var cri=0;cri<3;cri++)for(var cci=0;cci<3;cci++){
                    y:cri*REGION+REGION/2-((cri===1&&cci===1)?202:0),
                    r:150, area:AREAS[cri*3+cci].name, idx:cri*3+cci});
 }
+
+/* ===== Lands espalhadas no mapa (regra de Marcus, 2026-12-22) =====
+   36 lands, uma por quadrante de cada área, nos centros do mapa
+   aprovado: Comum 4 quadradinhos (2x2), Rara 8, Épica 16 (4x4).
+   No mundo 1 quadradinho da land = 180 (Comum 360, Rara 720x360 ou
+   360x720, Épica 720). Cada land mostra a estrutura top-down da
+   raridade (2 variantes) e plaquinha "FOR SALE". Regras: Spectrite
+   não nasce dentro de land e Spectrim não atravessa land (colisão).
+   Mesma conta do servidor (server/src/lands.js): mudar junto. */
+var LAND_CELL=180;
+var LAND_TIER_STYLE={
+  common:{border:"#cbd5e1",fill:"rgba(148,163,184,.20)",label:"Comum"},
+  rare:{border:"#67e8f9",fill:"rgba(34,211,238,.20)",label:"Rara"},
+  epic:{border:"#fbbf24",fill:"rgba(245,158,11,.22)",label:"Épica"}
+};
+var LAND_SPRITES={};
+["common-1","common-2","rare-1","rare-2","epic-1","epic-2"].forEach(function(k){
+  var img=new Image();
+  img.src="../assets/lands/estrutura-"+k.replace("common","comum").replace("rare","rara").replace("epic","epica")+".png";
+  LAND_SPRITES[k]=img;
+});
+var LAND_PLOTS=[];
+(function(){
+  var quad=[[0,0],[10,0],[0,10],[10,10]];
+  var commonOffsets=[[2,2],[6,3],[3,6],[6,6],[2,5],[5,2]];
+  for(var area=0;area<9;area++){
+    var pattern=(area>=3&&area<=5)?["common","common","rare","epic"]
+                                   :["common","common","common","rare"];
+    for(var slot=0;slot<4;slot++){
+      var tier=pattern[slot], number=area*4+slot+1;
+      var ax=(area%3)*20, ay=Math.floor(area/3)*20;
+      var qx=quad[slot][0], qy=quad[slot][1], w,h,ox,oy;
+      if(tier==="common"){ w=2;h=2; var off=commonOffsets[(area+slot*2)%6]; ox=off[0];oy=off[1]; }
+      else if(tier==="rare"){
+        if(slot===2){ w=2;h=4;ox=3+(area%3);oy=3; }
+        else{ w=4;h=2;ox=3;oy=4+(area%3); }
+      }else{ w=4;h=4;ox=3;oy=3; }
+      var cx=(ax+qx+ox+w/2)*720, cy=(ay+qy+oy+h/2)*720;
+      var width=w*LAND_CELL, height=h*LAND_CELL;
+      LAND_PLOTS.push({id:"land-"+(number<10?"0":"")+number,number:number,
+        tier:tier,variant:(number%2)+1,cx:cx,cy:cy,width:width,height:height,
+        x:cx-width/2,y:cy-height/2,squares:w*h});
+    }
+  }
+})();
+function isInsideLand(x,y,margin){
+  margin=margin||0;
+  for(var i=0;i<LAND_PLOTS.length;i++){
+    var L=LAND_PLOTS[i];
+    if(x>L.x-margin&&x<L.x+L.width+margin&&y>L.y-margin&&y<L.y+L.height+margin) return true;
+  }
+  return false;
+}
+/* colisão Spectrim x land: empurra o círculo para fora pelo lado curto */
+function resolveLandCollision(obj,radius){
+  for(var i=0;i<LAND_PLOTS.length;i++){
+    var L=LAND_PLOTS[i];
+    var closestX=Math.max(L.x,Math.min(L.x+L.width,obj.x));
+    var closestY=Math.max(L.y,Math.min(L.y+L.height,obj.y));
+    var dx=obj.x-closestX, dy=obj.y-closestY, dist=Math.hypot(dx,dy);
+    if(dist>=radius) continue;
+    if(dist>0){ obj.x=closestX+dx/dist*radius; obj.y=closestY+dy/dist*radius; }
+    else{
+      var exits=[
+        {d:obj.x-L.x,x:L.x-radius,y:obj.y},
+        {d:L.x+L.width-obj.x,x:L.x+L.width+radius,y:obj.y},
+        {d:obj.y-L.y,x:obj.x,y:L.y-radius},
+        {d:L.y+L.height-obj.y,x:obj.x,y:L.y+L.height+radius}
+      ].sort(function(a,b){return a.d-b.d;});
+      obj.x=exits[0].x; obj.y=exits[0].y;
+    }
+  }
+}
+
 var pebbles=[], respawnQueue=[], particles=[], floats=[];
 var TARGET_PEBBLES=140;
 
@@ -1244,6 +1318,7 @@ function obstacleInCell(cx,cy){
   if(Math.min(y%720,720-(y%720))<78) return null;
   for(var ci2=0;ci2<COLLECTORS.length;ci2++)
     if(Math.hypot(x-COLLECTORS[ci2].x,y-COLLECTORS[ci2].y)<420) return null;
+  if(isInsideLand(x,y,60)) return null; /* land livre de árvore/pedra */
   var h=hash2(cx+17,cy+71), type, r;
   if(h<0.52){ type="tree"; r=36; }
   else if(h<0.76){ type="rock"; r=27; }
@@ -1324,6 +1399,7 @@ function freeSpot(margin,center,radius){
     }
     x=Math.max(margin,Math.min(WORLD_W-margin,x));
     y=Math.max(margin,Math.min(WORLD_H-margin,y));
+    if(isInsideLand(x,y,40)) continue; /* Spectrite não nasce em land */
     var ok=true;
     var nearObs=obstaclesInRect(x-100,y-100,x+100,y+100);
     for(var i=0;i<nearObs.length;i++){
@@ -1341,8 +1417,11 @@ function freeSpot(margin,center,radius){
     }
     if(ok) return {x:x,y:y};
   }
-  return {x:Math.max(80,Math.min(WORLD_W-80,player.x+260)),
-          y:Math.max(80,Math.min(WORLD_H-80,player.y+200))};
+  var fx=Math.max(80,Math.min(WORLD_W-80,player.x+260));
+  var fy=Math.max(80,Math.min(WORLD_H-80,player.y+200));
+  for(var ft=0;ft<24&&isInsideLand(fx,fy,40);ft++){ fx+=190; fy+=140;
+    if(fx>WORLD_W-80) fx=120; if(fy>WORLD_H-80) fy=120; }
+  return {x:fx,y:fy};
 }
 function spawnPebble(announce,initial){
   var type=pickPebbleType();
@@ -2221,6 +2300,60 @@ function flushLabels(){
   labelQueue=[];
 }
 
+
+/* lands: base com borda da raridade, grade dos quadradinhos, estrutura
+   top-down dentro e plaquinha "FOR SALE" na frente (sul) de cada uma */
+function drawLands(t){
+  LAND_PLOTS.forEach(function(L){
+    if(L.x>cam.x+W+80||L.x+L.width<cam.x-80||L.y>cam.y+H+120||L.y+L.height<cam.y-80) return;
+    var st=LAND_TIER_STYLE[L.tier];
+    ctx.fillStyle="rgba(0,0,0,.30)";
+    ctx.fillRect(L.x+8,L.y+12,L.width,L.height);
+    ctx.fillStyle=st.fill;
+    ctx.fillRect(L.x,L.y,L.width,L.height);
+    /* grade interna: dá para contar 4 / 8 / 16 quadradinhos */
+    ctx.strokeStyle=st.border; ctx.globalAlpha=0.35; ctx.lineWidth=2;
+    ctx.beginPath();
+    for(var gx=L.x+LAND_CELL;gx<L.x+L.width-1;gx+=LAND_CELL){
+      ctx.moveTo(gx,L.y); ctx.lineTo(gx,L.y+L.height);
+    }
+    for(var gy=L.y+LAND_CELL;gy<L.y+L.height-1;gy+=LAND_CELL){
+      ctx.moveTo(L.x,gy); ctx.lineTo(L.x+L.width,gy);
+    }
+    ctx.stroke(); ctx.globalAlpha=1;
+    /* estrutura top-down ocupando a land (com margem para a borda) */
+    var img=LAND_SPRITES[L.tier+"-"+L.variant];
+    var inset=26;
+    if(img&&img.complete&&img.naturalWidth>0){
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(img,L.x+inset,L.y+inset,L.width-inset*2,L.height-inset*2);
+      ctx.imageSmoothingEnabled=true;
+    }else{
+      ctx.fillStyle="#4b3a80";
+      ctx.fillRect(L.x+inset,L.y+inset,L.width-inset*2,L.height-inset*2);
+    }
+    /* borda da raridade por cima */
+    ctx.strokeStyle="rgba(10,4,28,.9)"; ctx.lineWidth=9;
+    ctx.strokeRect(L.x,L.y,L.width,L.height);
+    ctx.strokeStyle=st.border; ctx.lineWidth=5;
+    ctx.strokeRect(L.x,L.y,L.width,L.height);
+    /* plaquinha FOR SALE na frente da land */
+    var signW=158, signH=46, sx=L.cx, sy=L.y+L.height+16;
+    ctx.fillStyle="#7a4a2b";
+    ctx.fillRect(sx-5,sy+signH-6,10,34);
+    ctx.fillStyle="rgba(0,0,0,.35)";
+    ctx.beginPath(); ctx.ellipse(sx,sy+signH+30,34,7,0,0,6.29); ctx.fill();
+    ctx.fillStyle="#fff7e0";
+    ctx.beginPath(); ctx.roundRect(sx-signW/2,sy,signW,signH,9); ctx.fill();
+    ctx.strokeStyle="#b45309"; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.roundRect(sx-signW/2,sy,signW,signH,9); ctx.stroke();
+    ctx.fillStyle="#b91c1c";
+    ctx.font="800 27px 'Chakra Petch',sans-serif"; ctx.textAlign="center";
+    ctx.fillText("FOR SALE",sx,sy+33);
+    labelRects.push({x:sx-signW/2,y:sy,w:signW,h:signH});
+  });
+}
+
 function drawMinimap(t){
   var ms=Math.max(104,Math.min(150,W*0.30,H*0.30)), mx=W-ms-12, my=H-ms-12, k=ms/WORLD_W;
   ctx.fillStyle="rgba(13,10,36,.88)";
@@ -2240,6 +2373,11 @@ function drawMinimap(t){
     ctx.moveTo(mx,my+g*PARCEL*k); ctx.lineTo(mx+ms,my+g*PARCEL*k);
   }
   ctx.stroke();
+  /* lands: retângulozinho na cor da raridade */
+  LAND_PLOTS.forEach(function(L){
+    ctx.fillStyle=LAND_TIER_STYLE[L.tier].border;
+    ctx.fillRect(mx+L.x*k,my+L.y*k,Math.max(2.4,L.width*k),Math.max(2.4,L.height*k));
+  });
   /* altar */
   ctx.fillStyle="#5ff2c0";
   ctx.beginPath(); ctx.arc(mx+CENTER*k,my+CENTER*k,3,0,6.29); ctx.fill();
@@ -2398,6 +2536,8 @@ function drawMap(t){
     if(o.type==="altar"||!vis(o.x,o.y,110)) return;
     drawObstacle(o,t);
   });
+  /* lands com estrutura top-down + plaquinha FOR SALE */
+  drawLands(t);
   /* world edge fence */
   ctx.fillStyle="#171238";
   if(cam.y<20) ctx.fillRect(cam.x-8,0,W+16,15);
@@ -2659,6 +2799,7 @@ function frame(now){
       var ddx=player.x-o.x, ddy=player.y-cy, dd=Math.hypot(ddx,ddy), min=o.r*0.84+21;
       if(dd<min&&dd>0){ player.x=o.x+ddx/dd*min; player.y=cy+ddy/dd*min; }
     });
+    resolveLandCollision(player,26); /* Spectrim não atravessa land */
 
     /* camera follows the Spectrim across the giant map */
     var camTx=Math.max(0,Math.min(WORLD_W-W,player.x-W/2+player.vx*0.22));
@@ -2722,8 +2863,10 @@ function frame(now){
       var fmag=Math.hypot(fx,fy);
       if(fmag>1){
         var capped=Math.min(fmag,560);
-        p.x+=fx/fmag*capped*dt;
-        p.y+=fy/fmag*capped*dt;
+        var nx2=p.x+fx/fmag*capped*dt, ny2=p.y+fy/fmag*capped*dt;
+        if(!isInsideLand(nx2,ny2,10)){ p.x=nx2; p.y=ny2; }
+        else if(!isInsideLand(nx2,p.y,10)){ p.x=nx2; }
+        else if(!isInsideLand(p.x,ny2,10)){ p.y=ny2; }
       }
     }
     /* respawn */
@@ -2818,6 +2961,7 @@ function frame(now){
         var ddx=n.x-o.x, ddy=n.y-cy, dd2=Math.hypot(ddx,ddy), min=o.r*0.84+21;
         if(dd2<min&&dd2>0){ n.x=o.x+ddx/dd2*min; n.y=cy+ddy/dd2*min; }
       });
+      resolveLandCollision(n,24); /* rival também não atravessa land */
     });
   }
   if(!state.paused) for(var j=particles.length-1;j>=0;j--){
