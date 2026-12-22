@@ -101,7 +101,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 
 <main class="wrap">
 <section id="trilha"><p class="kicker">A trilha completa</p><h2>Free em cima, passe embaixo</h2>
-<p class="sub">Cada coluna é um nível. O número fica no meio, ligando as duas recompensas. Clique em qualquer quadrado para ver a descrição da recompensa. Abaixo de cada quadrado fica o botão de resgate: verde quando já foi resgatado, aceso quando está disponível e apagado quando ainda está bloqueado. Use o controle de nível para simular o progresso.</p>
+<p class="sub">Cada coluna é um nível. O número fica no meio, ligando as duas recompensas. Clique em qualquer quadrado para ver a descrição da recompensa. Abaixo de cada quadrado fica o botão de resgate: verde quando já foi resgatado, aceso quando está disponível e apagado quando ainda está bloqueado. Use o controle de nível para simular o progresso. <b>O resgate usa a Saigon:</b> a carteira confirma (só o gás). <b>Spectrites ficam dentro do site</b>, no seu saldo interno, sem ligação com a carteira; <b>todo o resto vai para a carteira</b> — Spectre e recompensas NFT.</p>
 
 <div class="pass-shell">
 <div class="pass-head">
@@ -118,6 +118,8 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 
 <div class="track-scroll" id="trackScroll" aria-label="Trilha horizontal do passe, níveis 1 a 50"><div class="track" id="track"></div></div>
 <p class="hint">Arraste para o lado, use a roda do mouse com Shift ou os botões Anterior/Próximo.</p>
+<p class="note" id="claimStatus" style="min-height:1.4em;font-weight:700"></p>
+<p class="note" id="spectriteBalance"></p>
 <div class="detail" id="detail"></div>
 </div></section>
 
@@ -229,7 +231,7 @@ function render(){
    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
  });
  document.querySelectorAll('.claim-btn:not([disabled])').forEach(btn=>{
-   btn.addEventListener('click',()=>{const lv=+btn.dataset.claimLevel,tr=btn.dataset.claimTrack;claimedSet.add(lv+':'+tr);selected={level:lv,track:tr};render();});
+   btn.addEventListener('click',async()=>{const lv=+btn.dataset.claimLevel,tr=btn.dataset.claimTrack;selected={level:lv,track:tr};btn.disabled=true;btn.textContent='Resgatando…';try{if(!window.SpectriaPassClaim)throw new Error('Resgate Saigon ainda carregando.');await window.SpectriaPassClaim(lv,tr);claimedSet.add(lv+':'+tr);}catch(e){const el=document.getElementById('claimStatus');if(el)el.innerHTML=(e&&e.code===4001)?'Você cancelou na carteira. Nada foi resgatado.':'⚠️ '+((e&&e.message)||e);}render();});
  });
  showDetail();
 }
@@ -237,7 +239,7 @@ function showDetail(){
  const r=selected.track==='free'?FREE[selected.level-1]:PAID[selected.level-1];
  const trackName=selected.track==='free'?'Trilha gratuita (em cima)':'Trilha do passe (embaixo)';
  const st=claimState(selected.level,selected.track);
- const state=st.key==='claimed'?'Já resgatado nesta simulação.':st.key==='available'?'Disponível: use o botão Resgatar abaixo do quadrado.':st.key==='requires'?'Nível alcançado, mas a recompensa de baixo só abre com o passe comprado.':'Ainda bloqueado: suba de nível ganhando XP para liberar.';
+ const state=st.key==='claimed'?'Já resgatado.':st.key==='available'?'Disponível: use o botão Resgatar abaixo do quadrado e confirme na carteira (Saigon, só o gás). Spectrites caem no saldo interno do site; Spectre e NFT vão para a carteira.':st.key==='requires'?'Nível alcançado, mas a recompensa de baixo só abre com o passe comprado.':'Ainda bloqueado: suba de nível ganhando XP para liberar.';
  const extra=(selected.level===50&&selected.track==='paid')?'<p><b>Título exclusivo intransferível + uma abertura de item RNG</b> (Comum 60%, Incomum 25%, Raro 10%, Épico 4%, Lendário 1%). Cada nova compra do passe dá outra abertura, sem duplicar o título e sem garantir raridade. Sem promessa de lucro.</p>':'';
  document.getElementById('detail').innerHTML='<div class="art">'+art(r)+'</div><div><h3>Nível '+selected.level+' — '+r.name+'</h3><p>'+describe(r,selected.level,selected.track)+'</p><p><b>'+trackName+'.</b> '+state+'</p>'+extra+'</div><span class="pill2">'+(selected.track==='free'?'FREE':'PASSE')+'</span>';
 }
@@ -307,6 +309,55 @@ async function comprar(){
 }
 window.PassVisual.drawCard($("passePreview"),{contract:PASS,tokenId:1,season:1,active:false});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){window.PassVisual.drawCard($("passePreview"),{contract:PASS,tokenId:1,season:1,active:false})});
+var REWARDS="0x30ce3815470f8119384e5310D752f831ad7B19AA";
+var BACKEND="https://spectria-test-server.spectria-game.workers.dev";
+var TOPIC_SPECTRITE="0x5ddcd254a9b59737dd010d85912b2d1f86c0aa0770b17c8422fbc4ca3945e590";
+var TOPIC_ITEM="0x091ff6d454900a1d827a7de33cecae67f6c8584b866771c476735f74f88cc9a1";
+function claimStatus(h){var el=$("claimStatus");if(el)el.innerHTML=h;el&&el.scrollIntoView({behavior:"smooth",block:"nearest"})}
+async function findActivePass(account){
+  var total=Number(F.uint(F.words(await F.call(PASS,"0xa2309ff8"))[0]));
+  for(var id=total;id>=1;id--){
+    try{
+      var owner="0x"+F.words(await F.call(PASS,"0x6352211e"+F.wordUint(id)))[0].slice(-40);
+      if(owner.toLowerCase()!==account.toLowerCase())continue;
+      var w=F.words(await F.call(PASS,"0x6e321ce4"+F.wordUint(id)));
+      if(Number(F.uint(w[0]))===1&&F.uint(w[1])===1n)return id;
+    }catch(e){}
+  }
+  return null;
+}
+async function showSpectriteBalance(account){
+  try{
+    var r=await fetch(BACKEND+"/pass/spectrites?address="+account);
+    var d=await r.json();
+    if(d.ok)$("spectriteBalance").innerHTML="💎 <b>Spectrites no site</b> (saldo interno, fora da carteira): "+Object.entries(d.spectrites).map(function(e){return e[0]+" <b>"+e[1]+"</b>"}).join(" · ");
+  }catch(e){}
+}
+window.SpectriaPassClaim=async function(level,trackName){
+  var track=trackName==="paid"?1:0;
+  var account=await F.connect(claimStatus);
+  var passId=0;
+  if(track===1){
+    claimStatus("Procurando seu <b>passe ativo</b> na carteira…");
+    passId=await findActivePass(account);
+    if(!passId)throw new Error("Nenhum passe ativo nesta carteira. Compre e ative o passe antes de resgatar a trilha de baixo.");
+  }
+  var already=F.uint(F.words(await F.call(REWARDS,"0x4dbc97a3"+F.wordAddr(account)+F.wordUint(passId)+F.wordUint(level)+F.wordUint(track)))[0]);
+  if(already===1n)throw new Error("Essa recompensa já foi resgatada"+(track===1?" com este passe. Comprar outro passe libera de novo.":" nesta temporada."));
+  claimStatus("<b>Resgate nível "+level+" ("+(track?"passe":"free")+"): confirme na carteira</b> — Saigon, só o gás. Spectrites caem no saldo interno do site; Spectre e NFT vão para a carteira.");
+  var tx=await F.send(REWARDS,"0x6fbcf2a4"+F.wordUint(level)+F.wordUint(track)+F.wordUint(passId),0);
+  var extra="";
+  if(F.findLog(tx.receipt,REWARDS,TOPIC_SPECTRITE)){
+    try{
+      var r=await fetch(BACKEND+"/pass/spectrite-credit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({txHash:tx.hash})});
+      var d=await r.json();
+      extra=d.ok?" Spectrites creditados no <b>saldo interno do site</b>.":" Spectrites serão creditados no saldo interno do site.";
+    }catch(e){extra=" Spectrites serão creditados no saldo interno do site.";}
+  }
+  if(F.findLog(tx.receipt,REWARDS,TOPIC_ITEM))extra+=" 🎲 <b>Item RNG aberto</b> e enviado para a carteira.";
+  claimStatus("✅ <b>Resgatado nível "+level+" ("+(track?"passe":"free")+").</b>"+extra+' <a href="'+F.EXPLORER+"/tx/"+tx.hash+'" target="_blank" rel="noopener">transação</a>');
+  showSpectriteBalance(account);
+};
 $("btnComprarPasse").onclick=comprar;
 })();
 </script>
