@@ -820,7 +820,7 @@
 
       <div class="tabpage" id="tab-pebbles">
         <h2>SPECTRITES POR RARIDADE</h2>
-        <p class="sub">Os Spectrites nascem espalhadas pelo mapa gigante de Spectria — 36 parcelas gigantes em 9 áreas, num mapa de 4.320 × 4.320 metros — e voltam a aparecer depois de coletadas. Cada raridade vale uma quantidade de <b>moeda interna</b>. Os Spectrites coletadas ficam <b>para entregar</b>: leve-as ao <b>coletor mais próximo</b> — nesta versão de teste há um coletor <b>sempre ativo no centro de cada uma das 9 áreas</b> (◆ dourado no minimapa, com seta e distância para o mais próximo) e a entrega funciona <b>a qualquer momento</b>, sem esperar o ciclo. Ao entregar, o valor entra no seu <b>saldo interno</b> (separado do Spectre) e o coletor paga a taxinha da Ronin para mandar/registrar os Spectrites. O <b>ciclo de 10 minutos</b> continua aparecendo como regra do jogo real: nele, se o ciclo terminar sem entrega, os Spectrites ficam para o <b>dono da terra</b> onde foram coletadas — no teste, isso não acontece.</p>
+        <p class="sub">Os Spectrites nascem espalhadas pelo mapa gigante de Spectria — 36 parcelas gigantes em 9 áreas, num mapa de 43.200 × 43.200 metros — e voltam a aparecer depois de coletadas. Cada raridade vale uma quantidade de <b>moeda interna</b>. Os Spectrites coletadas ficam <b>para entregar</b>: leve-as ao <b>coletor mais próximo</b> — nesta versão de teste há um coletor <b>sempre ativo no centro de cada uma das 9 áreas</b> (◆ dourado no minimapa, com seta e distância para o mais próximo) e a entrega funciona <b>a qualquer momento</b>, sem esperar o ciclo. Ao entregar, o valor entra no seu <b>saldo interno</b> (separado do Spectre) e o coletor paga a taxinha da Ronin para mandar/registrar os Spectrites. O <b>ciclo de 10 minutos</b> continua aparecendo como regra do jogo real: nele, se o ciclo terminar sem entrega, os Spectrites ficam para o <b>dono da terra</b> onde foram coletadas — no teste, isso não acontece.</p>
         <div id="pebbleList"></div>
         <div class="session-total">
           <span>Para entregar ao coletor: <b id="sideStones">0</b> Spectrites</span>
@@ -1175,9 +1175,9 @@ function drawPebble(ctx,x,y,size,type,t,phase){
 /* ================= giant map ================= */
 var canvas=$("game"), ctx=canvas.getContext("2d");
 var W=720,H=720;                       /* viewport (what the camera shows) */
-var WORLD_W=43200, WORLD_H=43200;      /* mapa 10x maior em cada lado: 43.200 x 43.200 (4.320 m) */
-var PARCEL=7200, REGION=14400;         /* 6x6 = 36 parcelas gigantes, 3x3 = 9 áreas */
-var CENTER=21600;                      /* Praça do Cristal, no centro do mapa */
+var WORLD_W=432000, WORLD_H=432000;    /* mapa 10x maior em cada lado: 432.000 x 432.000 (43.200 m) */
+var PARCEL=72000, REGION=144000;       /* 6x6 = 36 parcelas gigantes, 3x3 = 9 áreas */
+var CENTER=216000;                     /* Praça do Cristal, no centro do mapa */
 var AREAS=[
   {name:"Bosque das Rosas", pal:["#36215f","#2e1c55"], road:"#46307c", accent:"#ff7ad9"},
   {name:"Colinas do Sol",   pal:["#3b2d54","#34284b"], road:"#4d3d68", accent:"#ffd94d"},
@@ -1217,9 +1217,9 @@ for(var cri=0;cri<3;cri++)for(var cci=0;cci<3;cci++){
 }
 
 /* ===== Lands espalhadas no mapa (regra de Marcus, 2026-12-22) =====
-   36 lands, uma por quadrante de cada área, nos centros do mapa
-   aprovado: Comum 4 quadradinhos (2x2), Rara 8, Épica 16 (4x4).
-   No mundo 1 quadradinho da land = 180 (Comum 360, Rara 720x360 ou
+   36 lands reespalhadas pelo mapa 10x, uma por quadrante de cada área:
+   Comum 4 quadradinhos (2x2), Rara 8, Épica 16 (4x4). O tamanho da
+   land não cresceu: 1 quadradinho = 180 (Comum 360, Rara 720x360 ou
    360x720, Épica 720). Cada land mostra a estrutura top-down da
    raridade (2 variantes) e plaquinha "FOR SALE". Regras: Spectrite
    não nasce dentro de land e Spectrim não atravessa land (colisão).
@@ -1252,7 +1252,7 @@ var LAND_PLOTS=[];
         if(slot===2){ w=2;h=4;ox=3+(area%3);oy=3; }
         else{ w=4;h=2;ox=3;oy=4+(area%3); }
       }else{ w=4;h=4;ox=3;oy=3; }
-      var cx=(ax+qx+ox+w/2)*720, cy=(ay+qy+oy+h/2)*720;
+      var cx=(ax+qx+ox+w/2)*7200, cy=(ay+qy+oy+h/2)*7200; /* centros reespalhados x10 */
       var width=w*LAND_CELL, height=h*LAND_CELL;
       LAND_PLOTS.push({id:"land-"+(number<10?"0":"")+number,number:number,
         tier:tier,variant:(number%2)+1,cx:cx,cy:cy,width:width,height:height,
@@ -1304,7 +1304,7 @@ var specialObstacles=[{x:CENTER,y:CENTER,r:52,type:"altar"}];
 var LANDMARKS=["tree","crystal","mushroom","house","altar","crystal","mushroom","rock","house"];
 for(var li=0;li<9;li++){
   if(li===4) continue;
-  var lx=(li%3)*REGION+REGION/2+1900, ly=Math.floor(li/3)*REGION+REGION/2+1900;
+  var lx=(li%3)*REGION+REGION/2+19000, ly=Math.floor(li/3)*REGION+REGION/2+19000;
   specialObstacles.push({x:lx,y:ly,r:LANDMARKS[li]==="house"?64:52,type:LANDMARKS[li],landmark:true});
 }
 var OB_CELL=220;
@@ -2998,7 +2998,7 @@ function ghostFromData(d){
   return g;
 }
 function saveSnapshot(){
-  return {v:3,app:"spectria",cycleLeft:Math.round(state.cycleLeft),
+  return {v:4,app:"spectria",cycleLeft:Math.round(state.cycleLeft),
     spectre:state.spectre,internal:state.internal,
     houseFees:state.houseFees,totalConverted:state.totalConverted,
     sessionStones:state.sessionStones,sessionValue:state.sessionValue,
@@ -3042,8 +3042,10 @@ function applySave(d){
   state.activeIndex=Math.max(0,Math.min(coll.length-1,Math.round(+d.activeIndex)||0));
   state.ghost=coll[state.activeIndex];
   if(d.player&&d.v>=3){
-    player.x=Math.max(48,Math.min(WORLD_W-48,+d.player.x||CENTER));
-    player.y=Math.max(54,Math.min(WORLD_H-48,+d.player.y||CENTER+280));
+    /* save v3 era do mapa antigo: migra a posição multiplicando por 10 */
+    var posScale=d.v>=4?1:10;
+    player.x=Math.max(48,Math.min(WORLD_W-48,(+d.player.x||CENTER/posScale)*posScale));
+    player.y=Math.max(54,Math.min(WORLD_H-48,(+d.player.y||(CENTER+280)/posScale)*posScale));
     player.vx=0; player.vy=0;
     cam.x=player.x-W/2; cam.y=player.y-H/2; clampCam();
     curAreaIdx=areaAt(player.x,player.y).idx; locTimer=0;
