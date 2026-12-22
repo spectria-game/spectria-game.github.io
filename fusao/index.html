@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectria — Fusão na Saigon (teste)</title>
+<meta name="description" content="Fundir dois Spectrins na Ronin Saigon: 50% de chance de subir de raridade. Teste sem dinheiro real.">
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#150b2e;color:#f3efff}
+  header{background:rgba(21,11,46,.92);border-bottom:1px solid rgba(192,132,252,.3)}
+  .top{max-width:980px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+  .ic{width:40px;height:40px;border-radius:50%} .wm{height:30px}
+  .badge{background:linear-gradient(90deg,#7c3aed,#db2777);border-radius:999px;padding:4px 12px;font-size:.78rem;font-weight:800;letter-spacing:.04em}
+  nav{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap} nav a{color:#d8ccff;text-decoration:none;font-weight:600} nav a.atual{color:#fff;text-decoration:underline}
+  main{max-width:860px;margin:auto;padding:28px 16px 48px;text-align:center}
+  h1{font-size:2rem;margin:8px 0 4px}
+  .valor{color:#d8ccff;margin:4px 0 18px}
+  .dupla{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:start;max-width:680px;margin:auto}
+  .card{background:rgba(36,20,71,.75);border:1px solid rgba(192,132,252,.4);border-radius:18px;padding:14px}
+  .card canvas{width:100%;border-radius:12px;image-rendering:pixelated;background:#1b1035}
+  .card label{display:block;font-weight:800;margin:10px 0 6px}
+  .card input{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:#150b2e;color:#fff;font-size:1rem;text-align:center}
+  .mais{font-size:2rem;font-weight:900;padding-top:110px;color:#c084fc}
+  .btn{margin-top:22px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;border:0;border-radius:999px;padding:16px 44px;font-size:1.15rem;font-weight:900;cursor:pointer}
+  .btn:disabled{opacity:.55;cursor:wait}
+  #status{min-height:1.5em;color:#e9e2ff;max-width:680px;margin:14px auto 0}
+  #resultado{display:none;max-width:340px;margin:20px auto 0;background:rgba(36,20,71,.75);border:1px solid rgba(192,132,252,.45);border-radius:18px;padding:16px}
+  #resultado canvas{width:100%;border-radius:12px;image-rendering:pixelated}
+  a{color:#f0abfc}
+  @media(max-width:560px){.mais{padding-top:70px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <img class="ic" src="../assets/spectria-icone-oficial.jpg" alt="Spectrim">
+  <img class="wm" src="../assets/spectria-wordmark-oficial-transparente.png" alt="SPECTRIA">
+  <span class="badge">SAIGON · TESTE REAL</span>
+  <nav><a href="../">Início</a><a href="../forja/">Forja</a><a href="../passe/">Passe</a><a href="../mintagem-saigon/">Ovo Saigon</a><a class="atual" href="./">Fusão</a></nav>
+</div></header>
+<main>
+  <h1>Fusão</h1>
+  <p class="valor">Geração 0 · <b>0,02 RON de teste + gás</b> · <b>50%</b> de chance de subir de raridade<br>
+  Os dois Spectrins são consumidos e nasce um novo na sua carteira.</p>
+  <div class="dupla">
+    <div class="card">
+      <canvas id="prevA" width="320" height="320"></canvas>
+      <label for="idA">Spectrim 1</label>
+      <input id="idA" inputmode="numeric" placeholder="Ex.: 10">
+      <p id="descA"></p>
+    </div>
+    <div class="mais">+</div>
+    <div class="card">
+      <canvas id="prevB" width="320" height="320"></canvas>
+      <label for="idB">Spectrim 2</label>
+      <input id="idB" inputmode="numeric" placeholder="Ex.: 11">
+      <p id="descB"></p>
+    </div>
+  </div>
+  <button class="btn" id="btnFundir" type="button">Fundir</button>
+  <p id="status"></p>
+  <div id="resultado">
+    <canvas id="novoCanvas" width="320" height="320"></canvas>
+    <p id="novoNome" style="font-weight:900"></p>
+    <p id="novoDesc"></p>
+    <p id="novoRecibo" style="word-break:break-all"></p>
+  </div>
+</main>
+<script src="../assets/saigon-flow.js"></script>
+<script src="../assets/spectrim-visual.js"></script>
+<script>
+(function(){
+"use strict";
+var FUSION="0x27C392aEfA6f9cc83da0649AD844Aef6E7f347F6";
+var SPECTRIM="0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c";
+var SEL={price:"0xa035b1fe",fuse:"0xf68858e4",ownerOf:"0x6352211e",traitsOf:"0x5efab6e4",
+         isApprovedForAll:"0xe985e9c5",setApprovalForAll:"0xa22cb465"};
+var TOPIC_FUSION="0x03e9c84023c532f2dfae1717c48781779918a42c7cc0c5d1ce27df1d0dbde917";
+var RAR=["Comum","Incomum","Raro","Épico","Lendário"];
+var RPC="https://saigon-testnet.roninchain.com/rpc";
+var F=window.SpectriaFlow, busy=false;
+var $=function(id){return document.getElementById(id)};
+function status(h){$("status").innerHTML=h}
+async function rpcCall(to,data){
+  var r=await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",params:[{to:to,data:data},"latest"]})});
+  var j=await r.json();
+  if(j.error)throw new Error(j.error.message||"eth_call falhou");
+  return j.result;
+}
+async function preview(inputId,canvasId,descId){
+  var id=$(inputId).value.trim();
+  if(!/^\d+$/.test(id)){$(descId).textContent="";return}
+  try{
+    var raw=await rpcCall(SPECTRIM,SEL.traitsOf+F.wordUint(id));
+    var d=F.words(raw);
+    var traits={contract:SPECTRIM,tokenId:id,rarity:Number(F.uint(d[0])),speed:Number(F.uint(d[1])),magnet:Number(F.uint(d[2])),shine:Number(F.uint(d[3]))};
+    window.SpectrimVisual.drawPortrait($(canvasId),traits);
+    $(descId).textContent="Spectrim #"+id+" · "+RAR[traits.rarity]+" · velocidade "+traits.speed+" · ímã "+traits.magnet;
+  }catch(e){$(descId).textContent="Spectrim #"+id+" não encontrado na Saigon."}
+}
+$("idA").addEventListener("change",function(){preview("idA","prevA","descA")});
+$("idB").addEventListener("change",function(){preview("idB","prevB","descB")});
+async function fundir(){
+  if(busy)return;
+  var a=$("idA").value.trim(), b=$("idB").value.trim();
+  if(!/^\d+$/.test(a)||!/^\d+$/.test(b)){status("Informe o número dos dois Spectrins.");return}
+  if(a===b){status("Escolha dois Spectrins diferentes.");return}
+  busy=true; $("btnFundir").disabled=true;
+  var etapa="autorizacao";
+  try{
+    var account=await F.connect(status);
+    for(var i=0;i<2;i++){
+      var id=i===0?a:b;
+      var ownerRaw=await F.call(SPECTRIM,SEL.ownerOf+F.wordUint(id));
+      var owner="0x"+F.words(ownerRaw)[0].slice(24);
+      if(owner.toLowerCase()!==account.toLowerCase())
+        throw new Error("O Spectrim #"+id+" não está nesta carteira. Nada foi assinado.");
+    }
+    var approvedRaw=await F.call(SPECTRIM,SEL.isApprovedForAll+F.wordAddr(account)+F.wordAddr(FUSION));
+    var approved=F.uint(F.words(approvedRaw)[0])!==0n;
+    if(!approved){
+      status("<b>Confirmação 1 de 2 — autorização:</b> confirme na carteira (só gás) para a fusão poder consumir os Spectrins <b>#"+a+"</b> e <b>#"+b+"</b>.");
+      await F.send(SPECTRIM,SEL.setApprovalForAll+F.wordAddr(FUSION)+F.wordUint(1),0);
+      status("✅ Autorizado. Já estou puxando a <b>confirmação 2 de 2</b>…");
+    }
+    etapa="fusao";
+    var price=await F.readPrice(FUSION,SEL.price,"20000000000000000");
+    status("<b>Confirmação 2 de 2 — fusão:</b> confirme na carteira <b>"+F.formatRon(price)+" RON de teste</b> + gás. Os Spectrins <b>#"+a+"</b> e <b>#"+b+"</b> serão consumidos, com <b>50%</b> de chance de o novo subir de raridade.");
+    var tx=await F.send(FUSION,SEL.fuse+F.wordUint(a)+F.wordUint(b),price);
+    var log=F.findLog(tx.receipt,FUSION,TOPIC_FUSION);
+    if(!log)throw new Error("Fusão confirmou, confira: "+F.EXPLORER+"/tx/"+tx.hash);
+    var newId=F.topicUint(log.topics[3]).toString();
+    var d=F.words(log.data), rarity=Number(F.uint(d[1])), upgraded=F.uint(d[2])!==0n;
+    var raw=await rpcCall(SPECTRIM,SEL.traitsOf+F.wordUint(newId)).catch(function(){return null});
+    var traits={contract:SPECTRIM,tokenId:newId,rarity:rarity,speed:3,magnet:3,shine:500};
+    if(raw){var w=F.words(raw);traits.speed=Number(F.uint(w[1]));traits.magnet=Number(F.uint(w[2]));traits.shine=Number(F.uint(w[3]));}
+    window.SpectrimVisual.drawPortrait($("novoCanvas"),traits);
+    $("novoNome").textContent="Spectrim #"+newId+" "+RAR[rarity];
+    $("novoDesc").textContent=(upgraded?"Subiu de raridade! ":"Não subiu desta vez. ")+"Velocidade "+traits.speed+" · ímã "+traits.magnet+" · brilho "+traits.shine;
+    $("novoRecibo").innerHTML='Fusão: <a href="'+F.EXPLORER+'/tx/'+tx.hash+'" target="_blank" rel="noopener">transação</a>';
+    $("resultado").style.display="block";
+    status("✅ Nasceu o <b>Spectrim #"+newId+" "+RAR[rarity]+"</b> na sua carteira.");
+  }catch(e){
+    if(e&&e.code===4001&&etapa==="fusao")status("Você cancelou a segunda confirmação. Nenhum Spectrim foi consumido.");
+    else if(e&&e.code===4001)status("Você cancelou na carteira. Nada foi consumido.");
+    else status("⚠️ "+((e&&e.message)||e));
+  }finally{busy=false;$("btnFundir").disabled=false}
+}
+$("btnFundir").onclick=fundir;
+})();
+</script>
+</body>
+</html>
