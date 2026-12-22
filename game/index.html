@@ -1375,8 +1375,9 @@ function toast(msg){
 
 /* ================= HUD / counters ================= */
 function fmtSpectre(n){
-  var r=Math.round(n*10)/10;
-  return (r%1===0)?String(r):String(r).replace(".",",");
+  var r=Math.round(Number(n)*10000)/10000;
+  if(!isFinite(r)) return "0";
+  return (r%1===0)?String(r):r.toFixed(4).replace(/0+$/,"").replace(/\.$/,"").replace(".",",");
 }
 function popCounter(id){
   var el=$(id); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
@@ -1643,8 +1644,12 @@ function convGross(){
 }
 function renderConversion(){
   var gross=convGross();
-  var fee=Math.round(gross*0.10*10)/10;
-  var net=Math.round(gross*0.90*10)/10;
+  /* online (servidor e contrato Saigon): jogador recebe floor(90%),
+     a casa fica com o resto. Offline local mantém a conta de 0,1. */
+  var walletOn=(typeof online!=="undefined"&&!!online&&!!online.wallet);
+  var onlineOn=walletOn||(typeof online!=="undefined"&&!!online&&!!online.on);
+  var net=onlineOn?Math.floor(gross*0.90):Math.round(gross*0.90*10)/10;
+  var fee=onlineOn?(gross-net):Math.round(gross*0.10*10)/10;
   $("convGross").textContent=gross+" interno";
   $("convFee").textContent="\u2212"+fmtSpectre(fee)+" Spectre";
   $("convNet").textContent=fmtSpectre(net)+" Spectre";
@@ -1652,15 +1657,25 @@ function renderConversion(){
   rng.max=state.internal; rng.value=gross;
   if(document.activeElement!==amt) amt.value=gross;
   amt.max=state.internal;
-  $("convertBtn").disabled=gross<=0||converting;
-  $("convertBtn").textContent=gross>0
-    ? "Confirmar: converter "+gross+" interno e receber "+fmtSpectre(net)+" Spectre"
-    : "Converter para Spectre";
+  $("convertBtn").disabled=gross<=0||converting||(onlineOn&&net<=0);
+  $("convertBtn").textContent=converting
+    ? "Convertendo…"
+    : (gross>0
+      ? "Confirmar: converter "+gross+" interno e receber "+fmtSpectre(net)+" Spectre"+
+        (walletOn?" na carteira Saigon":(onlineOn?" (teste interno)":""))
+      : "Converter para Spectre");
   $("convNote").textContent="Saldo interno disponível: "+state.internal+
     (state.totalConverted>0
       ? " · Já convertido: "+state.totalConverted+" interno · Taxa total paga à casa: "+fmtSpectre(state.houseFees)+" Spectre"
       : "")+
-    " · Conversão simulada, sem blockchain nem dinheiro real.";
+    (onlineOn&&gross>0&&net<=0
+      ? " · Converta pelo menos 2 de saldo interno para receber 1 Spectre."
+      : "")+
+    (walletOn
+      ? " · Carteira Saigon conectada: a conversão é feita na carteira, na rede de teste, sem dinheiro real."
+      : (onlineOn
+        ? " · Sem carteira: conversão interna de teste no servidor, sem blockchain nem dinheiro real. Conecte a carteira Saigon para receber o Spectre na carteira."
+        : " · Conversão simulada, sem blockchain nem dinheiro real."));
 }
 function convMsg(t,ok){ var m=$("convMsg"); m.textContent=t; m.className="msg "+(ok?"ok":"err"); }
 $("convAmount").addEventListener("input",function(){
@@ -1674,7 +1689,7 @@ $("convertBtn").onclick=function(){
   if(converting) return;               /* trava contra clique duplo/duplicação */
   var gross=convGross();
   if(gross<=0||gross>state.internal){ convMsg("Entregue Spectrites ao coletor primeiro para ter saldo interno.",false); return; }
-  if(typeof online!=="undefined"&&online.on){ onlineConvert(gross); return; }
+  if(typeof online!=="undefined"&&(online.on||online.wallet)){ onlineConvert(gross); return; }
   converting=true;
   $("convertBtn").disabled=true;
   $("convertBtn").textContent="Convertendo…";
@@ -2930,7 +2945,7 @@ $("downloadBtn").onclick=function(){
    Spectrites = saldo interno do site (servidor). Todo o resto (Spectrim,
    itens, passe, Spectre) fica na carteira Saigon. Coleta, entrega e
    conversão com teto diário de 2.000 Spectre são autoritativas no servidor. */
-var online={on:false,ws:null,id:null,wallet:null,spectrimId:null,convertedToday:0,remainingCap:2000,lastMove:0,retry:0};
+var online={on:false,ws:null,id:null,wallet:null,spectrimId:null,convertedToday:0,remainingCap:2000,lastMove:0,retry:0,chainSpectre:null};
 var onlinePlayers=[];
 var SERVER_HTTP="https://spectria-test-server.spectria-game.workers.dev";
 var SERVER_WS="wss://spectria-test-server.spectria-game.workers.dev/ws";
@@ -2971,7 +2986,10 @@ function syncFromServer(you){
   state.sessionStones=stones;
   state.sessionValue=you.carriedPoints||0;
   state.internal=(you.internalPoints!=null?you.internalPoints:(you.deliveredPoints||0));
-  state.spectre=you.spectre||0;
+  /* Com carteira, o saldo Spectre mostrado é o da carteira Saigon
+     (online.chainSpectre, lido de /chain/player); o estado do servidor
+     não pode sobrescrevê-lo com o saldo interno de teste. */
+  state.spectre=(online.wallet&&online.chainSpectre!=null)?online.chainSpectre:(you.spectre||0);
   online.convertedToday=you.convertedToday||0;
   online.remainingCap=(you.remainingCap!=null?you.remainingCap:Math.max(0,2000-online.convertedToday));
   if(you.rarity&&RARITY_FROM_SERVER[you.rarity]&&online.spectrimId){
@@ -3020,9 +3038,10 @@ function onlineConnect(){
         "Os Spectrites ficam no <b>saldo interno do site</b>, sem carteira. Converta para Spectre na aba Spectrites (90% para você, 10% para a casa, teto de 2.000 Spectre por dia).");
     }
     else if(m.type==="converted"){
+      /* só chega aqui sem carteira: conversão interna de teste */
       syncFromServer(m.player); converting=false;
-      convMsg("Pronto: "+m.gross+" interno viraram "+m.playerAmount+" Spectre. A casa ficou com "+m.houseAmount+" (10%). Restam "+m.remainingCap+" do teto de hoje.",true);
-      toast("Convertido! +"+m.playerAmount+" Spectre · teto restante hoje: "+m.remainingCap);
+      convMsg("Pronto (teste interno, sem carteira): "+m.gross+" interno viraram "+m.playerAmount+" Spectre no saldo interno de teste. A casa ficou com "+m.houseAmount+" (10%). Restam "+m.remainingCap+" do teto de hoje.",true);
+      toast("Convertido no teste interno! +"+m.playerAmount+" Spectre · teto restante hoje: "+m.remainingCap);
       renderConversion();
     }
     else if(m.type==="error"){
@@ -3049,10 +3068,213 @@ function onlineTick(mx,my){
   onlineSend({type:"move",dx:mx,dy:my});
 }
 function onlineDeliver(){ onlineSend({type:"deliver"}); }
-function onlineConvert(gross){
+
+/* ===== conversão com carteira Saigon (teste, sem dinheiro real) =====
+   Fluxo: recibo assinado pelo servidor -> PebbleConverter.convert na
+   carteira -> confirmação no servidor -> saldo Spectre lido da carteira.
+   Com carteira conectada NUNCA cai para a conversão interna em silêncio:
+   qualquer erro mantém o saldo e avisa em português. Sem carteira, segue
+   a conversão interna atual, rotulada como teste. */
+function serverJson(path,options){
+  return fetch(SERVER_HTTP+path,options).then(function(res){
+    return res.json().catch(function(){ return null; }).then(function(body){
+      if(!res.ok||!body||body.ok===false){
+        var e=new Error((body&&body.message)||("Servidor respondeu "+res.status+"."));
+        e.code=(body&&body.error)||("http_"+res.status);
+        e.body=body;
+        throw e;
+      }
+      return body;
+    });
+  },function(){
+    var e=new Error("Não foi possível falar com o servidor Spectria.");
+    e.code="network_error";
+    throw e;
+  });
+}
+function abiWordUint(n){ return BigInt(n).toString(16).padStart(64,"0"); }
+/* PebbleConverter.convert(uint256 grossPoints, bytes32 receiptId,
+   uint256 expiry, bytes signature) — selector 0xcefbe0af.
+   Cabeçalho ABI com 4 palavras: o offset dos bytes da assinatura é 128. */
+function encodeConvertCall(receipt){
+  if(!/^0x[0-9a-fA-F]{64}$/.test(String(receipt.receiptId||"")))
+    throw new Error("Recibo sem receiptId válido.");
+  if(!/^0x(?:[0-9a-fA-F]{2})+$/.test(String(receipt.signature||"")))
+    throw new Error("Recibo sem assinatura válida.");
+  var sigHex=String(receipt.signature).slice(2).toLowerCase();
+  var sigPadded=sigHex+"0".repeat((64-(sigHex.length%64))%64);
+  return "0xcefbe0af"+
+    abiWordUint(receipt.grossPoints)+
+    String(receipt.receiptId).slice(2).toLowerCase()+
+    abiWordUint(receipt.expiry)+
+    abiWordUint(128)+
+    abiWordUint(sigHex.length/2)+
+    sigPadded;
+}
+function refreshChainSpectre(){
+  if(!online.wallet) return Promise.resolve(null);
+  return serverJson("/chain/player?address="+encodeURIComponent(online.wallet)).then(function(body){
+    var bal=parseFloat(body.spectreBalance);
+    if(!isFinite(bal)) throw new Error("Saldo Spectre da carteira veio inválido.");
+    online.chainSpectre=bal;
+    state.spectre=bal;
+    renderCounters(false);
+    return bal;
+  });
+}
+/* Recibo emitido reserva o saldo interno no servidor. Se ele não for
+   usado na carteira, depois da expiração o servidor devolve a reserva
+   ao receber a confirmação — agenda essa checagem uma única vez. */
+function scheduleReceiptRefundCheck(receipt){
+  if(!receipt||!receipt.receiptId||!receipt.expiry) return;
+  var delay=(Number(receipt.expiry)*1000-Date.now())+15000;
+  if(delay<0) delay=15000;
+  if(delay>20*60*1000) return;
+  setTimeout(function(){
+    serverJson("/chain/conversion-confirm",{method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify({receiptId:receipt.receiptId})})
+    .then(function(conf){
+      if(conf.status==="refunded_after_expiry")
+        toast("O saldo interno reservado da conversão não concluída foi devolvido pelo servidor.");
+    }).catch(function(){});
+  },delay);
+}
+function finishWalletConversion(receipt,receiptBody,warning){
+  var grossPoints=Number(receipt.grossPoints)||0;
+  var playerAmount=(receiptBody&&receiptBody.playerAmount!=null)
+    ? Number(receiptBody.playerAmount) : Math.floor(grossPoints*0.90);
+  var houseAmount=(receiptBody&&receiptBody.houseAmount!=null)
+    ? Number(receiptBody.houseAmount) : (grossPoints-playerAmount);
+  state.internal=Math.max(0,state.internal-grossPoints);
+  state.totalConverted+=grossPoints;
+  state.houseFees=Math.round((state.houseFees+houseAmount)*10)/10;
+  convAll=true; convAmount=0;
+  buySound();
+  return refreshChainSpectre().then(function(bal){
+    renderCounters(false);
+    popCounter("counterSpectre");
+    convMsg("Pronto: "+grossPoints+" interno viraram "+fmtSpectre(playerAmount)+
+      " Spectre na sua carteira Saigon (teste, sem dinheiro real). A casa ficou com "+
+      fmtSpectre(houseAmount)+" Spectre (10%). Saldo Spectre na carteira: "+
+      fmtSpectre(bal)+"."+(warning||""),true);
+    toast("Convertido na carteira Saigon! +"+fmtSpectre(playerAmount)+" Spectre (teste, sem dinheiro real).");
+  },function(){
+    renderCounters(false);
+    popCounter("counterSpectre");
+    convMsg("Pronto: "+grossPoints+" interno viraram "+fmtSpectre(playerAmount)+
+      " Spectre na sua carteira Saigon (teste, sem dinheiro real), mas não consegui "+
+      "atualizar o saldo Spectre na tela agora. Recarregue a página para conferir."+
+      (warning||""),true);
+    toast("Convertido na carteira Saigon! +"+fmtSpectre(playerAmount)+" Spectre (teste, sem dinheiro real).");
+  });
+}
+async function walletConvert(gross){
   converting=true; renderConversion();
+  var receipt=null, receiptBody=null, stage="recibo";
+  try{
+    if(typeof SpectriaFlow==="undefined"||!SpectriaFlow.send){
+      var fe=new Error("Carteira Saigon indisponível nesta página.");
+      fe.code="flow_unavailable";
+      throw fe;
+    }
+    convMsg("Pedindo o recibo de conversão ao servidor…",true);
+    receiptBody=await serverJson("/chain/conversion-receipt",{method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify({playerId:online.id,walletAddress:online.wallet,points:gross})});
+    receipt=receiptBody.receipt||receiptBody;
+    if(!/^0x[0-9a-fA-F]{40}$/.test(String(receipt.converter||""))||
+       String(receipt.player||"").toLowerCase()!==String(online.wallet).toLowerCase()||
+       !(Number(receipt.grossPoints)>0)||
+       !(Number(receipt.expiry)>Math.floor(Date.now()/1000))){
+      var ie=new Error("O servidor devolveu um recibo inválido ou vencido.");
+      ie.code="invalid_receipt";
+      throw ie;
+    }
+    stage="carteira";
+    convMsg("Recibo recebido: confirme na sua carteira Saigon a conversão de "+
+      receipt.grossPoints+" interno (teste, sem dinheiro real)…",true);
+    toast("Confirme a conversão na sua carteira Saigon.");
+    await SpectriaFlow.send(receipt.converter,encodeConvertCall(receipt),0);
+    stage="confirmacao";
+    convMsg("Transação confirmada na Saigon. Avisando o servidor e atualizando seu saldo Spectre…",true);
+    var warning="";
+    try{
+      await serverJson("/chain/conversion-confirm",{method:"POST",
+        headers:{"content-type":"application/json"},
+        body:JSON.stringify({receiptId:receipt.receiptId})});
+    }catch(confirmError){
+      warning=" A confirmação no servidor falhou agora, mas o Spectre já foi entregue na carteira.";
+    }
+    await finishWalletConversion(receipt,receiptBody,warning);
+  }catch(e){
+    if(stage==="carteira"&&receipt&&receipt.receiptId){
+      /* A carteira pode ter confirmado mesmo com erro na tela: confere
+         no servidor antes de dizer que não converteu. */
+      try{
+        var conf=await serverJson("/chain/conversion-confirm",{method:"POST",
+          headers:{"content-type":"application/json"},
+          body:JSON.stringify({receiptId:receipt.receiptId})});
+        if(conf.usedOnChain||conf.status==="confirmed_on_chain"){
+          await finishWalletConversion(receipt,receiptBody,"");
+          return;
+        }
+      }catch(ignore){}
+    }
+    if(receipt&&receipt.receiptId) scheduleReceiptRefundCheck(receipt);
+    var code=e&&e.code, msg;
+    if(code==="signer_not_configured"){
+      msg="O assinante do servidor ainda não está configurado, então a conversão "+
+        "pela carteira não foi feita. Seu saldo interno foi mantido e nada foi "+
+        "convertido por dentro.";
+      toast("Assinante do servidor não configurado: nada foi convertido e seu saldo foi mantido.");
+    }else if(code==="flow_unavailable"){
+      msg="A carteira Saigon não está disponível nesta página. Recarregue a página "+
+        "e conecte a carteira de novo. Seu saldo foi mantido e nada foi convertido por dentro.";
+    }else if(stage==="carteira"){
+      var rejected=(e&&e.code===4001)||/reject|denied|recus|cancel/i.test(String((e&&e.message)||""));
+      msg=(rejected
+        ? "Você não confirmou a conversão na carteira, então ela não foi feita. "
+        : "A transação na Saigon não foi concluída ("+((e&&e.message)||"erro desconhecido")+"). ")+
+        "Nada foi convertido por dentro. O servidor reservou "+receipt.grossPoints+
+        " de saldo interno para esse recibo; se ele não for usado, esse saldo volta "+
+        "depois que o recibo expirar (até 10 minutos).";
+    }else if(code==="daily_cap_exceeded"){
+      msg="Essa conversão passa do teto de 2.000 Spectre de hoje"+
+        (e.body&&e.body.remainingTodaySpectre!=null
+          ? " (restam "+e.body.remainingTodaySpectre+" Spectre hoje)" : "")+
+        ". Seu saldo foi mantido e nada foi convertido por dentro.";
+    }else if(code==="wallet_not_bound_to_player"||code==="player_not_found"){
+      msg="O servidor não reconheceu essa carteira para o seu jogador. Reconecte a "+
+        "carteira Saigon e tente de novo. Seu saldo foi mantido e nada foi convertido por dentro.";
+    }else if(code==="insufficient_delivered_points"){
+      msg="Você não tem saldo interno suficiente para essa conversão. Entregue "+
+        "Spectrites ao coletor primeiro. Nada foi convertido.";
+    }else if(code==="signer_mismatch"){
+      msg="O assinante do servidor não confere com o contrato de conversão, então "+
+        "nada foi convertido. Seu saldo interno foi mantido.";
+    }else{
+      msg="Não foi possível converter pela carteira agora ("+
+        ((e&&e.message)||"erro desconhecido")+
+        "). Seu saldo foi mantido e nada foi convertido por dentro.";
+    }
+    convMsg(msg,false);
+  }finally{
+    converting=false; renderConversion();
+  }
+}
+function onlineConvert(gross){
+  if(online.wallet){ walletConvert(gross); return; }
+  /* sem carteira: conversão interna atual, rotulada como teste */
+  converting=true; renderConversion();
+  convMsg("Convertendo no saldo interno de teste (sem carteira, sem blockchain)…",true);
   onlineSend({type:"convert",points:gross});
-  setTimeout(function(){ if(converting){ converting=false; renderConversion(); } },4000);
+  setTimeout(function(){
+    if(converting){
+      converting=false; renderConversion();
+      convMsg("O servidor não respondeu à conversão de teste. Confira seu saldo antes de tentar de novo.",false);
+    }
+  },4000);
 }
 /* carteira Saigon: conectar, listar Spectrins da carteira e entrar com ele */
 var SPECTRIM_NFT="0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c";
@@ -3097,6 +3319,9 @@ $("walletBtn").onclick=function(){
       toast("Carteira conectada, mas nenhum Spectrim nela ainda — compre um ovo para jogar com o seu.");
     }
     onlineJoin();
+    renderConversion();
+    /* saldo Spectre do HUD passa a ser o da carteira Saigon */
+    refreshChainSpectre().catch(function(){});
   }).catch(function(e){
     btn.disabled=false; btn.textContent="Conectar carteira Saigon";
     toast(e&&e.message?e.message:"Não foi possível conectar a carteira.");
