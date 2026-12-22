@@ -3168,6 +3168,7 @@ function syncFromServer(you){
      não pode sobrescrevê-lo com o saldo interno de teste. */
   state.spectre=(online.wallet&&online.chainSpectre!=null)?online.chainSpectre:(you.spectre||0);
   online.convertedToday=you.convertedToday||0;
+  if(you.pass) online.pass=you.pass; /* passe sobe por Spectrites entregues */
   online.remainingCap=(you.remainingCap!=null?you.remainingCap:Math.max(0,2000-online.convertedToday));
   if(you.rarity&&RARITY_FROM_SERVER[you.rarity]&&online.spectrimId){
     var preset=RARITY_PRESETS[RARITY_FROM_SERVER[you.rarity]];
@@ -3234,8 +3235,15 @@ function onlineConnect(){
     }
     else if(m.type==="delivered"){
       syncFromServer(m.player); buySound();
-      showNotice("ENTREGA FEITA!",
-        "Você entregou <b>"+m.deliveredPoints+" de saldo interno</b> ao coletor.<br>"+
+      var passTxt="";
+      if(m.passXpGained!=null){
+        passTxt="<br>🎫 Passe: <b>+"+m.passXpGained+" XP</b>"+
+          (m.passLeveledUp?(" — <b>subiu para o nível "+m.passLevelAfter+"!</b>"):(" · nível "+m.passLevelAfter))+
+          (online.pass?(" ("+online.pass.xpIntoLevel+"/"+online.pass.xpPerLevel+" XP)"):"")+
+          (m.passXpCapped>0?" · teto de XP de hoje atingido":"");
+      }
+      showNotice(m.passLeveledUp?"🎫 PASSE NÍVEL "+m.passLevelAfter+"!":"ENTREGA FEITA!",
+        "Você entregou <b>"+m.deliveredPoints+" de saldo interno</b> ao coletor."+passTxt+"<br>"+
         "Os Spectrites ficam no <b>saldo interno do site</b>, sem carteira. Converta para Spectre na aba Spectrites (90% para você, 10% para a casa, teto de 2.000 Spectre por dia).");
     }
     else if(m.type==="converted"){
