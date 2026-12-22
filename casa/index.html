@@ -22,6 +22,7 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
 .floor:before{content:"🚪 entrada";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);color:var(--gold);font-weight:900}.rooms{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.room{border:1px dashed rgba(253,230,138,.65);border-radius:999px;padding:5px 10px;color:var(--gold);font-size:13px}
 .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding-bottom:34px}.slot{min-height:104px;border:2px dashed rgba(255,255,255,.35);border-radius:16px;padding:12px;background:rgba(18,6,46,.72);color:#fff;text-align:left;cursor:pointer;font:800 14px Nunito,Arial,sans-serif}.slot.filled{border-style:solid;border-color:var(--gold)}.slot small{display:block;color:var(--mut);margin-top:6px}.slot .piece{font-size:17px}
 .catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.piece-btn{border:1px solid var(--line);border-radius:14px;padding:12px;background:#241447;color:#fff;text-align:left;cursor:pointer;font:800 14px Nunito,Arial,sans-serif}.piece-btn:disabled{opacity:.42;cursor:not-allowed}.piece-btn small{display:block;color:var(--mut);margin-top:4px}.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
+.catalog-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}.catalog-tools label{font-weight:900}.catalog-tools select,.catalog-tools input{border:1px solid var(--line);border-radius:12px;padding:11px;background:#170a38;color:#fff;font:800 15px Nunito,Arial,sans-serif}.catalog-tools input{min-width:min(260px,100%)}.catalog-count{color:var(--gold);font-weight:900}
 @media(max-width:640px){.house{grid-template-columns:1fr}.house img{width:100%}.floor{min-height:300px;padding:12px}}
 </style>
 </head>
@@ -47,8 +48,17 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
 <button class="btn ghost" id="limpar" type="button">Limpar decoração</button>
 </div>
 <div class="floor" id="planta"><div class="rooms" id="ambientes"></div><div class="slots" id="vagas"></div></div>
-<h3>Catálogo cosmético</h3>
-<p class="mut">Uma peça de cada categoria para Experiência, Brilho, Velocidade, Ímã e Vínculo. Troféu é único por atributo; tapete e luminária podem repetir. Nenhuma peça dá bônus.</p>
+<h3>Catálogo cosmético · 165 itens</h3>
+<p class="mut">São 55 troféus, 55 tapetes e 55 luminárias: 11 itens de cada tipo para Experiência, Brilho, Velocidade, Ímã e Vínculo. A mesma peça de troféu não repete na casa; tapete e luminária podem repetir. Nenhuma peça dá bônus.</p>
+<div class="catalog-tools">
+<label for="catalogo-tipo">Tipo</label>
+<select id="catalogo-tipo"><option value="all">Todos · 165</option><option value="trofeu">Troféus · 55</option><option value="tapete">Tapetes · 55</option><option value="luminaria">Luminárias · 55</option></select>
+<label for="catalogo-atributo">Atributo</label>
+<select id="catalogo-atributo"><option value="all">Todos</option><option value="experiencia">Experiência</option><option value="brilho">Brilho</option><option value="velocidade">Velocidade</option><option value="ima">Ímã</option><option value="vinculo">Vínculo</option></select>
+<label for="catalogo-busca">Buscar</label>
+<input id="catalogo-busca" type="search" placeholder="Nome do item">
+<span class="catalog-count" id="catalogo-contagem" aria-live="polite"></span>
+</div>
 <div class="catalog" id="catalogo"></div>
 </section>
 
@@ -59,8 +69,8 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
 <article class="card"><img src="../assets/lands/estrutura-epica-1.png" alt="Castelo Dourado"><h3>Épica — Castelo Dourado / Templo do Portal</h3><p>Interior 16×12 · hall + galeria + quarto + jardim interno/portal</p><p class="mut">16 peças: 5 troféus · 3 tapetes · 8 luminárias</p></article>
 </div>
 
-<h2>Decoração: uma de cada atributo</h2>
-<p class="mut">Experiência, Brilho, Velocidade, Ímã e Vínculo. Tudo somente cosmético, sem bônus de coleta, Spectrite, Spectre ou XP.</p>
+<h2>Decoração: 165 itens</h2>
+<p class="mut">O catálogo acima tem 55 troféus, 55 tapetes e 55 luminárias, divididos entre Experiência, Brilho, Velocidade, Ímã e Vínculo. A tabela abaixo mostra as cinco peças-base de cada tipo. Tudo somente cosmético, sem bônus de coleta, Spectrite, Spectre ou XP.</p>
 <table><thead><tr><th>Atributo</th><th>Troféu</th><th>Tapete</th><th>Luminária</th></tr></thead><tbody>
 <tr><td>Experiência</td><td>Livro Desperto</td><td>Biblioteca Serena</td><td>Página Acesa</td></tr>
 <tr><td>Brilho</td><td>Prisma Eterno</td><td>Céu de Cristal</td><td>Prisma</td></tr>
@@ -78,6 +88,8 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
   var editorStatus=document.getElementById('editor-status');
   var raritySelect=document.getElementById('raridade'), styleSelect=document.getElementById('estilo');
   var roomsBox=document.getElementById('ambientes'), slotsBox=document.getElementById('vagas'), catalogBox=document.getElementById('catalogo');
+  var catalogType=document.getElementById('catalogo-tipo'), catalogAttr=document.getElementById('catalogo-atributo');
+  var catalogSearch=document.getElementById('catalogo-busca'), catalogCount=document.getElementById('catalogo-contagem');
   var account='visitante', ownedHouse=null;
   var HOUSES={
     common:{label:'Comum',interior:'8×6',rooms:['Sala/quarto único'],styles:['Cabana Fantasma','Tenda Cogumelo'],slots:{trofeu:1,tapete:1,luminaria:2}},
@@ -92,6 +104,42 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
     {id:'vinculo',label:'Vínculo',icon:'💜',trofeu:'Dois Corações',tapete:'Abraço Roxo',luminaria:'Coração Gêmeo'}
   ];
   var CATS={trofeu:{label:'Troféu',icon:'🏆'},tapete:{label:'Tapete',icon:'🧶'},luminaria:{label:'Luminária',icon:'🏮'}};
+  // Expansão pedida por Marcus em 2026-12-22: +50 itens de cada tipo.
+  // São 10 itens novos por atributo em cada tipo; com a peça-base, cada tipo fecha em 55.
+  var EXTRA={
+    trofeu:{
+      experiencia:['Pena do Primeiro Estudo','Mapa das Mil Rotas','Relógio da Paciência','Chave do Arquivo Antigo','Pergaminho do Amanhecer','Olho do Observador','Compasso do Mestre','Selo da Memória Viva','Globo das Terras Conhecidas','Coroa do Aprendiz Eterno'],
+      brilho:['Estrela de Quatro Pontas','Lua de Vidro','Aurora em Miniatura','Cometa Engarrafado','Sol de Bolso','Arco-Íris Lapidado','Gota de Luz Pura','Espelho do Amanhecer','Coração de Diamante','Farol das Cores'],
+      velocidade:['Pluma do Vendaval','Botas do Relâmpago','Flecha do Horizonte','Espiral do Ciclone','Pata do Vento','Roda da Corrida Eterna','Manto da Brisa','Crista do Falcão','Trilha de Fumaça Verde','Coração Acelerado'],
+      ima:['Âncora das Marés','Núcleo do Planeta','Anel Gravitacional','Coração de Ferro Vivo','Espiral de Retorno','Chave dos Encontros','Porta que Sempre Volta','Sino do Chamado','Eixo do Mundo','Lua que Atrai Marés'],
+      vinculo:['Laço da Família Escolhida','Aliança das Almas Gêmeas','Nó que Não Desata','Árvore dos Encontros','Ponte entre Corações','Chave da Casa Compartilhada','Círculo da Amizade','Mãos que se Encontram','Estrela do Companheiro','Juramento da Aurora']
+    },
+    tapete:{
+      experiencia:['Páginas do Chão','Mapa Antigo','Constelação dos Estudos','Trilha da Biblioteca','Jardim de Pergaminhos','Relógio de Areia','Labirinto do Saber','Estante Infinita','Caminho das Letras','Céu dos Mestres'],
+      brilho:['Rio de Estrelas','Aurora Boreal','Vitral do Amanhecer','Mar de Diamantes','Cometa Dourado','Jardim de Cristais','Lua Cheia','Arco-Íris Noturno','Faíscas do Festival','Portal de Luz'],
+      velocidade:['Correnteza Verde','Pista do Vendaval','Folhas em Corrida','Onda de Vento','Trilha do Falcão','Espiral da Brisa','Campos em Movimento','Rastro de Relâmpago','Nuvens Apressadas','Horizonte Aberto'],
+      ima:['Espiral Gravitacional','Maré que Retorna','Anéis do Planeta','Centro do Mundo','Órbitas Cruzadas','Coração de Ferro','Porta Circular','Chamado da Lua','Redemoinho Calmo','Encontro das Correntes'],
+      vinculo:['Dois Rios Unidos','Jardim da Família','Laços Entrelaçados','Ponte Florida','Círculo do Abraço','Árvore da Casa','Estrelas Companheiras','Caminho de Volta','Ninho Aconchegante','Corações em Órbita']
+    },
+    luminaria:{
+      experiencia:['Vela do Estudo','Globo Iluminado','Pena de Luz','Ampulheta Acesa','Chave Dourada','Estrela do Arquivo','Pergaminho Brilhante','Olho da Vigília','Compasso Luminoso','Coroa de Velas'],
+      brilho:['Lua Engarrafada','Cometa de Mesa','Sol em Miniatura','Arco-Íris Suspenso','Gota de Aurora','Espelho de Faíscas','Diamante Flutuante','Farol Colorido','Estrela Cadente','Vitral Aceso'],
+      velocidade:['Pluma Luminosa','Flecha de Luz','Espiral do Vento','Lanterna do Falcão','Roda Brilhante','Brisa Engarrafada','Relâmpago Preso','Nuvem Apressada','Manto de Faíscas Verdes','Trilha Luminosa'],
+      ima:['Âncora de Luz','Núcleo Brilhante','Anel Orbital','Coração de Ferro Aceso','Sino Luminoso','Espiral que Chama','Lua de Maré','Porta de Luz Circular','Eixo Iluminado','Chave do Encontro'],
+      vinculo:['Laço de Luz','Aliança Brilhante','Nó Luminoso','Árvore de Corações','Ponte Acesa','Chave da Casa','Círculo de Amigos','Mãos de Luz','Estrela Companheira','Juramento Iluminado']
+    }
+  };
+  var ITEMS=[], ITEM_BY_ID={};
+  Object.keys(CATS).forEach(function(cat){
+    ATTRS.forEach(function(attr){
+      var base={id:cat+'-'+attr.id+'-base',cat:cat,attr:attr.id,name:attr[cat]};
+      ITEMS.push(base);ITEM_BY_ID[base.id]=base;
+      EXTRA[cat][attr.id].forEach(function(name,index){
+        var item={id:cat+'-'+attr.id+'-'+(index+2),cat:cat,attr:attr.id,name:name};
+        ITEMS.push(item);ITEM_BY_ID[item.id]=item;
+      });
+    });
+  });
   var arrangement={trofeu:[],tapete:[],luminaria:[]};
 
   function storageKey(){
@@ -105,16 +153,24 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
     try{
       var saved=JSON.parse(localStorage.getItem(storageKey())||'null');
       if(saved){Object.keys(CATS).forEach(function(cat){
-        if(Array.isArray(saved[cat])) arrangement[cat]=saved[cat].slice(0,HOUSES[raritySelect.value].slots[cat]);
+        if(Array.isArray(saved[cat])) arrangement[cat]=saved[cat].map(function(id){
+          return ATTRS.some(function(attr){return attr.id===id;})?cat+'-'+id+'-base':id;
+        }).filter(function(id){
+          return ITEM_BY_ID[id]&&ITEM_BY_ID[id].cat===cat;
+        }).slice(0,HOUSES[raritySelect.value].slots[cat]);
       });}
     }catch(e){}
   }
   function saveArrangement(){
     try{localStorage.setItem(storageKey(),JSON.stringify(arrangement));}catch(e){}
   }
-  function pieceName(cat,attrId){
-    var attr=ATTRS.filter(function(a){return a.id===attrId;})[0];
-    return attr?attr[cat]:attrId;
+  function pieceName(cat,itemId){
+    if(ITEM_BY_ID[itemId]) return ITEM_BY_ID[itemId].name;
+    var attr=ATTRS.filter(function(a){return a.id===itemId;})[0];
+    return attr?attr[cat]:itemId;
+  }
+  function normalized(text){
+    return String(text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   }
   function renderStyles(selected){
     var house=HOUSES[raritySelect.value];
@@ -154,23 +210,34 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
       }
     });
     catalogBox.innerHTML='';
-    Object.keys(CATS).forEach(function(cat){
-      ATTRS.forEach(function(attr){
-        var full=arrangement[cat].length>=house.slots[cat];
-        var duplicateTrophy=cat==='trofeu'&&arrangement.trofeu.indexOf(attr.id)!==-1;
-        var button=document.createElement('button');button.type='button';button.className='piece-btn';
-        button.disabled=full||duplicateTrophy;
-        button.textContent=CATS[cat].icon+' '+attr[cat];
-        var small=document.createElement('small');
-        small.textContent=CATS[cat].label+' · '+attr.label+(duplicateTrophy?' · já colocado':full?' · vagas cheias':'');
-        button.appendChild(small);
-        button.addEventListener('click',function(){
-          if(arrangement[cat].length>=house.slots[cat]) return;
-          if(cat==='trofeu'&&arrangement.trofeu.indexOf(attr.id)!==-1) return;
-          arrangement[cat].push(attr.id);saveArrangement();renderEditor();
-        });
-        catalogBox.appendChild(button);
+    var query=normalized(catalogSearch.value).trim();
+    var visibleItems=ITEMS.filter(function(item){
+      var attr=ATTRS.filter(function(a){return a.id===item.attr;})[0];
+      return (catalogType.value==='all'||item.cat===catalogType.value)
+        &&(catalogAttr.value==='all'||item.attr===catalogAttr.value)
+        &&(!query||normalized(item.name+' '+CATS[item.cat].label+' '+attr.label).indexOf(query)!==-1);
+    });
+    catalogCount.textContent=visibleItems.length+' de '+ITEMS.length+' itens';
+    if(!visibleItems.length){
+      var empty=document.createElement('p');empty.className='mut';empty.textContent='Nenhum item encontrado com esse filtro.';
+      catalogBox.appendChild(empty);
+    }
+    visibleItems.forEach(function(item){
+      var attr=ATTRS.filter(function(a){return a.id===item.attr;})[0];
+      var full=arrangement[item.cat].length>=house.slots[item.cat];
+      var duplicateTrophy=item.cat==='trofeu'&&arrangement.trofeu.indexOf(item.id)!==-1;
+      var button=document.createElement('button');button.type='button';button.className='piece-btn';
+      button.disabled=full||duplicateTrophy;
+      button.textContent=CATS[item.cat].icon+' '+item.name;
+      var small=document.createElement('small');
+      small.textContent=CATS[item.cat].label+' · '+attr.label+(duplicateTrophy?' · já colocado':full?' · vagas cheias':'');
+      button.appendChild(small);
+      button.addEventListener('click',function(){
+        if(arrangement[item.cat].length>=house.slots[item.cat]) return;
+        if(item.cat==='trofeu'&&arrangement.trofeu.indexOf(item.id)!==-1) return;
+        arrangement[item.cat].push(item.id);saveArrangement();renderEditor();
       });
+      catalogBox.appendChild(button);
     });
     var total=arrangement.trofeu.length+arrangement.tapete.length+arrangement.luminaria.length;
     var capacity=house.slots.trofeu+house.slots.tapete+house.slots.luminaria;
@@ -184,6 +251,9 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
   }
 
   raritySelect.addEventListener('change',function(){setTier(raritySelect.value,1);});
+  catalogType.addEventListener('change',renderEditor);
+  catalogAttr.addEventListener('change',renderEditor);
+  catalogSearch.addEventListener('input',renderEditor);
   styleSelect.addEventListener('change',function(){
     try{localStorage.setItem(storageKey()+':estilo',styleSelect.value);}catch(e){}
     renderEditor();
