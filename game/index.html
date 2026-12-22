@@ -3240,7 +3240,7 @@ function onlineConnect(){
         passTxt="<br>🎫 Passe: <b>+"+m.passXpGained+" XP</b>"+
           (m.passLeveledUp?(" — <b>subiu para o nível "+m.passLevelAfter+"!</b>"):(" · nível "+m.passLevelAfter))+
           (online.pass?(" ("+online.pass.xpIntoLevel+"/"+online.pass.xpPerLevel+" XP)"):"")+
-          (m.passXpCapped>0?" · teto de XP de hoje atingido":"");
+          ;
       }
       showNotice(m.passLeveledUp?"🎫 PASSE NÍVEL "+m.passLevelAfter+"!":"ENTREGA FEITA!",
         "Você entregou <b>"+m.deliveredPoints+" de saldo interno</b> ao coletor."+passTxt+"<br>"+
