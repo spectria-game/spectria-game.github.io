@@ -729,7 +729,7 @@
       </div>
 
       <div class="stage">
-        <canvas id="game" width="720" height="720" tabindex="0" autofocus aria-label="Mapa gigante de Spectria, 43.200 por 43.200 metros, com 2.000 parcelas e 9 áreas: a câmera segue o seu Spectrim enquanto ele coleta os Spectrites coloridas. Use WASD ou as setas do teclado para andar"></canvas>
+        <canvas id="game" width="720" height="720" tabindex="0" autofocus aria-label="Mapa gigante de Spectria, 43.200 por 43.200 metros, com 2.000 parcelas, no máximo 1.000 lands e 9 áreas: a câmera segue o seu Spectrim enquanto ele coleta os Spectrites coloridas. Use WASD ou as setas do teclado para andar"></canvas>
         <div class="map-info" aria-live="off">
           <span id="locArea">Praça do Cristal</span>
           <span id="locParcel">Parcela D4</span>
@@ -820,7 +820,7 @@
 
       <div class="tabpage" id="tab-pebbles">
         <h2>SPECTRITES POR RARIDADE</h2>
-        <p class="sub">Os Spectrites nascem espalhadas pelo mapa gigante de Spectria — 2.000 parcelas em 9 áreas, num mapa de 43.200 × 43.200 metros — e voltam a aparecer depois de coletadas. Cada raridade vale uma quantidade de <b>moeda interna</b>. Os Spectrites coletadas ficam <b>para entregar</b>: leve-as ao <b>coletor mais próximo</b> — nesta versão de teste há um coletor <b>sempre ativo no centro de cada uma das 9 áreas</b> (◆ dourado no minimapa, com seta e distância para o mais próximo) e a entrega funciona <b>a qualquer momento</b>, sem esperar o ciclo. Ao entregar, o valor entra no seu <b>saldo interno</b> (separado do Spectre) e o coletor paga a taxinha da Ronin para mandar/registrar os Spectrites. O <b>ciclo de 10 minutos</b> continua aparecendo como regra do jogo real: nele, se o ciclo terminar sem entrega, os Spectrites ficam para o <b>dono da terra</b> onde foram coletadas — no teste, isso não acontece.</p>
+        <p class="sub">Os Spectrites nascem espalhadas pelo mapa gigante de Spectria — 2.000 parcelas (no máximo 1.000 lands) em 9 áreas, num mapa de 43.200 × 43.200 metros — e voltam a aparecer depois de coletadas. Cada raridade vale uma quantidade de <b>moeda interna</b>. Os Spectrites coletadas ficam <b>para entregar</b>: leve-as ao <b>coletor mais próximo</b> — nesta versão de teste há um coletor <b>sempre ativo no centro de cada uma das 9 áreas</b> (◆ dourado no minimapa, com seta e distância para o mais próximo) e a entrega funciona <b>a qualquer momento</b>, sem esperar o ciclo. Ao entregar, o valor entra no seu <b>saldo interno</b> (separado do Spectre) e o coletor paga a taxinha da Ronin para mandar/registrar os Spectrites. O <b>ciclo de 10 minutos</b> continua aparecendo como regra do jogo real: nele, se o ciclo terminar sem entrega, os Spectrites ficam para o <b>dono da terra</b> onde foram coletadas — no teste, isso não acontece.</p>
         <div id="pebbleList"></div>
         <div class="session-total">
           <span>Para entregar ao coletor: <b id="sideStones">0</b> Spectrites</span>
@@ -857,7 +857,7 @@
           <p class="msg" id="saveMsg" role="status"></p>
         </div>
         <ol class="howto">
-          <li><b>Explore o mapa gigante</b> com WASD/setas no computador ou o joystick touch no celular — a câmera segue você pelo mapa de 43.200 × 43.200 metros, entre as 2.000 parcelas e 9 áreas.</li>
+          <li><b>Explore o mapa gigante</b> com WASD/setas no computador ou o joystick touch no celular — a câmera segue você pelo mapa de 43.200 × 43.200 metros, entre as 2.000 parcelas, as 1.000 lands e 9 áreas.</li>
           <li><b>Olhe o minimapa</b> no canto do jogo: ele mostra onde você está, onde brilham os Spectrites raras e os <b>◆ dourados dos 9 coletores</b> (o mais próximo fica com um anel branco).</li>
           <li><b>Passe por cima dos Spectrites</b> para coletar. Elas ficam no contador <b>para entregar</b> até você levá-las ao coletor.</li>
           <li><b>Caçe as raras</b>: a Hongbao épica vale 10 e a Zuanshi lendária vale 25 de saldo interno.</li>
@@ -1176,7 +1176,7 @@ function drawPebble(ctx,x,y,size,type,t,phase){
 var canvas=$("game"), ctx=canvas.getContext("2d");
 var W=720,H=720;                       /* viewport (what the camera shows) */
 var WORLD_W=432000, WORLD_H=432000;    /* mapa 10x maior em cada lado: 432.000 x 432.000 (43.200 m) */
-var PARCEL=72000, REGION=144000;       /* grade de setores 6x6 (nomes A1..F6), 3x3 = 9 áreas, 2.000 lands */
+var PARCEL=72000, REGION=144000;       /* grade de setores 6x6 (nomes A1..F6), 3x3 = 9 áreas, 2.000 parcelas, máx. 1.000 lands */
 var CENTER=216000;                     /* Praça do Cristal, no centro do mapa */
 var AREAS=[
   {name:"Bosque das Rosas", pal:["#36215f","#2e1c55"], road:"#46307c", accent:"#ff7ad9"},
@@ -1217,10 +1217,11 @@ for(var cri=0;cri<3;cri++)for(var cci=0;cci<3;cci++){
 }
 
 /* ===== Lands espalhadas no mapa (regra de Marcus, 2026-12-22) =====
-   2.000 lands distribuidas pelo mapa inteiro numa grade global de
-   50 colunas x 40 fileiras (uma por celula, deslocamento deterministico
-   pequeno), mantendo a proporcao original 24/9/3 com arredondamento:
-   1.333 Comuns, 500 Raras, 167 Epicas (epicas na faixa das 3 areas da
+   Regra de Marcus: lands no MAXIMO 1.000, sempre; parcelas 2.000.
+   Grade global de 50 colunas x 40 fileiras = 2.000 parcelas, com as
+   1.000 lands em xadrez ((coluna+fileira) par) e as outras 1.000
+   parcelas livres. Proporcao 24/9/3: 667 Comuns, 250 Raras, 83 Epicas
+   (epicas na faixa das 3 areas da
    fileira do meio, como antes). Comum 4 quadradinhos (2x2), Rara 8,
    Epica 16 (4x4). O tamanho da land nao cresceu: 1 quadradinho = 180
    (Comum 360, Rara 720x360 ou 360x720, Epica 720). Nenhuma land cobre
@@ -1243,14 +1244,15 @@ var LAND_SPRITES={};
 });
 var LAND_PLOTS=[];
 (function(){
-  var slots=[], middle=[], i, slot;
-  for(slot=0;slot<2000;slot++){ slots.push(slot); var r=Math.floor(slot/50); if(r>=14&&r<=25) middle.push(slot); }
+  var slots=[], middle=[], i, slot, number=0;
+  for(slot=0;slot<2000;slot++){ if((slot%50+Math.floor(slot/50))%2!==0) continue;
+    slots.push(slot); var r=Math.floor(slot/50); if(r>=14&&r<=25) middle.push(slot); }
   var epic={}, rare={};
-  for(i=0;i<167;i++) epic[middle[Math.floor((i+0.5)*middle.length/167)]]=true;
+  for(i=0;i<83;i++) epic[middle[Math.floor((i+0.5)*middle.length/83)]]=true;
   var rest=slots.filter(function(x){ return !epic[x]; });
-  for(i=0;i<500;i++) rare[rest[Math.floor((i+0.5)*rest.length/500)]]=true;
-  for(slot=0;slot<2000;slot++){
-    var tier=epic[slot]?"epic":(rare[slot]?"rare":"common"), number=slot+1;
+  for(i=0;i<250;i++) rare[rest[Math.floor((i+0.5)*rest.length/250)]]=true;
+  for(var si=0;si<slots.length;si++){ slot=slots[si]; number++;
+    var tier=epic[slot]?"epic":(rare[slot]?"rare":"common");
     var col=slot%50, row=Math.floor(slot/50);
     var cx=(col+0.5)*(WORLD_W/50)+(((slot*53)%5)-2)*1400;
     var cy=(row+0.5)*(WORLD_H/40)+(((slot*41)%5)-2)*1350;
@@ -1266,26 +1268,30 @@ var LAND_PLOTS=[];
     else{ w=4;h=4; }
     var width=w*LAND_CELL, height=h*LAND_CELL;
     var areaIndex=Math.min(2,Math.floor(cy/REGION))*3+Math.min(2,Math.floor(cx/REGION));
-    LAND_PLOTS.push({id:"land-"+String(number).padStart(3,"0"),number:number,slot:slot,
+    LAND_PLOTS.push({id:"land-"+String(number).padStart(3,"0"),number:number,parcelNumber:slot+1,slot:slot,
       areaIndex:areaIndex,tier:tier,variant:(number%2)+1,cx:cx,cy:cy,width:width,height:height,
       x:cx-width/2,y:cy-height/2,squares:w*h});
   }
 })();
 /* cada land fica inteira na sua celula 50x40: basta olhar a land da
    celula do ponto (folga ate a borda e muito maior que margem/raio) */
+var LAND_BY_SLOT={}; LAND_PLOTS.forEach(function(L){ LAND_BY_SLOT[L.slot]=L; });
 function candidateLand(x,y){
   var col=Math.max(0,Math.min(49,Math.floor(x/(WORLD_W/50))));
   var row=Math.max(0,Math.min(39,Math.floor(y/(WORLD_H/40))));
-  return LAND_PLOTS[row*50+col];
+  if((col+row)%2!==0) return null; /* parcela livre, sem land */
+  return LAND_BY_SLOT[row*50+col]||null;
 }
 function isInsideLand(x,y,margin){
   margin=margin||0;
   var L=candidateLand(x,y);
+  if(!L) return false;
   return x>L.x-margin&&x<L.x+L.width+margin&&y>L.y-margin&&y<L.y+L.height+margin;
 }
 /* colisão Spectrim x land: empurra o círculo para fora pelo lado curto */
 function resolveLandCollision(obj,radius){
   var L=candidateLand(obj.x,obj.y);
+  if(!L) return;
   var closestX=Math.max(L.x,Math.min(L.x+L.width,obj.x));
   var closestY=Math.max(L.y,Math.min(L.y+L.height,obj.y));
   var dx=obj.x-closestX, dy=obj.y-closestY, dist=Math.hypot(dx,dy);
