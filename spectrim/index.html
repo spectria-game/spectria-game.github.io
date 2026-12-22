@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spectria — Spectrim único</title>
+<meta name="description" content="Imagem pixel art única e reproduzível de cada Spectrim, gerada pelo endereço do contrato e número do token.">
+<link rel="icon" href="../assets/spectria-icone-oficial.jpg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:radial-gradient(1000px 560px at 50% -10%,#3b1d7a,#120826 62%);color:#f3efff;min-height:100vh}
+.wrap{max-width:980px;margin:auto;padding:28px 20px 48px}header{display:flex;align-items:center;gap:14px}header img.ic{width:44px;height:44px;border-radius:50%}header img.wm{height:32px}nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}nav a{color:#c4b5fd;text-decoration:none;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:rgba(43,24,92,.55);border:1px solid rgba(167,139,250,.35);border-radius:20px;padding:22px}
+canvas{width:100%;height:auto;aspect-ratio:1;border-radius:16px;image-rendering:pixelated;background:#160a33}
+h1{font-family:Georgia,serif;margin:4px 0}.mut{color:#c4b5fd;word-break:break-all}.traits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.trait{background:rgba(24,10,54,.72);border-radius:12px;padding:10px}.trait b{display:block}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:800;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px;margin:6px 6px 0 0;background:linear-gradient(90deg,#6d28d9,#8b5cf6,#f472b6)}
+pre{white-space:pre-wrap;word-break:break-all;background:#0b0520;border-radius:14px;padding:16px;max-height:420px;overflow:auto;font-size:.78rem}
+label{display:block;font-weight:700;margin-top:12px}input,select{width:100%;padding:11px;border-radius:10px;border:1px solid rgba(167,139,250,.45);background:#160a33;color:#fff;font:inherit}
+</style></head><body><main class="wrap">
+<header><img class="ic" src="../assets/spectria-icone-oficial.jpg" alt="Spectrim"><img class="wm" src="../assets/spectria-wordmark-oficial-transparente.png" alt="SPECTRIA">
+<nav><a href="../">Início</a><a href="../game/">Jogar</a><a href="../mintagem-saigon/">Ovo Saigon</a></nav></header>
+<div class="grid">
+<section class="card"><canvas id="art" width="480" height="480" role="img" aria-label="Imagem única do Spectrim"></canvas>
+<div><a class="btn" id="downloadPng" download="spectrim.png">Baixar PNG</a>
+<a class="btn" id="downloadJson" download="spectrim-metadados.json">Baixar metadados</a></div></section>
+<section class="card"><p class="mut">Ativo NFT original e único</p><h1 id="title">Spectrim</h1>
+<p class="mut" id="identity"></p><div class="traits" id="traits"></div>
+<details><summary>Ver metadados reproduzíveis</summary><pre id="metadata"></pre></details>
+<form id="form">
+<label>Contrato SpectrimNFT<input name="contract" required></label>
+<label>Número do token<input name="tokenId" type="number" min="1" required></label>
+<label>Raridade<select name="rarity"><option value="0">Comum</option><option value="1">Incomum</option><option value="2">Raro</option><option value="3">Épico</option><option value="4">Lendário</option></select></label>
+<label>Velocidade<input name="speed" type="number" min="1" max="5" required></label>
+<label>Ímã<input name="magnet" type="number" min="1" max="5" required></label>
+<label>Brilho<input name="shine" type="number" min="0" required></label>
+<button class="btn" type="submit">Gerar este Spectrim</button>
+</form></section></div></main>
+<script src="../assets/spectrim-visual.js"></script>
+<script>
+"use strict";
+const defaults={chainId:202601,contract:"0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c",tokenId:13,rarity:0,speed:4,magnet:2,shine:125};
+const q=new URLSearchParams(location.search);
+const input={...defaults};
+for(const k of Object.keys(defaults)) if(q.has(k)) input[k]=k==="contract"?q.get(k):Number(q.get(k));
+const form=document.getElementById("form");
+for(const k of ["contract","tokenId","rarity","speed","magnet","shine"]) form.elements[k].value=input[k];
+const visual=SpectrimVisual.drawPortrait(document.getElementById("art"),input);
+const metadata=SpectrimVisual.metadataFor(input);
+document.getElementById("title").textContent="Spectrim #"+visual.tokenId+" · "+visual.rarityName;
+document.getElementById("identity").innerHTML="Contrato "+visual.contract+"<br>Token #"+visual.tokenId+"<br>Assinatura visual "+visual.fingerprint;
+const rows=[["Cor",visual.paletteName],["Padrão",visual.pattern],["Olhos",visual.eyes],["Boca",visual.mouth],["Crista",visual.crest],["Aura",visual.aura],["Fundo",visual.background],["Spectrite",visual.spectriteName]];
+document.getElementById("traits").innerHTML=rows.map(r=>'<div class="trait"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join("");
+document.getElementById("metadata").textContent=JSON.stringify(metadata,null,2);
+const png=document.getElementById("downloadPng");
+png.href=document.getElementById("art").toDataURL("image/png"); png.download="spectrim-"+visual.tokenId+".png";
+const json=document.getElementById("downloadJson");
+json.href=URL.createObjectURL(new Blob([JSON.stringify(metadata,null,2)],{type:"application/json"}));
+json.download="spectrim-"+visual.tokenId+"-metadados.json";
+form.addEventListener("submit",e=>{e.preventDefault();const data=new FormData(form);const next=new URLSearchParams();
+for(const [k,v] of data.entries()) next.set(k,v);location.search=next.toString();});
+</script></body></html>
