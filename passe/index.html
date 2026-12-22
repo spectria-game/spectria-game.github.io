@@ -81,10 +81,10 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 /* ===== POPUP CENTRAL DE REVELACAO RNG ===== */
 .reveal-overlay{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:18px;background:rgba(5,2,16,.78);backdrop-filter:blur(6px)}
 .reveal-overlay.open{display:grid}
-.reveal-card{width:min(440px,100%);text-align:center;border-radius:26px;padding:28px 24px 24px;background:linear-gradient(165deg,#3b1478,#1d0b42 60%,#120626);border:2px solid rgba(251,191,36,.75);box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 60px rgba(139,92,246,.55);animation:revealPop .35s cubic-bezier(.2,1.6,.4,1)}
+.reveal-card{width:min(440px,100%);max-height:94vh;overflow-y:auto;text-align:center;border-radius:26px;padding:28px 24px 24px;background:linear-gradient(165deg,#3b1478,#1d0b42 60%,#120626);border:2px solid rgba(251,191,36,.75);box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 60px rgba(139,92,246,.55);animation:revealPop .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes revealPop{from{transform:scale(.7) translateY(30px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 .reveal-kicker{letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:900;font-size:.8rem}
-.reveal-stage{height:210px;display:grid;place-items:center;margin:10px 0}
+.reveal-stage{height:228px;min-height:228px;display:grid;place-items:center;margin:6px 0 8px;position:relative;z-index:1}
 .reveal-stage img,.reveal-stage canvas{width:210px;height:210px;object-fit:contain;filter:drop-shadow(0 16px 34px rgba(139,92,246,.65))}
 .reveal-stage canvas{image-rendering:pixelated;border-radius:18px}
 .reveal-stage .symbol{width:150px;height:150px;font-size:4rem}
@@ -95,15 +95,18 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 /* Ovo do nivel 50: NADA de itens rolando. O ovo treme, racha em
    etapas (linhas de rachadura acendendo) e a casca se abre em duas
    metades antes de revelar o Spectrim que nasceu. */
-.egg-scene{position:relative;width:230px;height:230px}
-.egg-scene.waiting{animation:eggWobble .5s infinite alternate ease-in-out;transform-origin:50% 88%}
+.egg-scene{position:relative;width:190px;height:224px;display:grid;place-items:center}
+/* Fundo parado: so o ovo recortado (sem o fundo da imagem) balanca. */
+.egg-scene:before{content:"";position:absolute;inset:6px 0;border-radius:50%;background:radial-gradient(circle at 50% 48%,rgba(167,139,250,.34),rgba(76,29,149,.16) 52%,transparent 72%)}
+.egg-only{position:relative;width:168px;height:211px;will-change:transform}
+.egg-only.waiting{animation:eggWobble .5s infinite alternate ease-in-out;transform-origin:50% 92%}
 @keyframes eggWobble{from{transform:rotate(-2.4deg) translateY(0)}to{transform:rotate(2.4deg) translateY(-4px)}}
-.egg-shell{position:absolute;inset:0;background-size:cover;background-position:center;border-radius:22px;transition:transform .75s cubic-bezier(.3,1.4,.4,1),opacity .75s}
+.egg-shell{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center;transition:transform .75s cubic-bezier(.3,1.4,.4,1),opacity .75s}
 .egg-shell.top{clip-path:polygon(0 0,100% 0,100% 40%,84% 49%,67% 41%,50% 51%,33% 42%,16% 50%,0 43%)}
 .egg-shell.bottom{clip-path:polygon(0 43%,16% 50%,33% 42%,50% 51%,67% 41%,84% 49%,100% 40%,100% 100%,0 100%)}
-.egg-scene.opening{animation:none}
-.egg-scene.opening .egg-shell.top{transform:translate(-26px,-58px) rotate(-16deg);opacity:0}
-.egg-scene.opening .egg-shell.bottom{transform:translate(18px,34px) rotate(7deg);opacity:0}
+.egg-scene.opening .egg-only{animation:none}
+.egg-scene.opening .egg-shell.top{transform:translate(-22px,-42px) rotate(-16deg);opacity:0}
+.egg-scene.opening .egg-shell.bottom{transform:translate(14px,10px) rotate(7deg);opacity:0}
 .egg-cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 5px #fff)}
 .egg-cracks path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s}
 .egg-scene.crack-1 .egg-cracks .c1{opacity:.95}
@@ -112,7 +115,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 .egg-flash{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(253,230,138,.85) 38%,transparent 70%);opacity:0;pointer-events:none}
 .egg-scene.opening .egg-flash{animation:eggFlash .8s ease-out}
 @keyframes eggFlash{0%{opacity:0;transform:scale(.4)}35%{opacity:1}100%{opacity:0;transform:scale(1.35)}}
-.reveal-info{text-align:center}
+.reveal-info{text-align:center;position:relative;z-index:2;clear:both;margin-top:2px}
 .reveal-title{font-family:"Cinzel Decorative",Georgia,serif;font-size:1.7rem;line-height:1.15;color:#fff}
 .reveal-rarity{display:inline-block;margin-top:10px;border-radius:999px;padding:6px 16px;font-weight:900;background:#e5e7eb;color:#1f2937}
 .reveal-rarity.incomum{background:#34d399}.reveal-rarity.raro{background:#60a5fa;color:#082f49}
@@ -303,7 +306,7 @@ scroller.addEventListener('pointerdown',e=>{if(e.target.closest('.claim-btn'))re
 scroller.addEventListener('pointermove',e=>{if(drag)scroller.scrollLeft=drag.left-(e.clientX-drag.x);});
 scroller.addEventListener('pointerup',()=>drag=null);
 const SLOT_ITEMS=[['Coroa','Cabeça · +XP','../assets/item-cabeca-coroa.webp'],['Óculos','Rosto · +Brilho','../assets/item-rosto-oculos.webp'],['Cachecol','Corpo · +Velocidade','../assets/item-corpo-cachecol.webp'],['Lanterna','Flutuante · +Ímã','../assets/item-flutuante-lanterna.webp'],['Halo','Aura · +Vínculo','../assets/item-aura-halo.webp']];
-const EGG_IMG='../assets/spectria-ovo-oficial.webp';
+const EGG_IMG='../assets/spectria-ovo-recortado.webp';
 let revealTimer=null;
 function closeReveal(){const o=document.getElementById('revealOverlay');o.classList.remove('open');if(revealTimer){clearInterval(revealTimer);revealTimer=null;}}
 /* Monta a revelacao de um Spectrim recem-nascido: desenho pixel unico
@@ -355,21 +358,21 @@ function eggRevealPopup(opts){
  if(revealTimer){clearInterval(revealTimer);revealTimer=null;}
  stage.className='reveal-stage';
  const img=opts.img||EGG_IMG;
- stage.innerHTML='<div class="egg-scene waiting" id="eggScene">'
+ stage.innerHTML='<div class="egg-scene" id="eggScene"><div class="egg-only waiting">'
   +'<div class="egg-shell bottom" style="background-image:url('+img+')"></div>'
   +'<div class="egg-shell top" style="background-image:url('+img+')"></div>'
-  +'<svg class="egg-cracks" viewBox="0 0 230 230" aria-hidden="true">'
-  +'<path class="c1" d="M38 104 L66 116 L88 99 L112 117 L136 100 L160 115 L192 96"/>'
-  +'<path class="c2" d="M88 99 L80 76 L94 58 M136 100 L146 74 L134 52 M112 117 L104 142 L118 162"/>'
-  +'<path class="c3" d="M66 116 L50 138 L62 158 M160 115 L178 136 L166 158 M94 58 L104 40 M134 52 L148 34"/>'
-  +'</svg><div class="egg-flash"></div></div>';
+  +'<svg class="egg-cracks" viewBox="0 0 168 211" aria-hidden="true">'
+  +'<path class="c1" d="M18 96 L42 106 L62 92 L84 107 L104 93 L126 105 L150 88"/>'
+  +'<path class="c2" d="M62 92 L56 70 L68 52 M104 93 L112 68 L102 46 M84 107 L78 130 L90 150"/>'
+  +'<path class="c3" d="M42 106 L30 126 L40 146 M126 105 L140 124 L130 146 M68 52 L76 36 M102 46 L114 30"/>'
+  +'</svg></div><div class="egg-flash"></div></div>';
  info.innerHTML='<p class="reveal-detail">'+(opts.waitText||'O ovo está rachando…')+'</p>';
  const scene=stage.querySelector('#eggScene');
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const revealP=opts.reveal?Promise.resolve().then(opts.reveal).catch(e=>({error:e})):Promise.resolve(null);
  return Promise.all([wait(900),revealP]).then(async([_,result])=>{
   if(result&&result.error){
-   scene.classList.remove('waiting');
+   const eggOnly=scene.querySelector('.egg-only'); if(eggOnly)eggOnly.classList.remove('waiting');
    info.innerHTML='<p class="reveal-detail">O ovo continua fechado na sua carteira.</p>';
    return revealCloseButton(actions,result);
   }
@@ -552,7 +555,7 @@ async function openEggPopup(eggId){
   var account=await F.connect(claimStatus);
   var pendKey="spectria-saigon-pending-egg:"+EGG.toLowerCase();
   try{localStorage.setItem(pendKey,JSON.stringify({eggId:String(eggId),account:account.toLowerCase()}))}catch(e){}
-  var opened=await window.SpectriaRevealPopup({mode:"egg",img:"../assets/spectria-ovo-oficial.webp",waitText:"Confirme na carteira para abrir o ovo #"+eggId+"…",reveal:async function(){
+  var opened=await window.SpectriaRevealPopup({mode:"egg",img:"../assets/spectria-ovo-recortado.webp",waitText:"Confirme na carteira para abrir o ovo #"+eggId+"…",reveal:async function(){
     var hatchPrice=await F.readPrice(EGG,"0x18ecf365",10000000000000000n);
     var abertura=await F.send(EGG,"0xc8c18842"+F.wordUint(eggId),hatchPrice);
     var log=F.findLog(abertura.receipt,EGG,"0xa931ed2ddfb56d09dc747443937218e92e1ae45b222b463b902c37d50d58b6ed");
