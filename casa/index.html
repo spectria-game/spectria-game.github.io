@@ -61,7 +61,7 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
 <p class="mut" id="editor-status">Prévia da casa Comum. Ao conectar, quem tiver land NFT abre direto na raridade da sua casa. Clique numa peça do catálogo para colocar na próxima vaga livre; clique numa vaga ocupada para retirar a peça. O arranjo fica salvo neste navegador por carteira e casa.</p>
 <div class="toolbar">
 <label for="raridade">Casa</label>
-<select id="raridade"><option value="common">Comum · 4 peças</option><option value="rare">Rara · 8 peças</option><option value="epic">Épica · 16 peças</option></select>
+<select id="raridade"><option value="common">Comum · 3 peças</option><option value="rare">Rara · 8 peças</option><option value="epic">Épica · 16 peças</option></select>
 <label for="estilo">Estrutura</label>
 <select id="estilo"></select>
 <button class="btn ghost" id="limpar" type="button">Limpar decoração</button>
@@ -83,7 +83,7 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
 
 <h2>Casas por raridade</h2>
 <div class="grid">
-<article class="card"><img src="../assets/lands/estrutura-comum-1.png" alt="Cabana Fantasma"><h3>Comum — Cabana Fantasma / Tenda Cogumelo</h3><p>Interior 8×6 · 1 ambiente</p><p class="mut">4 peças: 1 troféu · 1 tapete · 2 luminárias</p></article>
+<article class="card"><img src="../assets/lands/estrutura-comum-1.png" alt="Cabana Fantasma"><h3>Comum — Cabana Fantasma / Tenda Cogumelo</h3><p>Interior 8×6 · 1 ambiente</p><p class="mut">3 peças: 1 troféu · 1 tapete · 1 luminária</p></article>
 <article class="card"><img src="../assets/lands/estrutura-rara-1.png" alt="Torre de Cristal"><h3>Rara — Torre de Cristal / Casa Árvore Observatório</h3><p>Interior 12×8 · sala + quarto/observatório</p><p class="mut">8 peças: 2 troféus · 2 tapetes · 4 luminárias</p></article>
 <article class="card"><img src="../assets/lands/estrutura-epica-1.png" alt="Castelo Dourado"><h3>Épica — Castelo Dourado / Templo do Portal</h3><p>Interior 16×12 · hall + galeria + quarto + jardim interno/portal</p><p class="mut">16 peças: 5 troféus · 3 tapetes · 8 luminárias</p></article>
 </div>
@@ -112,7 +112,7 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
   var catalogSearch=document.getElementById('catalogo-busca'), catalogCount=document.getElementById('catalogo-contagem');
   var account='visitante', ownedHouse=null;
   var HOUSES={
-    common:{label:'Comum',interior:'8×6',rooms:['Sala/quarto único'],styles:['Cabana Fantasma','Tenda Cogumelo'],slots:{trofeu:1,tapete:1,luminaria:2}},
+    common:{label:'Comum',interior:'8×6',rooms:['Sala/quarto único'],styles:['Cabana Fantasma','Tenda Cogumelo'],slots:{trofeu:1,tapete:1,luminaria:1}},
     rare:{label:'Rara',interior:'12×8',rooms:['Sala principal','Quarto/observatório'],styles:['Torre de Cristal','Casa Árvore Observatório'],slots:{trofeu:2,tapete:2,luminaria:4}},
     epic:{label:'Épica',interior:'16×12',rooms:['Hall','Galeria de troféus','Quarto principal','Jardim interno/portal'],styles:['Castelo Dourado','Templo do Portal'],slots:{trofeu:5,tapete:3,luminaria:8}}
   };
@@ -335,7 +335,7 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
     var tapete,luminaria;
     if(tier==='common'){
       tapete=[{x:0.25,y:0,z:0.55}];
-      luminaria=[{x:-w/2+0.62,y:0,z:d/2-0.62},{x:w/2-0.62,y:0,z:d/2-0.62}];
+      luminaria=[{x:-w/2+0.62,y:0,z:d/2-0.62}];
     }else if(tier==='rare'){
       tapete=[{x:-w/4,y:0,z:0.75},{x:w/4,y:0,z:0.75}];
       luminaria=[{x:-w/2+0.62,y:0,z:d/2-0.62},{x:w/2-0.62,y:0,z:d/2-0.62},{x:-w/2+0.62,y:0,z:0.3},{x:w/2-0.62,y:0,z:0.3}];
