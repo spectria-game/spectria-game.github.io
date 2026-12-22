@@ -88,14 +88,14 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <p class="kicker">Temporada 1 · 50 níveis · duas trilhas</p><h1>Passe de Temporada</h1><div class="swoosh"></div>
 <p class="lead">Arraste a trilha para o lado e veja cada recompensa no seu quadrado: <b>em cima, a trilha gratuita</b> para todo jogador; <b>embaixo, a trilha do passe</b>, com recompensas melhores nos mesmos 50 níveis.</p>
 <div class="pills"><span class="pill"><b>50</b> níveis</span><span class="pill">Cerca de <b>30 dias</b></span><span class="pill"><b>Ilimitado</b></span><span class="pill"><b>Retroativo</b> ao comprar</span><span class="pill">Só <b>no site</b>, fora do jogo</span></div></div>
-<aside class="price-card"><img src="../assets/spectria-ovo-oficial.webp" alt="Ovo oficial do Spectria"><h2 style="font-size:1.5rem">Passe da Temporada</h2>
+<aside class="price-card"><canvas id="passePreview" width="960" height="600" style="width:100%;height:auto;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.45)" aria-label="Prévia do cartão do Passe de Temporada"></canvas><h2 style="font-size:1.5rem">Passe da Temporada</h2>
 <p class="note">cerca de</p><p class="price">10 USDT</p><p class="note">por temporada · valor de referência</p>
 <p class="note">Temporada 1 · 50 níveis</p>
 <p class="note"><b>0,02 RON de teste + gás</b> · Saigon, sem dinheiro real</p>
 <button class="btn" id="btnComprarPasse">Comprar passe</button>
 <p class="note" id="passeStatus" style="min-height:1.4em"></p>
 <div id="passeResultado" style="display:none;margin-top:10px">
-<canvas id="passeCanvas" width="320" height="320" style="width:100%;border-radius:12px;image-rendering:pixelated"></canvas>
+<canvas id="passeCanvas" width="960" height="600" style="width:100%;height:auto;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.45)"></canvas>
 <p class="note" id="passeDesc"></p></div></aside>
 </div></div>
 
@@ -259,7 +259,7 @@ document.getElementById('rngBtn').onclick=()=>{let roll=Math.random()*100,rar=RN
 render(); scrollToLevel(21);
 </script>
 <script src="../assets/saigon-flow.js"></script>
-<script src="../assets/item-visual.js"></script>
+<script src="../assets/pass-visual.js"></script>
 <script>
 (function(){
 "use strict";
@@ -295,7 +295,7 @@ async function comprar(){
     status("<b>Confirmação 2 de 2 — ativação:</b> confirme na carteira <b>"+F.formatRon(actPrice)+" RON de teste</b> + gás para ativar o passe <b>#"+passId+"</b>.");
     var ativacao=await F.send(PASS,SEL.activatePass+F.wordUint(passId),actPrice);
     try{localStorage.removeItem(KEY)}catch(e){}
-    window.ItemVisual.drawPortrait($("passeCanvas"),{contract:PASS,tokenId:passId,slot:4,rarity:3});
+    window.PassVisual.drawCard($("passeCanvas"),{contract:PASS,tokenId:passId,season:1,active:true});
     $("passeDesc").innerHTML="Passe <b>#"+passId+"</b> ativo · Temporada 1 · 50 níveis<br>"+(buyHash?'Mintagem: <a href="'+F.EXPLORER+'/tx/'+buyHash+'" target="_blank" rel="noopener">transação</a> · ':'')+'Ativação: <a href="'+F.EXPLORER+'/tx/'+ativacao.hash+'" target="_blank" rel="noopener">transação</a>';
     $("passeResultado").style.display="block";
     status("✅ Passe <b>#"+passId+"</b> ativo na sua carteira.");
@@ -305,6 +305,8 @@ async function comprar(){
     else status("⚠️ "+((e&&e.message)||e));
   }finally{busy=false;$("btnComprarPasse").disabled=false}
 }
+window.PassVisual.drawCard($("passePreview"),{contract:PASS,tokenId:1,season:1,active:false});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){window.PassVisual.drawCard($("passePreview"),{contract:PASS,tokenId:1,season:1,active:false})});
 $("btnComprarPasse").onclick=comprar;
 })();
 </script>
