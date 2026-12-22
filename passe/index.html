@@ -89,10 +89,13 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <p class="lead">Arraste a trilha para o lado e veja cada recompensa no seu quadrado: <b>em cima, a trilha gratuita</b> para todo jogador; <b>embaixo, a trilha do passe</b>, com recompensas melhores nos mesmos 50 níveis.</p>
 <div class="pills"><span class="pill"><b>50</b> níveis</span><span class="pill">Cerca de <b>30 dias</b></span><span class="pill"><b>Ilimitado</b></span><span class="pill"><b>Retroativo</b> ao comprar</span><span class="pill">Só <b>no site</b>, fora do jogo</span></div></div>
 <aside class="price-card"><canvas id="passePreview" width="960" height="600" style="width:100%;height:auto;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.45)" aria-label="Prévia do cartão do Passe de Temporada"></canvas><h2 style="font-size:1.5rem">Passe da Temporada</h2>
-<p class="note">cerca de</p><p class="price">10 USDT</p><p class="note">por temporada · valor de referência</p>
+<div id="passePreco"><p class="note">cerca de</p><p class="price">10 USDT</p><p class="note">por temporada · valor de referência</p>
 <p class="note">Temporada 1 · 50 níveis</p>
-<p class="note"><b>0,02 RON de teste + gás</b> · Saigon, sem dinheiro real</p>
+<p class="note"><b>0,02 RON de teste + gás</b> · Saigon, sem dinheiro real</p></div>
+<div id="passeCarteira" class="note" style="display:none;margin-top:10px"></div>
 <button class="btn" id="btnComprarPasse">Comprar passe</button>
+<button type="button" id="btnVerificarPasse" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-weight:900;background:rgba(24,10,54,.85);color:#fff;cursor:pointer;margin-top:9px">Já tenho passe — verificar carteira</button>
+<div id="passeOpcoes" style="display:none;margin-top:10px"></div>
 <p class="note" id="passeStatus" style="min-height:1.4em"></p>
 <div id="passeResultado" style="display:none;margin-top:10px">
 <canvas id="passeCanvas" width="960" height="600" style="width:100%;height:auto;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.45)"></canvas>
@@ -112,7 +115,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <button type="button" id="prevBtn">← Anterior</button><button type="button" id="nextBtn">Próximo →</button>
 <button type="button" id="startBtn">Nível 1</button><button type="button" id="endBtn">Nível 50</button>
 <label for="levelRange">Simular nível</label><input id="levelRange" type="range" min="1" max="50" value="21">
-<label><input type="checkbox" id="passOwned" checked> Simular passe comprado</label>
+<label><input type="checkbox" id="passOwned" disabled> Passe ativo detectado na carteira</label>
 </div>
 <div class="legend"><span class="free">▲ Trilha gratuita — em cima</span><span class="paid">▼ Trilha do passe — embaixo</span><span style="border:1px solid var(--line);color:var(--muted)">★ Marco de Spectre a cada 10 níveis</span></div>
 
@@ -163,9 +166,8 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 const FREE=[{"name": "10 Spectrites Baishu", "icon": "gem"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "Emote: Olá!", "icon": "emote"}, {"name": "Moldura Névoa", "icon": "frame"}, {"name": "5 Fragmentos de Aura", "icon": "aura"}, {"name": "15 Spectrites Baishu", "icon": "gem"}, {"name": "Adesivo Spectrim", "icon": "sticker"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "5 Spectre", "icon": "coin"}, {"name": "Emote: Brilho", "icon": "emote"}, {"name": "20 Spectrites Baishu", "icon": "gem"}, {"name": "Moldura Lago", "icon": "frame"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Título: Explorador", "icon": "title"}, {"name": "Adesivo Estrela", "icon": "sticker"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Emote: Dança", "icon": "emote"}, {"name": "5 Spectre", "icon": "coin"}, {"name": "Fragmento Raro", "icon": "fragment"}, {"name": "25 Spectrites Zijing", "icon": "gem"}, {"name": "Moldura Cristal", "icon": "frame"}, {"name": "Emote Animado", "icon": "emote"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Adesivo Lua", "icon": "sticker"}, {"name": "Fragmento Raro", "icon": "fragment"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Título: Caçador", "icon": "title"}, {"name": "10 Spectre", "icon": "coin"}, {"name": "Fragmento Épico", "icon": "fragment"}, {"name": "30 Spectrites Zijing", "icon": "gem"}, {"name": "Aura Névoa Simples", "icon": "aura"}, {"name": "Moldura Aurora", "icon": "frame"}, {"name": "Emote: Vitória", "icon": "emote"}, {"name": "Fragmento Épico", "icon": "fragment"}, {"name": "Adesivo Coroa", "icon": "item-cabeca"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Título: Guardião", "icon": "title"}, {"name": "10 Spectre", "icon": "coin"}, {"name": "Fragmento Final", "icon": "fragment"}, {"name": "Emote Exclusivo", "icon": "emote"}, {"name": "Moldura da Temporada", "icon": "frame"}, {"name": "35 Spectrites Feicui", "icon": "gem"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Adesivo Lendário", "icon": "sticker"}, {"name": "Prévia do Título", "icon": "title"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Fragmento Final", "icon": "fragment"}, {"name": "Título Grátis + 20 Spectre", "icon": "coin"}], PAID=[{"name": "Cachecol Arcano", "icon": "item-corpo"}, {"name": "30 Spectrites Zijing", "icon": "gem"}, {"name": "Aura Violeta", "icon": "aura"}, {"name": "Óculos Estrela", "icon": "item-rosto"}, {"name": "Fragmento de Equipamento", "icon": "fragment"}, {"name": "Emote Premium", "icon": "emote"}, {"name": "Lanterna Alada", "icon": "item-flutuante"}, {"name": "Moldura Dourada", "icon": "frame"}, {"name": "40 Spectrites Zijing", "icon": "gem"}, {"name": "20 Spectre + Cosmético", "icon": "coin"}, {"name": "Coroa Real", "icon": "item-cabeca"}, {"name": "Aura Temática", "icon": "aura"}, {"name": "Título: Nobre", "icon": "title"}, {"name": "Material de Forja", "icon": "forge"}, {"name": "Halo Violeta", "icon": "item-aura"}, {"name": "Rastro de Brilho", "icon": "trail"}, {"name": "50 Spectrites Feicui", "icon": "gem"}, {"name": "Emote Premium", "icon": "emote"}, {"name": "Moldura Cristal Dourada", "icon": "frame"}, {"name": "20 Spectre + Aura", "icon": "coin"}, {"name": "Cosmético Raro", "icon": "fragment"}, {"name": "Rastro Cristal", "icon": "trail"}, {"name": "Título: Caçador Raro", "icon": "title"}, {"name": "Material de Forja Raro", "icon": "forge"}, {"name": "Óculos Aurora", "icon": "item-rosto"}, {"name": "60 Spectrites Feicui", "icon": "gem"}, {"name": "Aura Rara", "icon": "aura"}, {"name": "Emote Animado Premium", "icon": "emote"}, {"name": "Desconto da Forja", "icon": "forge"}, {"name": "30 Spectre + Rastro", "icon": "coin"}, {"name": "Aura Épica", "icon": "aura"}, {"name": "Cosmético Épico", "icon": "fragment"}, {"name": "Título: Lenda Viva", "icon": "title"}, {"name": "Material de Forja Épico", "icon": "forge"}, {"name": "Coroa Aurora", "icon": "item-cabeca"}, {"name": "75 Spectrites Hongbao", "icon": "gem"}, {"name": "Efeito de Nascimento", "icon": "trail"}, {"name": "Moldura Épica", "icon": "frame"}, {"name": "Desconto da Forja", "icon": "forge"}, {"name": "30 Spectre + Cosmético Épico", "icon": "coin"}, {"name": "Cosmético Exclusivo", "icon": "fragment"}, {"name": "Aura Exclusiva", "icon": "aura"}, {"name": "Título: Quase Eterno", "icon": "title"}, {"name": "Material de Forja Limitado", "icon": "forge"}, {"name": "Halo Aurora", "icon": "item-aura"}, {"name": "100 Spectrites Hongbao", "icon": "gem"}, {"name": "Efeito Premium", "icon": "trail"}, {"name": "Moldura Final Dourada", "icon": "frame"}, {"name": "Fragmento Lendário", "icon": "fragment"}, {"name": "Título Exclusivo + Abertura de Item RNG + 50 Spectre", "icon": "ovo"}];
 const IMGS={'item-cabeca':'../assets/item-cabeca-coroa.webp','item-rosto':'../assets/item-rosto-oculos.webp','item-corpo':'../assets/item-corpo-cachecol.webp','item-flutuante':'../assets/item-flutuante-lanterna.webp','item-aura':'../assets/item-aura-halo.webp','ovo':'../assets/spectria-ovo-oficial.webp'};
 const SYM={coin:'S',gem:'✦',aura:'◎',title:'♛',emote:'☺',frame:'▣',quest:'★',forge:'⚒',trail:'≋',sticker:'✿',fragment:'◆'};
-let currentLevel=21, selected={level:21,track:'paid'}, passOwned=true, claimedSet=new Set();
-function resetClaims(){claimedSet=new Set();for(let lv=1;lv<currentLevel;lv++){claimedSet.add(lv+':free');claimedSet.add(lv+':paid');}}
-resetClaims();
+let currentLevel=21, selected={level:21,track:'paid'}, passOwned=false, claimedSet=new Set(), walletSynced=false;
+window.SpectriaPassUI={setWalletState:function(state){passOwned=!!(state&&state.activePassId);walletSynced=!!(state&&state.account);claimedSet=new Set((state&&state.claimed)||[]);const box=document.getElementById('passOwned');if(box)box.checked=passOwned;render();},markClaimed:function(level,track){claimedSet.add(level+':'+track);render();}};
 function art(r){ if(IMGS[r.icon]) return '<img src="'+IMGS[r.icon]+'" alt="">';
  const cls=r.icon==='coin'?'symbol coin':r.icon==='gem'?'symbol gem':'symbol';
  return '<div class="'+cls+'"><span>'+(SYM[r.icon]||'✦')+'</span></div>'; }
@@ -196,17 +198,17 @@ function describe(r,level,track){
 }
 function claimState(level,track){
  if(claimedSet.has(level+':'+track))return {key:'claimed',label:'✓ Resgatado',disabled:true};
+ if(track==='paid'&&!passOwned)return {key:'requires',label:'🔒 Requer passe',disabled:true};
  if(level>currentLevel)return {key:'locked',label:'🔒 Bloqueado',disabled:true};
- if(track==='paid'&&!passOwned)return {key:'requires',label:'Requer passe',disabled:true};
  return {key:'available',label:'Resgatar',disabled:false};
 }
 function claimButton(level,track){
  const st=claimState(level,track);
- return '<button type="button" class="claim-btn '+st.key+(track==='paid'?' paid-btn':'')+'" data-claim-level="'+level+'" data-claim-track="'+track+'" '+(st.disabled?'disabled':'')+'>'+st.label+'</button>';
+ return '<button type="button" class="claim-btn '+st.key+(track==='paid'?' paid-btn':'')+'" data-claim-level="'+level+'" data-claim-track="'+track+'" '+(st.disabled?'disabled aria-disabled="true"':'')+(st.key==='requires'?' title="Resgate da trilha do passe bloqueado: nenhum passe ativo identificado na carteira"':'')+'>'+st.label+'</button>';
 }
 function rewardHTML(r,level,track){
  const claimed=claimedSet.has(level+':'+track);
- const state=claimed?'Resgatado':level<=currentLevel?(track==='paid'&&!passOwned?'Requer passe':'Disponível para resgate'):'Bloqueado';
+ const state=claimed?'Resgatado':(track==='paid'&&!passOwned)?'Requer passe ativo':level<=currentLevel?'Disponível para resgate':'Bloqueado';
  const cls=['reward',track,claimed?'claimed':'locked',level===currentLevel?'current':'',(selected.level===level&&selected.track===track)?'selected':''].join(' ');
  return '<article class="'+cls+'" data-level="'+level+'" data-track="'+track+'" tabindex="0" role="button" aria-label="Nível '+level+', '+(track==='free'?'trilha gratuita':'trilha do passe')+': '+r.name+'">'
  +'<span class="check">✓</span><span class="tag">'+(track==='free'?'Free':'Passe')+'</span>'
@@ -249,8 +251,7 @@ document.getElementById('prevBtn').onclick=()=>scroller.scrollBy({left:-620,beha
 document.getElementById('nextBtn').onclick=()=>scroller.scrollBy({left:620,behavior:'smooth'});
 document.getElementById('startBtn').onclick=()=>scrollToLevel(1);
 document.getElementById('endBtn').onclick=()=>scrollToLevel(50);
-document.getElementById('levelRange').addEventListener('input',e=>{currentLevel=+e.target.value;resetClaims();render();});
-document.getElementById('passOwned').addEventListener('change',e=>{passOwned=e.target.checked;render();});
+document.getElementById('levelRange').addEventListener('input',e=>{currentLevel=+e.target.value;render();});
 let drag=null;
 scroller.addEventListener('pointerdown',e=>{if(e.target.closest('.claim-btn'))return;drag={x:e.clientX,left:scroller.scrollLeft};});
 scroller.addEventListener('pointermove',e=>{if(drag)scroller.scrollLeft=drag.left-(e.clientX-drag.x);});
@@ -266,65 +267,96 @@ render(); scrollToLevel(21);
 (function(){
 "use strict";
 var PASS="0x6019f08ab1c7f5D94ca23781f5b5Eb32B8Ab023A";
-var SEL={price:"0xa035b1fe",activatePrice:"0x9d942a6d",buyPass:"0xf5f7836c",activatePass:"0x47b8c003"};
+var REWARDS="0x30ce3815470f8119384e5310D752f831ad7B19AA";
+var BACKEND="https://spectria-test-server.spectria-game.workers.dev";
+var SEL={price:"0xa035b1fe",activatePrice:"0x9d942a6d",buyPass:"0xf5f7836c",activatePass:"0x47b8c003",balanceOf:"0x70a08231",totalMinted:"0xa2309ff8",ownerOf:"0x6352211e",passes:"0x6e321ce4",isClaimed:"0x4dbc97a3",claim:"0x6fbcf2a4"};
 var TOPIC_MINT="0x68d09280e771632d7bd8ad75543ad467ef0ca56363e87b2141c50cc050039e39";
-var F=window.SpectriaFlow, busy=false;
+var TOPIC_SPECTRITE="0x5ddcd254a9b59737dd010d85912b2d1f86c0aa0770b17c8422fbc4ca3945e590";
+var TOPIC_ITEM="0x091ff6d454900a1d827a7de33cecae67f6c8584b866771c476735f74f88cc9a1";
+var F=window.SpectriaFlow, busy=false, detectSeq=0;
+var state={account:null,activePassId:null,inactivePassId:null,activePassIds:[],claimed:[]};
 var $=function(id){return document.getElementById(id)};
 var KEY="spectria-saigon-pending-pass:"+PASS.toLowerCase();
 function status(h){$("passeStatus").innerHTML=h}
+function claimStatus(h){var el=$("claimStatus");if(el){el.innerHTML=h;el.scrollIntoView({behavior:"smooth",block:"nearest"})}}
+function short(a){return a?a.slice(0,6)+"…"+a.slice(-4):""}
 function pending(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
-if(pending())status("O passe <b>#"+pending().passId+"</b> já foi mintado. Clique em <b>Comprar passe</b> para retomar só a ativação.");
-async function comprar(){
-  if(busy)return; busy=true; $("btnComprarPasse").disabled=true;
-  var passId=null, buyHash=null, etapa="mintagem";
-  try{
-    var account=await F.connect(status);
-    var p=pending();
-    if(p&&p.account===account.toLowerCase()){passId=p.passId;status("Retomando a ativação do passe <b>#"+passId+"</b>…");}
-    else{
-      var price=await F.readPrice(PASS,SEL.price,"10000000000000000");
-      status("<b>Confirmação 1 de 2 — mintagem:</b> confirme na carteira <b>"+F.formatRon(price)+" RON de teste</b> + gás para mintar o passe da Temporada 1.");
-      var compra=await F.send(PASS,SEL.buyPass,price);
-      buyHash=compra.hash;
-      var log=F.findLog(compra.receipt,PASS,TOPIC_MINT);
-      if(!log)throw new Error("Mintagem confirmou, mas não li o ID do passe: "+F.EXPLORER+"/tx/"+buyHash);
-      passId=F.topicUint(log.topics[1]).toString();
-      try{localStorage.setItem(KEY,JSON.stringify({passId:passId,account:account.toLowerCase()}))}catch(e){}
-      status("✅ Passe <b>#"+passId+"</b> mintado. Já estou puxando a <b>confirmação 2 de 2</b>…");
+function provider(){return (window.ronin&&window.ronin.provider)||window.ethereum||null}
+function drawPreview(active,id){window.PassVisual.drawCard($("passePreview"),{contract:PASS,tokenId:id||1,season:1,active:!!active})}
+function setUI(){
+  var btn=$("btnComprarPasse"), verify=$("btnVerificarPasse"), info=$("passeCarteira"), options=$("passeOpcoes");
+  btn.style.cursor="pointer"; btn.disabled=busy;
+  if(state.activePassId){
+    drawPreview(true,state.activePassId);
+    $("passePreco").style.display="none";
+    $("passeResultado").style.display="none";
+    info.style.display="block";
+    info.innerHTML="✅ <b>Passe #"+state.activePassId+" ativo</b> · Temporada 1 · 50 níveis<br>Carteira <b>"+short(state.account)+"</b> · Saigon<br>Resgates sincronizados: <b>"+state.claimed.length+" de 100</b>";
+    btn.textContent="✓ Passe #"+state.activePassId+" ativo";
+    btn.disabled=true; btn.style.cursor="default";
+    verify.style.display="none";
+    var html="";
+    if(state.activePassIds.length>1){
+      html+='<label class="note" for="passeSelecionado">Passes ativos nesta carteira</label><select id="passeSelecionado" style="width:100%;margin-top:6px;border-radius:12px;padding:11px;font:inherit;font-weight:900;background:#1d0b42;color:#fff;border:1px solid var(--line)">'+state.activePassIds.map(function(id){return '<option value="'+id+'"'+(id===state.activePassId?' selected':'')+'>Passe #'+id+' ativo</option>'}).join("")+"</select>";
     }
-    etapa="ativacao";
-    var actPrice=await F.readPrice(PASS,SEL.activatePrice,"10000000000000000");
-    status("<b>Confirmação 2 de 2 — ativação:</b> confirme na carteira <b>"+F.formatRon(actPrice)+" RON de teste</b> + gás para ativar o passe <b>#"+passId+"</b>.");
-    var ativacao=await F.send(PASS,SEL.activatePass+F.wordUint(passId),actPrice);
-    try{localStorage.removeItem(KEY)}catch(e){}
-    window.PassVisual.drawCard($("passeCanvas"),{contract:PASS,tokenId:passId,season:1,active:true});
-    $("passeDesc").innerHTML="Passe <b>#"+passId+"</b> ativo · Temporada 1 · 50 níveis<br>"+(buyHash?'Mintagem: <a href="'+F.EXPLORER+'/tx/'+buyHash+'" target="_blank" rel="noopener">transação</a> · ':'')+'Ativação: <a href="'+F.EXPLORER+'/tx/'+ativacao.hash+'" target="_blank" rel="noopener">transação</a>';
-    $("passeResultado").style.display="block";
-    status("✅ Passe <b>#"+passId+"</b> ativo na sua carteira.");
-  }catch(e){
-    if(e&&e.code===4001&&etapa==="ativacao"&&passId)status("Você cancelou a segunda confirmação. O passe <b>#"+passId+"</b> continua mintado, sem ativar. Clique em <b>Comprar passe</b> para retomar só a ativação.");
-    else if(e&&e.code===4001)status("Você cancelou na carteira. Nada foi mintado.");
-    else status("⚠️ "+((e&&e.message)||e));
-  }finally{busy=false;$("btnComprarPasse").disabled=false}
+    html+='<button type="button" id="btnOutroPasse" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:11px;font:inherit;font-weight:900;background:transparent;color:var(--muted);cursor:pointer;margin-top:9px">Comprar outro passe</button><p class="note">Outro passe libera novos resgates da trilha paga e outra abertura de item no nível 50.</p>';
+    options.innerHTML=html; options.style.display="block";
+    var sel=$("passeSelecionado");
+    if(sel)sel.onchange=function(){selectActivePass(Number(sel.value))};
+    $("btnOutroPasse").onclick=function(){comprar(true)};
+  }else if(state.inactivePassId){
+    drawPreview(false,state.inactivePassId);
+    $("passePreco").style.display="block";
+    info.style.display="block";
+    info.innerHTML="🟡 <b>Passe #"+state.inactivePassId+" mintado</b>, aguardando ativação<br>Carteira <b>"+short(state.account)+"</b> · Saigon";
+    btn.textContent="Ativar passe #"+state.inactivePassId;
+    verify.style.display="none"; options.style.display="none"; options.innerHTML="";
+  }else{
+    drawPreview(false,1);
+    $("passePreco").style.display="block";
+    info.style.display=state.account?"block":"none";
+    if(state.account)info.innerHTML="Carteira <b>"+short(state.account)+"</b> conectada · nenhum passe ativo encontrado";
+    btn.textContent="Comprar passe";
+    verify.style.display="block"; options.style.display="none"; options.innerHTML="";
+  }
+  if(window.SpectriaPassUI)window.SpectriaPassUI.setWalletState(state);
 }
-window.PassVisual.drawCard($("passePreview"),{contract:PASS,tokenId:1,season:1,active:false});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){window.PassVisual.drawCard($("passePreview"),{contract:PASS,tokenId:1,season:1,active:false})});
-var REWARDS="0x30ce3815470f8119384e5310D752f831ad7B19AA";
-var BACKEND="https://spectria-test-server.spectria-game.workers.dev";
-var TOPIC_SPECTRITE="0x5ddcd254a9b59737dd010d85912b2d1f86c0aa0770b17c8422fbc4ca3945e590";
-var TOPIC_ITEM="0x091ff6d454900a1d827a7de33cecae67f6c8584b866771c476735f74f88cc9a1";
-function claimStatus(h){var el=$("claimStatus");if(el)el.innerHTML=h;el&&el.scrollIntoView({behavior:"smooth",block:"nearest"})}
-async function findActivePass(account){
-  var total=Number(F.uint(F.words(await F.call(PASS,"0xa2309ff8"))[0]));
-  for(var id=total;id>=1;id--){
+async function readUint(to,data){return F.uint(F.words(await F.call(to,data))[0])}
+async function findPasses(account){
+  var balance=Number(await readUint(PASS,SEL.balanceOf+F.wordAddr(account)));
+  if(!balance)return {active:[],inactive:null};
+  var total=Number(await readUint(PASS,SEL.totalMinted)), active=[], inactive=null, found=0;
+  for(var id=total;id>=1&&found<balance;id--){
     try{
-      var owner="0x"+F.words(await F.call(PASS,"0x6352211e"+F.wordUint(id)))[0].slice(-40);
+      var owner="0x"+F.words(await F.call(PASS,SEL.ownerOf+F.wordUint(id)))[0].slice(-40);
       if(owner.toLowerCase()!==account.toLowerCase())continue;
-      var w=F.words(await F.call(PASS,"0x6e321ce4"+F.wordUint(id)));
-      if(Number(F.uint(w[0]))===1&&F.uint(w[1])===1n)return id;
+      found++;
+      var w=F.words(await F.call(PASS,SEL.passes+F.wordUint(id)));
+      var season=Number(F.uint(w[0])), isActive=F.uint(w[1])===1n, exists=F.uint(w[2])===1n;
+      if(exists&&season===1&&isActive)active.push(id);
+      else if(exists&&season===1&&inactive===null)inactive=id;
     }catch(e){}
   }
-  return null;
+  active.sort(function(a,b){return b-a});
+  return {active:active,inactive:inactive};
+}
+async function syncClaims(account,passId){
+  var jobs=[];
+  for(var level=1;level<=50;level++){
+    jobs.push({level:level,track:0,name:"free"});
+    jobs.push({level:level,track:1,name:"paid"});
+  }
+  var claimed=[];
+  for(var i=0;i<jobs.length;i+=20){
+    var batch=jobs.slice(i,i+20);
+    var results=await Promise.all(batch.map(function(job){
+      var pid=job.track===1?(passId||0):0;
+      return readUint(REWARDS,SEL.isClaimed+F.wordAddr(account)+F.wordUint(pid)+F.wordUint(job.level)+F.wordUint(job.track))
+        .then(function(v){return v===1n?job.level+":"+job.name:null}).catch(function(){return null});
+    }));
+    claimed=claimed.concat(results.filter(Boolean));
+  }
+  return claimed;
 }
 async function showSpectriteBalance(account){
   try{
@@ -333,19 +365,108 @@ async function showSpectriteBalance(account){
     if(d.ok)$("spectriteBalance").innerHTML="💎 <b>Spectrites no site</b> (saldo interno, fora da carteira): "+Object.entries(d.spectrites).map(function(e){return e[0]+" <b>"+e[1]+"</b>"}).join(" · ");
   }catch(e){}
 }
+async function refresh(account,preferredPassId){
+  var seq=++detectSeq;
+  status("Verificando seu passe na <b>Saigon</b>…");
+  var found=await findPasses(account);
+  if(seq!==detectSeq)return state;
+  var activeId=found.active.indexOf(preferredPassId)>=0?preferredPassId:(found.active[0]||null);
+  var claimed=await syncClaims(account,activeId);
+  if(seq!==detectSeq)return state;
+  state={account:account,activePassId:activeId,inactivePassId:activeId?null:found.inactive,activePassIds:found.active,claimed:claimed};
+  setUI(); showSpectriteBalance(account);
+  if(activeId)status("✅ Reconheci seu <b>Passe #"+activeId+" ativo</b>. Você não precisa comprar de novo.");
+  else if(found.inactive)status("Reconheci seu <b>Passe #"+found.inactive+" mintado</b>. Falta só ativar.");
+  else status("Nenhum passe ativo nesta carteira.");
+  return state;
+}
+async function selectActivePass(id){
+  if(!state.account||state.activePassIds.indexOf(id)<0)return;
+  state.activePassId=id; setUI();
+  status("Sincronizando os resgates do <b>Passe #"+id+"</b>…");
+  state.claimed=await syncClaims(state.account,id);
+  setUI(); status("✅ Mostrando o <b>Passe #"+id+" ativo</b> e os resgates dele.");
+}
+async function detectSilently(){
+  var p=provider();
+  if(!p){status("Abra a <b>Ronin Wallet</b> para o site reconhecer seu passe automaticamente.");setUI();return}
+  try{
+    var accounts=await p.request({method:"eth_accounts"});
+    var account=accounts&&accounts[0];
+    if(!account){status("Conecte a carteira uma vez e o site passa a reconhecer seu passe automaticamente.");setUI();return}
+    var chainId=Number(BigInt(await p.request({method:"eth_chainId"})));
+    if(chainId!==F.CHAIN_ID){
+      state={account:account,activePassId:null,inactivePassId:null,activePassIds:[],claimed:[]};
+      setUI(); status("Carteira conectada. Clique em <b>Já tenho passe</b> para trocar para a Saigon e verificar.");
+      return;
+    }
+    await refresh(account);
+  }catch(e){
+    status("Não consegui verificar a carteira agora. Clique em <b>Já tenho passe — verificar carteira</b>.");
+    setUI();
+  }
+}
+async function verifyWallet(){
+  if(busy)return; busy=true; setUI();
+  try{
+    var account=await F.connect(status);
+    await refresh(account);
+  }catch(e){
+    status(e&&e.code===4001?"Você cancelou na carteira. Nada foi comprado.":"⚠️ "+((e&&e.message)||e));
+  }finally{busy=false;setUI()}
+}
+async function comprar(forceAnother){
+  if(busy)return;
+  if(state.activePassId&&!forceAnother){status("✅ Seu <b>Passe #"+state.activePassId+"</b> já está ativo. Você não precisa comprar de novo.");return}
+  busy=true; setUI();
+  var passId=null, buyHash=null, etapa="mintagem";
+  try{
+    var account=await F.connect(status);
+    if(!forceAnother){
+      await refresh(account);
+      if(state.activePassId){status("✅ Reconheci seu <b>Passe #"+state.activePassId+" ativo</b>. Nada foi comprado de novo.");return}
+      if(state.inactivePassId)passId=state.inactivePassId;
+    }
+    var p=pending();
+    if(!passId&&p&&p.account===account.toLowerCase()&&!forceAnother)passId=Number(p.passId);
+    if(passId){
+      status("Retomando a ativação do passe <b>#"+passId+"</b>…");
+    }else{
+      var price=await F.readPrice(PASS,SEL.price,"10000000000000000");
+      status("<b>Confirmação 1 de 2 — mintagem:</b> confirme na carteira <b>"+F.formatRon(price)+" RON de teste</b> + gás para mintar o passe da Temporada 1.");
+      var compra=await F.send(PASS,SEL.buyPass,price);
+      buyHash=compra.hash;
+      var log=F.findLog(compra.receipt,PASS,TOPIC_MINT);
+      if(!log)throw new Error("Mintagem confirmou, mas não li o ID do passe: "+F.EXPLORER+"/tx/"+buyHash);
+      passId=Number(F.topicUint(log.topics[1]));
+      try{localStorage.setItem(KEY,JSON.stringify({passId:passId,account:account.toLowerCase()}))}catch(e){}
+      status("✅ Passe <b>#"+passId+"</b> mintado. Já estou puxando a <b>confirmação 2 de 2</b>…");
+    }
+    etapa="ativacao";
+    var actPrice=await F.readPrice(PASS,SEL.activatePrice,"10000000000000000");
+    status("<b>Confirmação 2 de 2 — ativação:</b> confirme na carteira <b>"+F.formatRon(actPrice)+" RON de teste</b> + gás para ativar o passe <b>#"+passId+"</b>.");
+    await F.send(PASS,SEL.activatePass+F.wordUint(passId),actPrice);
+    try{localStorage.removeItem(KEY)}catch(e){}
+    await refresh(account,passId);
+  }catch(e){
+    if(e&&e.code===4001&&etapa==="ativacao"&&passId)status("Você cancelou a segunda confirmação. O passe <b>#"+passId+"</b> continua mintado, sem ativar. Clique em <b>Ativar passe</b> para retomar.");
+    else if(e&&e.code===4001)status("Você cancelou na carteira. Nada foi mintado.");
+    else status("⚠️ "+((e&&e.message)||e));
+  }finally{busy=false;setUI()}
+}
 window.SpectriaPassClaim=async function(level,trackName){
   var track=trackName==="paid"?1:0;
   var account=await F.connect(claimStatus);
-  var passId=0;
-  if(track===1){
-    claimStatus("Procurando seu <b>passe ativo</b> na carteira…");
-    passId=await findActivePass(account);
-    if(!passId)throw new Error("Nenhum passe ativo nesta carteira. Compre e ative o passe antes de resgatar a trilha de baixo.");
+  if(!state.account||state.account.toLowerCase()!==account.toLowerCase()||(track===1&&!state.activePassId))await refresh(account);
+  var passId=track===1?state.activePassId:0;
+  if(track===1&&!passId)throw new Error("Nenhum passe ativo nesta carteira. Compre e ative o passe antes de resgatar a trilha de baixo.");
+  var already=await readUint(REWARDS,SEL.isClaimed+F.wordAddr(account)+F.wordUint(passId)+F.wordUint(level)+F.wordUint(track));
+  if(already===1n){
+    if(window.SpectriaPassUI)window.SpectriaPassUI.markClaimed(level,trackName);
+    throw new Error("Essa recompensa já foi resgatada"+(track===1?" com este passe. Comprar outro passe libera de novo.":" nesta temporada."));
   }
-  var already=F.uint(F.words(await F.call(REWARDS,"0x4dbc97a3"+F.wordAddr(account)+F.wordUint(passId)+F.wordUint(level)+F.wordUint(track)))[0]);
-  if(already===1n)throw new Error("Essa recompensa já foi resgatada"+(track===1?" com este passe. Comprar outro passe libera de novo.":" nesta temporada."));
   claimStatus("<b>Resgate nível "+level+" ("+(track?"passe":"free")+"): confirme na carteira</b> — Saigon, só o gás. Spectrites caem no saldo interno do site; Spectre e NFT vão para a carteira.");
-  var tx=await F.send(REWARDS,"0x6fbcf2a4"+F.wordUint(level)+F.wordUint(track)+F.wordUint(passId),0);
+  var tx=await F.send(REWARDS,SEL.claim+F.wordUint(level)+F.wordUint(track)+F.wordUint(passId),0);
   var extra="";
   if(F.findLog(tx.receipt,REWARDS,TOPIC_SPECTRITE)){
     try{
@@ -356,9 +477,18 @@ window.SpectriaPassClaim=async function(level,trackName){
   }
   if(F.findLog(tx.receipt,REWARDS,TOPIC_ITEM))extra+=" 🎲 <b>Item RNG aberto</b> e enviado para a carteira.";
   claimStatus("✅ <b>Resgatado nível "+level+" ("+(track?"passe":"free")+").</b>"+extra+' <a href="'+F.EXPLORER+"/tx/"+tx.hash+'" target="_blank" rel="noopener">transação</a>');
-  showSpectriteBalance(account);
+  await refresh(account,state.activePassId);
 };
-$("btnComprarPasse").onclick=comprar;
+$("btnComprarPasse").onclick=function(){comprar(false)};
+$("btnVerificarPasse").onclick=verifyWallet;
+drawPreview(false,1);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setUI()});
+var p=provider();
+if(p&&p.on){
+  p.on("accountsChanged",function(){detectSilently()});
+  p.on("chainChanged",function(){detectSilently()});
+}
+detectSilently();
 })();
 </script>
 </body></html>
