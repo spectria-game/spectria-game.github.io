@@ -259,7 +259,7 @@
     {nome:"Épico",    chance:4,  cor:"#c084fc", filtro:"hue-rotate(-25deg) saturate(1.5)",  base:4, brilho:[750,899]},
     {nome:"Lendário", chance:1,  cor:"#fbbf24", filtro:"hue-rotate(-95deg) saturate(1.7) brightness(1.12)", base:5, brilho:[900,1000]}
   ];
-  var NOMES=["Lumi","Nix","Vela","Orbe","Mira","Teco","Luna","Pipo","Zéfi","Nina","Bruma","Sopro"];
+  /* nome próprio oficial vem de SpectrimVisual.nameFor(numero) */
   var btn=document.getElementById("btnComprarAbrir"),
       btnDeNovo=document.getElementById("btnDeNovo"),
       status=document.getElementById("status"),
@@ -325,7 +325,7 @@
     marcar("abrir","feito");
 
     var rar=sortearRaridade(),
-        nome=NOMES[Math.floor(Math.random()*NOMES.length)],
+        nome=SpectrimVisual.nameFor(contador),
         vel=atributo(rar.base), ima=atributo(rar.base),
         bri=rar.brilho[0]+Math.floor(Math.random()*(rar.brilho[1]-rar.brilho[0]+1));
 
@@ -340,7 +340,7 @@
     img.style.borderColor=rar.cor; img.style.boxShadow="0 0 54px "+rar.cor;
     document.getElementById("spectrimNome").textContent=nome+" · Spectrim #"+contador;
     document.getElementById("spectrimDesc").textContent=
-      "Imagem única do token #"+contador+": "+visual.paletteName+", padrão "+visual.pattern+", "+visual.crest+".";
+      "Tipo: "+visual.typeName+". Imagem única do token #"+contador+": "+visual.paletteName+", padrão "+visual.pattern+", "+visual.crest+".";
     document.getElementById("attrVel").textContent=vel;
     document.getElementById("attrIma").textContent=ima;
     document.getElementById("attrBri").textContent=bri;
