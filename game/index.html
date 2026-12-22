@@ -2803,6 +2803,13 @@ function frame(now){
     var len=Math.hypot(mx,my);
     if(len>1){ mx/=len; my/=len; }
     if(typeof onlineTick==="function") onlineTick(mx,my);
+    /* interpola jogadores proximos entre states do servidor */
+    if(typeof onlinePlayers!=="undefined"){
+      var ok2=Math.min(1,dt*10);
+      onlinePlayers.forEach(function(n){
+        if(n.tx!=null){ n.x+=(n.tx-n.x)*ok2; n.y+=(n.ty-n.y)*ok2; }
+      });
+    }
     /* Sem funcionalidade de velocidade: analógico do celular e
        setas/WASD no computador têm a mesma velocidade máxima,
        definida apenas pelo atributo Velocidade do Spectrim. */
@@ -3115,7 +3122,7 @@ $("downloadBtn").onclick=function(){
    Spectrites = saldo interno do site (servidor). Todo o resto (Spectrim,
    itens, passe, Spectre) fica na carteira Saigon. Coleta, entrega e
    conversão com teto diário de 2.000 Spectre são autoritativas no servidor. */
-var online={on:false,ws:null,id:null,wallet:null,spectrimId:null,convertedToday:0,remainingCap:2000,lastMove:0,retry:0,chainSpectre:null};
+var online={on:false,ws:null,id:null,wallet:null,spectrimId:null,convertedToday:0,remainingCap:2000,lastMove:0,retry:0,chainSpectre:null,count:null,viewRadius:null,lastSeq:0,pingTimer:null};
 var onlinePlayers=[];
 var SERVER_HTTP="https://spectria-test-server.spectria-game.workers.dev";
 var SERVER_WS="wss://spectria-test-server.spectria-game.workers.dev/ws";
@@ -3171,21 +3178,45 @@ function syncFromServer(you){
   if(drift>320){ player.x=you.x; player.y=you.y; player.vx=0; player.vy=0;
     cam.x=player.x-W/2; cam.y=player.y-H/2; clampCam(); }
   renderCounters(false); updateCollectorUI();
-  onlineStatus(online.wallet?("Online · carteira "+online.wallet.slice(0,6)+"…"+online.wallet.slice(-4)+(online.spectrimId?" · "+SpectrimVisual.displayName(online.spectrimId):"")):"Online · testador (conecte a carteira para usar seu Spectrim)","#5ff2c0");
+  onlineStatus((online.wallet?("Online · carteira "+online.wallet.slice(0,6)+"…"+online.wallet.slice(-4)+(online.spectrimId?" · "+SpectrimVisual.displayName(online.spectrimId):"")):"Online · testador (conecte a carteira para usar seu Spectrim)")+(online.count!=null?" · "+online.count+" online":""),"#5ff2c0");
 }
 function onlineConnect(){
   var ws;
   try{ ws=new WebSocket(SERVER_WS); }catch(e){ onlineStatus("Servidor indisponível — modo local","#ff7ad9"); return; }
   online.ws=ws;
-  ws.onopen=function(){ online.retry=0; onlineJoin(); };
+  online.lastSeq=0; online.count=null; onlinePlayers=[];
+  ws.onopen=function(){
+    if(ws!==online.ws) return;
+    online.retry=0; onlineJoin();
+    /* Heartbeat de proximidade: parado/pausado nao manda move, mas o
+       ping faz o servidor mandar o state de quem esta perto (1x/s). */
+    if(online.pingTimer) clearInterval(online.pingTimer);
+    online.pingTimer=setInterval(function(){
+      if(ws===online.ws&&ws.readyState===1) ws.send(JSON.stringify({type:"ping"}));
+    },1000);
+  };
   ws.onmessage=function(ev){
+    if(ws!==online.ws) return; /* socket velho nao sobrescreve o novo */
     var m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
     if(m.type==="joined"){ online.on=true; syncFromServer(m.player);
       toast("Conectado ao servidor Spectria! Colete, entregue ao coletor e converta com teto de 2.000 Spectre/dia."); }
     else if(m.type==="state"){
-      online.on=true; syncFromServer(m.you);
+      if(m.seq!=null){ if(m.seq<=online.lastSeq) return; online.lastSeq=m.seq; }
+      online.on=true;
+      if(m.onlineCount!=null) online.count=m.onlineCount;
+      if(m.viewRadius!=null) online.viewRadius=m.viewRadius;
+      syncFromServer(m.you);
+      /* Proximidade: servidor manda so quem esta perto (entra 1.600,
+         sai 2.000). Reaproveita quem ja estava p/ interpolar o
+         movimento em vez de teleportar a cada state (10x/s); quem
+         saiu do raio some da lista e e removido aqui. */
+      var prev={}; onlinePlayers.forEach(function(n){ prev[n.id]=n; });
       onlinePlayers=(m.players||[]).filter(function(pl){return pl.id!==online.id;}).map(function(pl){
-        return {name:pl.name,x:pl.x,y:pl.y,rarityId:RARITY_FROM_SERVER[pl.rarity]||"comum",
+        var old=prev[pl.id];
+        var jump=!old||Math.hypot(pl.x-old.x,pl.y-old.y)>400;
+        return {id:pl.id,name:pl.name,
+                x:jump?pl.x:old.x,y:jump?pl.y:old.y,tx:pl.x,ty:pl.y,
+                rarityId:RARITY_FROM_SERVER[pl.rarity]||"comum",
                 carriedPoints:pl.carriedPoints||0,spectrimId:pl.spectrimId}; });
       if(m.pebbles) pebbles=m.pebbles.map(function(pb){
         var type=PEBBLES.find(function(x){return x.name===pb.name;})||PEBBLES[0];
@@ -3222,7 +3253,9 @@ function onlineConnect(){
     }
   };
   ws.onclose=function(){
-    var was=online.on; online.on=false; onlinePlayers=[];
+    if(ws!==online.ws) return; /* fechamento de socket velho: ignora */
+    if(online.pingTimer){ clearInterval(online.pingTimer); online.pingTimer=null; }
+    var was=online.on; online.on=false; onlinePlayers=[]; online.count=null;
     onlineStatus("Reconectando ao servidor…","#f5c542");
     if(was) toast("Conexão com o servidor caiu — reconectando. Seu saldo interno está guardado no servidor.");
     online.retry=Math.min(15000,1000*Math.pow(2,online.retry||0)+1000);
