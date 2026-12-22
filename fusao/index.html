@@ -16,18 +16,36 @@
   h1{font-size:2rem;margin:8px 0 4px}
   .valor{color:#d8ccff;margin:4px 0 18px}
   .dupla{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:start;max-width:680px;margin:auto}
-  .card{background:rgba(36,20,71,.75);border:1px solid rgba(192,132,252,.4);border-radius:18px;padding:14px}
-  .card canvas{width:100%;border-radius:12px;image-rendering:pixelated;background:#1b1035}
-  .card label{display:block;font-weight:800;margin:10px 0 6px}
-  .card input{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:#150b2e;color:#fff;font-size:1rem;text-align:center}
+  .slot{width:100%;background:rgba(36,20,71,.75);border:2px dashed rgba(192,132,252,.55);border-radius:18px;padding:14px;color:#f3efff;cursor:pointer;font:inherit;text-align:center;transition:border-color .15s,transform .15s}
+  .slot:hover,.slot:focus-visible{border-color:#f0abfc;transform:translateY(-2px);outline:none}
+  .slot.cheio{border-style:solid;border-color:rgba(192,132,252,.85)}
+  .slot canvas{width:100%;border-radius:12px;image-rendering:pixelated;background:#1b1035;display:block}
+  .slot .rotulo{display:block;font-weight:800;margin:10px 0 2px}
+  .slot .desc{display:block;color:#d8ccff;min-height:1.4em}
+  .slot .trocar{display:block;color:#f0abfc;font-size:.85rem;font-weight:700;margin-top:4px}
   .mais{font-size:2rem;font-weight:900;padding-top:110px;color:#c084fc}
   .btn{margin-top:22px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;border:0;border-radius:999px;padding:16px 44px;font-size:1.15rem;font-weight:900;cursor:pointer}
-  .btn:disabled{opacity:.55;cursor:wait}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
   #status{min-height:1.5em;color:#e9e2ff;max-width:680px;margin:14px auto 0}
   #resultado{display:none;max-width:340px;margin:20px auto 0;background:rgba(36,20,71,.75);border:1px solid rgba(192,132,252,.45);border-radius:18px;padding:16px}
   #resultado canvas{width:100%;border-radius:12px;image-rendering:pixelated}
   a{color:#f0abfc}
-  @media(max-width:560px){.mais{padding-top:70px}}
+  /* Picker visual dos Spectrins da carteira */
+  #pickerFundo{display:none;position:fixed;inset:0;background:rgba(10,4,28,.82);z-index:50;padding:18px;overflow:auto}
+  #picker{max-width:760px;margin:24px auto;background:#1e1145;border:1px solid rgba(192,132,252,.55);border-radius:20px;padding:18px;text-align:center}
+  #picker h2{margin:2px 0 4px;font-size:1.35rem}
+  #pickerSub{color:#d8ccff;margin:0 0 14px;word-break:break-all}
+  #pickerGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .opcao{background:rgba(36,20,71,.85);border:2px solid rgba(192,132,252,.4);border-radius:16px;padding:10px;color:#f3efff;cursor:pointer;font:inherit;text-align:center}
+  .opcao:hover:not(:disabled),.opcao:focus-visible:not(:disabled){border-color:#f0abfc;outline:none}
+  .opcao canvas{width:100%;border-radius:10px;image-rendering:pixelated;display:block}
+  .opcao .nome{display:block;font-weight:900;margin-top:8px}
+  .opcao .atributos{display:block;color:#d8ccff;font-size:.88rem;margin-top:2px}
+  .opcao:disabled{opacity:.42;cursor:not-allowed}
+  .opcao .bloqueio{display:block;color:#f0abfc;font-size:.8rem;font-weight:800;margin-top:4px}
+  #pickerMsg{color:#e9e2ff;padding:26px 8px}
+  .fechar{margin-top:16px;background:transparent;color:#f3efff;border:1px solid rgba(192,132,252,.7);border-radius:999px;padding:10px 28px;font-weight:800;cursor:pointer;font:inherit}
+  @media(max-width:560px){.mais{padding-top:70px}#pickerGrade{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}}
 </style>
 </head>
 <body>
@@ -40,23 +58,23 @@
 <main>
   <h1>Fusão</h1>
   <p class="valor">Geração 0 · <b>0,02 RON de teste + gás</b> · <b>50%</b> de chance de subir de raridade<br>
-  Os dois Spectrins são consumidos e nasce um novo na sua carteira.</p>
+  Toque em cada slot e escolha os Spectrins da sua carteira. Os dois são consumidos e nasce um novo.</p>
   <div class="dupla">
-    <div class="card">
+    <button class="slot" id="slotA" type="button" aria-haspopup="dialog">
       <canvas id="prevA" width="320" height="320"></canvas>
-      <label for="idA">Spectrim 1</label>
-      <input id="idA" inputmode="numeric" placeholder="Ex.: 10">
-      <p id="descA"></p>
-    </div>
+      <span class="rotulo">Spectrim 1</span>
+      <span class="desc" id="descA">Toque para escolher da sua carteira</span>
+      <span class="trocar" id="trocarA"></span>
+    </button>
     <div class="mais">+</div>
-    <div class="card">
+    <button class="slot" id="slotB" type="button" aria-haspopup="dialog">
       <canvas id="prevB" width="320" height="320"></canvas>
-      <label for="idB">Spectrim 2</label>
-      <input id="idB" inputmode="numeric" placeholder="Ex.: 11">
-      <p id="descB"></p>
-    </div>
+      <span class="rotulo">Spectrim 2</span>
+      <span class="desc" id="descB">Toque para escolher da sua carteira</span>
+      <span class="trocar" id="trocarB"></span>
+    </button>
   </div>
-  <button class="btn" id="btnFundir" type="button">Fundir</button>
+  <button class="btn" id="btnFundir" type="button" disabled>Fundir</button>
   <p id="status"></p>
   <div id="resultado">
     <canvas id="novoCanvas" width="320" height="320"></canvas>
@@ -65,6 +83,17 @@
     <p id="novoRecibo" style="word-break:break-all"></p>
   </div>
 </main>
+
+<div id="pickerFundo" role="dialog" aria-modal="true" aria-labelledby="pickerTitulo">
+  <div id="picker">
+    <h2 id="pickerTitulo">Escolha o Spectrim</h2>
+    <p id="pickerSub"></p>
+    <div id="pickerMsg"></div>
+    <div id="pickerGrade"></div>
+    <button class="fechar" id="pickerFechar" type="button">Fechar</button>
+  </div>
+</div>
+
 <script src="../assets/saigon-flow.js"></script>
 <script src="../assets/spectrim-visual.js"></script>
 <script>
@@ -73,11 +102,15 @@
 var FUSION="0x27C392aEfA6f9cc83da0649AD844Aef6E7f347F6";
 var SPECTRIM="0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c";
 var SEL={price:"0xa035b1fe",fuse:"0xf68858e4",ownerOf:"0x6352211e",traitsOf:"0x5efab6e4",
+         balanceOf:"0x70a08231",totalMinted:"0xa2309ff8",
          isApprovedForAll:"0xe985e9c5",setApprovalForAll:"0xa22cb465"};
 var TOPIC_FUSION="0x03e9c84023c532f2dfae1717c48781779918a42c7cc0c5d1ce27df1d0dbde917";
 var RAR=["Comum","Incomum","Raro","Épico","Lendário"];
 var RPC="https://saigon-testnet.roninchain.com/rpc";
-var F=window.SpectriaFlow, busy=false;
+var F=window.SpectriaFlow, busy=false, loading=false;
+var account=null, owned=null;           // cache da carteira conectada
+var chosen={A:null,B:null};            // Spectrim escolhido em cada slot
+var pickerSlot="A";
 var $=function(id){return document.getElementById(id)};
 function status(h){$("status").innerHTML=h}
 async function rpcCall(to,data){
@@ -87,34 +120,159 @@ async function rpcCall(to,data){
   if(j.error)throw new Error(j.error.message||"eth_call falhou");
   return j.result;
 }
-async function preview(inputId,canvasId,descId){
-  var id=$(inputId).value.trim();
-  if(!/^\d+$/.test(id)){$(descId).textContent="";return}
-  try{
-    var raw=await rpcCall(SPECTRIM,SEL.traitsOf+F.wordUint(id));
-    var d=F.words(raw);
-    var traits={contract:SPECTRIM,tokenId:id,rarity:Number(F.uint(d[0])),speed:Number(F.uint(d[1])),magnet:Number(F.uint(d[2])),shine:Number(F.uint(d[3]))};
-    window.SpectrimVisual.drawPortrait($(canvasId),traits);
-    $(descId).textContent="Spectrim #"+id+" · "+RAR[traits.rarity]+" · velocidade "+traits.speed+" · ímã "+traits.magnet;
-  }catch(e){$(descId).textContent="Spectrim #"+id+" não encontrado na Saigon."}
+function traitsFrom(id,raw){
+  var d=F.words(raw);
+  return {contract:SPECTRIM,tokenId:String(id),rarity:Number(F.uint(d[0])),
+          speed:Number(F.uint(d[1])),magnet:Number(F.uint(d[2])),shine:Number(F.uint(d[3]))};
 }
-$("idA").addEventListener("change",function(){preview("idA","prevA","descA")});
-$("idB").addEventListener("change",function(){preview("idB","prevB","descB")});
+function descText(t){
+  return "Spectrim #"+t.tokenId+" · "+RAR[t.rarity]+" · velocidade "+t.speed+" · ímã "+t.magnet+" · brilho "+t.shine;
+}
+/* Lê da Saigon quais Spectrins estão na carteira: saldo + dono de cada
+   token mintado (o contrato não tem lista enumerável), parando assim que
+   encontra todos os do saldo. Depois busca raridade/atributos de cada um. */
+async function loadOwned(force){
+  if(owned&&!force)return owned;
+  account=await F.connect(status);
+  status("Procurando os Spectrins da sua carteira na Saigon…");
+  var balRaw=await F.call(SPECTRIM,SEL.balanceOf+F.wordAddr(account));
+  var balance=Number(F.uint(F.words(balRaw)[0]));
+  var totalRaw=await F.call(SPECTRIM,SEL.totalMinted);
+  var total=Number(F.uint(F.words(totalRaw)[0]));
+  var ids=[];
+  for(var start=1;start<=total&&ids.length<balance;start+=40){
+    var batch=[];
+    for(var id=start;id<Math.min(start+40,total+1);id++)(function(id){
+      batch.push(F.call(SPECTRIM,SEL.ownerOf+F.wordUint(id)).then(function(raw){
+        var owner="0x"+F.words(raw)[0].slice(24);
+        if(owner.toLowerCase()===account.toLowerCase())ids.push(id);
+      }).catch(function(){}));
+    })(id);
+    await Promise.all(batch);
+  }
+  ids.sort(function(x,y){return x-y});
+  var list=await Promise.all(ids.map(function(id){
+    return F.call(SPECTRIM,SEL.traitsOf+F.wordUint(id)).then(function(raw){return traitsFrom(id,raw)});
+  }));
+  owned=list;
+  status(list.length
+    ? "Carteira conectada: <b>"+list.length+" Spectrim"+(list.length===1?"":"s")+"</b> encontrado"+(list.length===1?"":"s")+". Toque nos slots para escolher."
+    : "Carteira conectada, mas nenhum Spectrim encontrado nela na Saigon.");
+  return list;
+}
+function refreshSlots(){
+  ["A","B"].forEach(function(s){
+    var t=chosen[s];
+    $("slot"+s).classList.toggle("cheio",!!t);
+    if(t){
+      window.SpectrimVisual.drawPortrait($("prev"+s),t);
+      $("desc"+s).textContent=descText(t);
+      $("trocar"+s).textContent="Toque para trocar";
+    }else{
+      var c=$("prev"+s),ctx=c.getContext("2d");
+      ctx.clearRect(0,0,c.width,c.height);
+      ctx.fillStyle="#1b1035";ctx.fillRect(0,0,c.width,c.height);
+      ctx.fillStyle="#c084fc";ctx.font="900 120px system-ui,sans-serif";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("?",c.width/2,c.height/2);
+      $("desc"+s).textContent="Toque para escolher da sua carteira";
+      $("trocar"+s).textContent="";
+    }
+  });
+  var ok=chosen.A&&chosen.B&&chosen.A.tokenId!==chosen.B.tokenId;
+  $("btnFundir").disabled=!ok||busy;
+}
+function closePicker(){$("pickerFundo").style.display="none"}
+function renderPicker(){
+  var other=pickerSlot==="A"?"B":"A";
+  var otherId=chosen[other]?chosen[other].tokenId:null;
+  $("pickerTitulo").textContent="Escolha o Spectrim "+(pickerSlot==="A"?"1":"2");
+  $("pickerSub").textContent=account?("Carteira "+account):"";
+  var grade=$("pickerGrade");grade.innerHTML="";
+  if(!owned||!owned.length){
+    $("pickerMsg").innerHTML="Nenhum Spectrim nesta carteira na Saigon.<br>"+
+      "Abra um ovo na página <a href=\"../mintagem-saigon/\">Ovo Saigon</a> e volte aqui.";
+    return;
+  }
+  if(owned.length<2){
+    $("pickerMsg").innerHTML="Você tem só <b>1 Spectrim</b> nesta carteira. A fusão precisa de <b>dois</b>.";
+  }else $("pickerMsg").textContent="";
+  owned.forEach(function(t){
+    var btn=document.createElement("button");
+    btn.type="button";btn.className="opcao";
+    var blocked=otherId===t.tokenId;
+    btn.disabled=blocked;
+    var canvas=document.createElement("canvas");
+    canvas.width=240;canvas.height=240;
+    btn.appendChild(canvas);
+    var nome=document.createElement("span");nome.className="nome";
+    nome.textContent="Spectrim #"+t.tokenId+" · "+RAR[t.rarity];
+    btn.appendChild(nome);
+    var at=document.createElement("span");at.className="atributos";
+    at.textContent="Velocidade "+t.speed+" · Ímã "+t.magnet+" · Brilho "+t.shine;
+    btn.appendChild(at);
+    if(blocked){
+      var bl=document.createElement("span");bl.className="bloqueio";
+      bl.textContent="Já escolhido no outro slot";
+      btn.appendChild(bl);
+    }
+    btn.onclick=function(){
+      chosen[pickerSlot]=t;
+      refreshSlots();closePicker();
+      status("Spectrim <b>#"+t.tokenId+" "+RAR[t.rarity]+"</b> escolhido no slot "+(pickerSlot==="A"?"1":"2")+"."+
+        (chosen.A&&chosen.B?" Toque em <b>Fundir</b> quando quiser.":""));
+    };
+    grade.appendChild(btn);
+    window.SpectrimVisual.drawPortrait(canvas,t);
+  });
+}
+async function openPicker(slot){
+  if(busy||loading)return;
+  pickerSlot=slot;
+  $("pickerFundo").style.display="block";
+  $("pickerTitulo").textContent="Escolha o Spectrim "+(slot==="A"?"1":"2");
+  $("pickerSub").textContent="";
+  $("pickerGrade").innerHTML="";
+  $("pickerMsg").textContent="Abrindo a carteira e procurando seus Spectrins…";
+  loading=true;
+  try{
+    await loadOwned(false);
+    renderPicker();
+  }catch(e){
+    if(e&&e.code===4001)$("pickerMsg").textContent="Você cancelou a conexão na carteira. Toque no slot para tentar de novo.";
+    else $("pickerMsg").textContent="⚠️ "+((e&&e.message)||e);
+  }finally{loading=false}
+}
+$("slotA").onclick=function(){openPicker("A")};
+$("slotB").onclick=function(){openPicker("B")};
+$("pickerFechar").onclick=closePicker;
+$("pickerFundo").addEventListener("click",function(e){if(e.target===$("pickerFundo"))closePicker()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closePicker()});
+/* Se trocar de conta na carteira, limpa escolhas e recarrega na próxima abertura. */
+(function(){
+  var p=(window.ronin&&window.ronin.provider)||window.ethereum;
+  if(p&&p.on)p.on("accountsChanged",function(){
+    account=null;owned=null;chosen={A:null,B:null};refreshSlots();closePicker();
+    status("Conta da carteira trocada. Toque num slot para escolher os Spectrins da nova conta.");
+  });
+})();
 async function fundir(){
   if(busy)return;
-  var a=$("idA").value.trim(), b=$("idB").value.trim();
-  if(!/^\d+$/.test(a)||!/^\d+$/.test(b)){status("Informe o número dos dois Spectrins.");return}
+  if(!chosen.A||!chosen.B){status("Escolha os dois Spectrins tocando nos slots.");return}
+  var a=chosen.A.tokenId, b=chosen.B.tokenId;
   if(a===b){status("Escolha dois Spectrins diferentes.");return}
-  busy=true; $("btnFundir").disabled=true;
+  busy=true; refreshSlots();
   var etapa="autorizacao";
   try{
-    var account=await F.connect(status);
+    account=await F.connect(status);
     for(var i=0;i<2;i++){
       var id=i===0?a:b;
       var ownerRaw=await F.call(SPECTRIM,SEL.ownerOf+F.wordUint(id));
       var owner="0x"+F.words(ownerRaw)[0].slice(24);
-      if(owner.toLowerCase()!==account.toLowerCase())
-        throw new Error("O Spectrim #"+id+" não está nesta carteira. Nada foi assinado.");
+      if(owner.toLowerCase()!==account.toLowerCase()){
+        owned=null;chosen={A:null,B:null};refreshSlots();
+        throw new Error("O Spectrim #"+id+" não está nesta carteira. Escolha de novo tocando nos slots — nada foi assinado.");
+      }
     }
     var approvedRaw=await F.call(SPECTRIM,SEL.isApprovedForAll+F.wordAddr(account)+F.wordAddr(FUSION));
     var approved=F.uint(F.words(approvedRaw)[0])!==0n;
@@ -133,20 +291,22 @@ async function fundir(){
     var d=F.words(log.data), rarity=Number(F.uint(d[1])), upgraded=F.uint(d[2])!==0n;
     var raw=await rpcCall(SPECTRIM,SEL.traitsOf+F.wordUint(newId)).catch(function(){return null});
     var traits={contract:SPECTRIM,tokenId:newId,rarity:rarity,speed:3,magnet:3,shine:500};
-    if(raw){var w=F.words(raw);traits.speed=Number(F.uint(w[1]));traits.magnet=Number(F.uint(w[2]));traits.shine=Number(F.uint(w[3]));}
+    if(raw)traits=traitsFrom(newId,raw);
     window.SpectrimVisual.drawPortrait($("novoCanvas"),traits);
     $("novoNome").textContent="Spectrim #"+newId+" "+RAR[rarity];
     $("novoDesc").textContent=(upgraded?"Subiu de raridade! ":"Não subiu desta vez. ")+"Velocidade "+traits.speed+" · ímã "+traits.magnet+" · brilho "+traits.shine;
     $("novoRecibo").innerHTML='Fusão: <a href="'+F.EXPLORER+'/tx/'+tx.hash+'" target="_blank" rel="noopener">transação</a>';
     $("resultado").style.display="block";
     status("✅ Nasceu o <b>Spectrim #"+newId+" "+RAR[rarity]+"</b> na sua carteira.");
+    chosen={A:null,B:null};owned=null;refreshSlots();
   }catch(e){
     if(e&&e.code===4001&&etapa==="fusao")status("Você cancelou a segunda confirmação. Nenhum Spectrim foi consumido.");
     else if(e&&e.code===4001)status("Você cancelou na carteira. Nada foi consumido.");
     else status("⚠️ "+((e&&e.message)||e));
-  }finally{busy=false;$("btnFundir").disabled=false}
+  }finally{busy=false;refreshSlots()}
 }
 $("btnFundir").onclick=fundir;
+refreshSlots();
 })();
 </script>
 </body>
