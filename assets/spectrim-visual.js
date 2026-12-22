@@ -59,23 +59,35 @@
   ];
 
 
-  /* Nome próprio oficial: 50 nomes x 40 epítetos = 2.000 combinações
-     únicas, fixas pelo número do token (1..2000). O mesmo número
-     sempre tem o mesmo nome, em todas as páginas. */
+  /* Nome próprio oficial: um nome só, sem nome composto e sem epíteto.
+     São 2.000 nomes únicos, fixos pelo número do token (1..2000):
+     os 50 primeiros são os nomes-base e os demais são nomes simples
+     de uma palavra só, gerados de raízes curtas + terminações curtas
+     em ordem embaralhada, sem repetir nenhum. O mesmo número sempre
+     tem o mesmo nome, em todas as páginas. */
   var GIVEN_NAMES = ['Lumi', 'Nix', 'Vela', 'Orbe', 'Mira', 'Teco', 'Luna', 'Pipo', 'Zéfi', 'Nina', 'Bruma', 'Sopro', 'Aurora', 'Bento', 'Céu', 'Duna', 'Ébano', 'Fada', 'Gael', 'Hana', 'Íris', 'Jade', 'Kai', 'Lia', 'Milo', 'Noa', 'Olívia', 'Pérola', 'Quim', 'Ravi', 'Sora', 'Téo', 'Uma', 'Vivi', 'Wren', 'Xan', 'Yara', 'Zoe', 'Alba', 'Briza', 'Cora', 'Dante', 'Elisa', 'Félix', 'Gaya', 'Hugo', 'Inês', 'Jonas', 'Clara', 'Mauro'];
-  var EPITHETS = ['da Névoa', 'do Amanhecer', 'da Lua Cheia', 'do Cristal', 'da Aurora', 'do Bosque', 'da Maré', 'do Vento', 'da Estrela', 'do Eclipse', 'da Floresta', 'do Lago Azul', 'da Montanha', 'do Vale Verde', 'da Chuva Fina', 'do Sol Nascente', 'da Noite Serena', 'do Jardim Secreto', 'da Ponte de Luz', 'do Rio Prateado', 'da Ilha Flutuante', 'do Porto das Nuvens', 'da Caverna Brilhante', 'do Campo Lilás', 'da Praia Dourada', 'do Farol Antigo', 'da Torre de Vidro', 'do Deserto de Sal', 'da Geleira Azul', 'do Vulcão Dormido', 'da Cachoeira', 'do Pomar Encantado', 'da Vila dos Sinos', 'do Mercado Flutuante', 'da Biblioteca Viva', 'do Observatório', 'da Fonte Eterna', 'do Portal Violeta', 'da Coroa de Espinhos', 'do Reino Submerso'];
+  var NAME_ROOTS = ['Lum','Nix','Vel','Orb','Mir','Tec','Lun','Pip','Zef','Nin','Bru','Sop','Aur','Ben','Cel','Dun','Eba','Fad','Gal','Han','Iri','Jad','Kai','Lia','Mil','Noa','Oli','Per','Qui','Rav','Sor','Teo','Uma','Viv','Wre','Xan','Yar','Zoe','Alb','Bri','Cor','Dan','Eli','Fel','Gay','Hug','Ine','Jon','Cla','Mau'];
+  var NAME_ENDINGS = ['a','o','ia','io','ina','ino','ara','aro','ila','ilo','una','uno','eta','eto','isa','iso','ora','oro','ala','alo','ela','elo','ira','iro','uma','umo','ana','ano','ena','eno','ona','ono','ura','uro','eza','ezo','ixa','ixo','axa','axo'];
+  var ALL_NAMES = GIVEN_NAMES.slice();
+  (function buildNames() {
+    var seen = {};
+    ALL_NAMES.forEach(function (name) { seen[name.toLowerCase()] = true; });
+    for (var p = 0; p < NAME_ROOTS.length * NAME_ENDINGS.length && ALL_NAMES.length < 2000; p++) {
+      var rootIndex = p % NAME_ROOTS.length;
+      var block = Math.floor(p / NAME_ROOTS.length);
+      var endingIndex = (block + rootIndex * 7) % NAME_ENDINGS.length;
+      var candidate = NAME_ROOTS[rootIndex] + NAME_ENDINGS[endingIndex];
+      if (!seen[candidate.toLowerCase()]) {
+        seen[candidate.toLowerCase()] = true;
+        ALL_NAMES.push(candidate);
+      }
+    }
+  })();
   function nameFor(tokenId) {
     var n = Math.max(1, Math.round(Number(tokenId)) || 1);
-    var i = n - 1;
-    var name = GIVEN_NAMES[i % GIVEN_NAMES.length] + " " +
-      EPITHETS[Math.floor(i / GIVEN_NAMES.length) % EPITHETS.length];
-    var cycle = Math.floor(i / (GIVEN_NAMES.length * EPITHETS.length));
-    if (cycle > 0) name += " " + ["II","III","IV","V","VI","VII","VIII","IX","X"][Math.min(cycle-1,8)];
-    return name;
+    return ALL_NAMES[(n - 1) % ALL_NAMES.length];
   }
   function displayName(tokenId) { return nameFor(tokenId) + " · Spectrim #" + tokenId; }
-  var ALL_NAMES = [];
-  for (var ni = 1; ni <= 2000; ni++) ALL_NAMES.push(nameFor(ni));
 
   function normalizeAddress(value) {
     var text = String(value || "").trim().toLowerCase();
@@ -426,7 +438,7 @@
 
   var api = {
     VERSION: VERSION, GRID: GRID, RARITIES: RARITIES,
-    GIVEN_NAMES: GIVEN_NAMES, EPITHETS: EPITHETS, NAMES: ALL_NAMES,
+    GIVEN_NAMES: GIVEN_NAMES, NAME_ROOTS: NAME_ROOTS, NAME_ENDINGS: NAME_ENDINGS, NAMES: ALL_NAMES,
     nameFor: nameFor, displayName: displayName,
     normalizeInput: normalizeInput, seedText: seedText,
     traitsFor: traitsFor, pixelsFor: pixelsFor,
