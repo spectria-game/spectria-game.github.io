@@ -58,6 +58,25 @@
     ["Zuanshi", "#fbbf24", "#ea580c"]
   ];
 
+
+  /* Nome próprio oficial: 50 nomes x 40 epítetos = 2.000 combinações
+     únicas, fixas pelo número do token (1..2000). O mesmo número
+     sempre tem o mesmo nome, em todas as páginas. */
+  var GIVEN_NAMES = ['Lumi', 'Nix', 'Vela', 'Orbe', 'Mira', 'Teco', 'Luna', 'Pipo', 'Zéfi', 'Nina', 'Bruma', 'Sopro', 'Aurora', 'Bento', 'Céu', 'Duna', 'Ébano', 'Fada', 'Gael', 'Hana', 'Íris', 'Jade', 'Kai', 'Lia', 'Milo', 'Noa', 'Olívia', 'Pérola', 'Quim', 'Ravi', 'Sora', 'Téo', 'Uma', 'Vivi', 'Wren', 'Xan', 'Yara', 'Zoe', 'Alba', 'Briza', 'Cora', 'Dante', 'Elisa', 'Félix', 'Gaya', 'Hugo', 'Inês', 'Jonas', 'Clara', 'Mauro'];
+  var EPITHETS = ['da Névoa', 'do Amanhecer', 'da Lua Cheia', 'do Cristal', 'da Aurora', 'do Bosque', 'da Maré', 'do Vento', 'da Estrela', 'do Eclipse', 'da Floresta', 'do Lago Azul', 'da Montanha', 'do Vale Verde', 'da Chuva Fina', 'do Sol Nascente', 'da Noite Serena', 'do Jardim Secreto', 'da Ponte de Luz', 'do Rio Prateado', 'da Ilha Flutuante', 'do Porto das Nuvens', 'da Caverna Brilhante', 'do Campo Lilás', 'da Praia Dourada', 'do Farol Antigo', 'da Torre de Vidro', 'do Deserto de Sal', 'da Geleira Azul', 'do Vulcão Dormido', 'da Cachoeira', 'do Pomar Encantado', 'da Vila dos Sinos', 'do Mercado Flutuante', 'da Biblioteca Viva', 'do Observatório', 'da Fonte Eterna', 'do Portal Violeta', 'da Coroa de Espinhos', 'do Reino Submerso'];
+  function nameFor(tokenId) {
+    var n = Math.max(1, Math.round(Number(tokenId)) || 1);
+    var i = n - 1;
+    var name = GIVEN_NAMES[i % GIVEN_NAMES.length] + " " +
+      EPITHETS[Math.floor(i / GIVEN_NAMES.length) % EPITHETS.length];
+    var cycle = Math.floor(i / (GIVEN_NAMES.length * EPITHETS.length));
+    if (cycle > 0) name += " " + ["II","III","IV","V","VI","VII","VIII","IX","X"][Math.min(cycle-1,8)];
+    return name;
+  }
+  function displayName(tokenId) { return nameFor(tokenId) + " · Spectrim #" + tokenId; }
+  var ALL_NAMES = [];
+  for (var ni = 1; ni <= 2000; ni++) ALL_NAMES.push(nameFor(ni));
+
   function normalizeAddress(value) {
     var text = String(value || "").trim().toLowerCase();
     return /^0x[0-9a-f]{40}$/.test(text) ? text : "0x0000000000000000000000000000000000000000";
@@ -125,6 +144,9 @@
       tokenId: n.tokenId,
       rarity: n.rarity,
       rarityName: RARITIES[n.rarity].name,
+      name: nameFor(n.tokenId),
+      properName: nameFor(n.tokenId),
+      displayName: displayName(n.tokenId),
       speed: n.speed,
       magnet: n.magnet,
       shine: n.shine,
@@ -142,6 +164,7 @@
       aura: pick(dim("aura"), AURAS),
       background: pick(dim("background"), BACKGROUNDS),
       spectriteName: spectrite[0],
+      typeName: palette[0] + " · Spectrite " + spectrite[0],
       spectriteColor: spectrite[1],
       spectriteDark: spectrite[2],
       bodyWidth: 21 + Math.floor(dim("bodyWidth")() * 5),       // 21..25
@@ -373,11 +396,13 @@
         : Buffer.from(svg, "utf8").toString("base64"));
     function attr(name, value) { return { trait_type: name, value: value }; }
     return {
-      name: "Spectrim #" + t.tokenId,
+      name: t.displayName,
       description: "Spectrim original e único da Spectria. A imagem em pixel art é gerada de forma determinística a partir do endereço do contrato e do número do token; o mesmo token sempre reproduz a mesma imagem.",
       image: image,
       external_url: "https://spectria-game.github.io/",
       attributes: [
+        attr("Nome próprio", t.name),
+        attr("Tipo", t.typeName),
         attr("Raridade", t.rarityName),
         attr("Velocidade", t.speed),
         attr("Ímã", t.magnet),
@@ -401,6 +426,8 @@
 
   var api = {
     VERSION: VERSION, GRID: GRID, RARITIES: RARITIES,
+    GIVEN_NAMES: GIVEN_NAMES, EPITHETS: EPITHETS, NAMES: ALL_NAMES,
+    nameFor: nameFor, displayName: displayName,
     normalizeInput: normalizeInput, seedText: seedText,
     traitsFor: traitsFor, pixelsFor: pixelsFor,
     draw: draw, drawPortrait: drawPortrait,
