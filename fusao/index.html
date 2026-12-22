@@ -126,7 +126,7 @@ function traitsFrom(id,raw){
           speed:Number(F.uint(d[1])),magnet:Number(F.uint(d[2])),shine:Number(F.uint(d[3]))};
 }
 function descText(t){
-  return "Spectrim #"+t.tokenId+" · "+RAR[t.rarity]+" · velocidade "+t.speed+" · ímã "+t.magnet+" · brilho "+t.shine;
+  return window.SpectrimVisual.displayName(t.tokenId)+" · Tipo: "+window.SpectrimVisual.traitsFor(t).typeName+" · "+RAR[t.rarity]+" · velocidade "+t.speed+" · ímã "+t.magnet+" · brilho "+t.shine;
 }
 /* Lê da Saigon quais Spectrins estão na carteira: saldo + dono de cada
    token mintado (o contrato não tem lista enumerável), parando assim que
@@ -206,7 +206,7 @@ function renderPicker(){
     canvas.width=240;canvas.height=240;
     btn.appendChild(canvas);
     var nome=document.createElement("span");nome.className="nome";
-    nome.textContent="Spectrim #"+t.tokenId+" · "+RAR[t.rarity];
+    nome.textContent=window.SpectrimVisual.displayName(t.tokenId)+" · "+RAR[t.rarity];
     btn.appendChild(nome);
     var at=document.createElement("span");at.className="atributos";
     at.textContent="Velocidade "+t.speed+" · Ímã "+t.magnet+" · Brilho "+t.shine;
@@ -219,7 +219,7 @@ function renderPicker(){
     btn.onclick=function(){
       chosen[pickerSlot]=t;
       refreshSlots();closePicker();
-      status("Spectrim <b>#"+t.tokenId+" "+RAR[t.rarity]+"</b> escolhido no slot "+(pickerSlot==="A"?"1":"2")+"."+
+      status("<b>"+window.SpectrimVisual.displayName(t.tokenId)+" "+RAR[t.rarity]+"</b> escolhido no slot "+(pickerSlot==="A"?"1":"2")+"."+
         (chosen.A&&chosen.B?" Toque em <b>Fundir</b> quando quiser.":""));
     };
     grade.appendChild(btn);
@@ -293,11 +293,11 @@ async function fundir(){
     var traits={contract:SPECTRIM,tokenId:newId,rarity:rarity,speed:3,magnet:3,shine:500};
     if(raw)traits=traitsFrom(newId,raw);
     window.SpectrimVisual.drawPortrait($("novoCanvas"),traits);
-    $("novoNome").textContent="Spectrim #"+newId+" "+RAR[rarity];
+    var novoTraits=window.SpectrimVisual.traitsFor(traits); $("novoNome").textContent=novoTraits.displayName+" · Tipo: "+novoTraits.typeName+" · "+RAR[rarity];
     $("novoDesc").textContent=(upgraded?"Subiu de raridade! ":"Não subiu desta vez. ")+"Velocidade "+traits.speed+" · ímã "+traits.magnet+" · brilho "+traits.shine;
     $("novoRecibo").innerHTML='Fusão: <a href="'+F.EXPLORER+'/tx/'+tx.hash+'" target="_blank" rel="noopener">transação</a>';
     $("resultado").style.display="block";
-    status("✅ Nasceu o <b>Spectrim #"+newId+" "+RAR[rarity]+"</b> na sua carteira.");
+    status("✅ Nasceu <b>"+window.SpectrimVisual.displayName(newId)+" "+RAR[rarity]+"</b> na sua carteira.");
     chosen={A:null,B:null};owned=null;refreshSlots();
   }catch(e){
     if(e&&e.code===4001&&etapa==="fusao")status("Você cancelou a segunda confirmação. Nenhum Spectrim foi consumido.");
