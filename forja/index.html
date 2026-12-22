@@ -138,9 +138,9 @@ body{font-size:19px} .card p,.sub{font-size:1.05rem} @media(max-width:640px){bod
     <img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
     <nav>
       <a href="#slots">Slots</a><a href="#chances">Chances</a><a href="#limite">Limite</a>
-      <a href="#espacos">Espaços</a><a href="#fusao">Fusão</a><a href="#confirmacao">Confirmação</a>
+      <a href="#espacos">Espaços</a><a href="../fusao/">Fusão</a><a href="#confirmacao">Confirmação</a>
     </nav>
-    <span class="badge-soon">Em breve</span>
+    <span class="badge-soon">Saigon · teste</span>
   </div>
 </header>
 
@@ -152,10 +152,30 @@ body{font-size:19px} .card p,.sub{font-size:1.05rem} @media(max-width:640px){bod
     <img class="fantasminha" src="../assets/spectria-icone-oficial.jpg" alt="Fantasminha branco do Spectria com Spectrites coloridos">
     <h1>A FORJA</h1>
     <p class="lead">Crie itens para os seus Spectrims e deixe cada um deles mais forte do seu jeito.
-      Qualquer pessoa pode mintar item tendo a moeda Spectre, com ou sem Spectrim. Na Forja, o item nasce por sorteio — e você sempre vê as chances e a taxa em Spectre
+      Qualquer pessoa pode mintar item, com ou sem Spectrim. Na Forja, o item nasce por sorteio — e você sempre vê as chances e a taxa em Spectre
       <strong>antes</strong> de confirmar qualquer gasto.</p>
-    <button class="btn" type="button" disabled>Em breve / aguardando aprovação</button>
-    <p class="nota">A Forja ainda não está aberta. Nenhuma compra está disponível nesta página.</p>
+    <div id="comprar-item" style="margin-top:18px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center" role="group" aria-label="Slot do item">
+        <button type="button" class="slot-chip" data-slot="0">Cabeça</button>
+        <button type="button" class="slot-chip" data-slot="1">Rosto</button>
+        <button type="button" class="slot-chip" data-slot="2">Corpo</button>
+        <button type="button" class="slot-chip" data-slot="3">Flutuante</button>
+        <button type="button" class="slot-chip" data-slot="4">Aura</button>
+      </div>
+      <p class="nota" style="margin:10px 0 4px">Geração 0 · <b>0,02 RON de teste + gás</b> · Saigon, sem dinheiro real</p>
+      <button class="btn" type="button" id="btnComprarItem">Comprar item</button>
+      <p class="nota" id="forjaStatus" style="min-height:1.4em"></p>
+      <div id="forjaResultado" style="display:none;margin:14px auto;max-width:340px;background:rgba(20,10,45,.72);border:1px solid rgba(192,132,252,.45);border-radius:18px;padding:16px">
+        <canvas id="itemCanvas" width="320" height="320" style="width:100%;border-radius:12px;image-rendering:pixelated"></canvas>
+        <p id="itemNome" style="font-weight:800;margin:10px 0 2px"></p>
+        <p class="nota" id="itemDesc" style="margin:0"></p>
+        <p class="nota" id="itemRecibo" style="margin:6px 0 0;word-break:break-all"></p>
+      </div>
+    </div>
+    <style>
+      .slot-chip{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700}
+      .slot-chip.ativo{background:linear-gradient(90deg,#7c3aed,#db2777);border-color:transparent}
+    </style>
   </div>
 </div>
 
@@ -229,7 +249,7 @@ body{font-size:19px} .card p,.sub{font-size:1.05rem} @media(max-width:640px){bod
 
   <section id="limite">
     <h2>Limite global de itens</h2>
-    <p class="sub">O limite é global para todo o Spectria, não por jogador nem por coleção. Qualquer pessoa pode mintar item tendo a moeda Spectre, com ou sem Spectrim.</p>
+    <p class="sub">O limite é global para todo o Spectria, não por jogador nem por coleção. Qualquer pessoa pode mintar item, com ou sem Spectrim.</p>
     <p class="formula">Limite global = <b>5 × 2.000 Spectrims = 10.000 itens</b></p>
     <div class="card calc">
       <div>
@@ -359,6 +379,70 @@ body{font-size:19px} .card p,.sub{font-size:1.05rem} @media(max-width:640px){bod
   document.getElementById('btn-cancelar').addEventListener('click', function(){
     document.getElementById('cancel-msg').style.display = 'block';
   });
+</script>
+
+<script src="../assets/saigon-flow.js"></script>
+<script src="../assets/item-visual.js"></script>
+<script>
+(function(){
+"use strict";
+var FORGE="0x37298FA7DDC8200bd5Efa5e7E6cA3177c861fBDd";
+var SEL={price:"0xa035b1fe",openPrice:"0x2dfb66d7",buyPack:"0x940d72ec",openPack:"0x50a88c7e"};
+var TOPIC_PACK="0x28b4843142fdac67fc863f7a01168a7c90c1d754743078e838a598ae483663b5";
+var TOPIC_ITEM="0x5688c8cc639f51e51fad088982a4fca98092832ce77bef82b274818e49ffb4b3";
+var RAR=["Comum","Incomum","Raro","Épico","Lendário"], SLOTS=["Cabeça","Rosto","Corpo","Flutuante","Aura"];
+var BONUS=["+0,1","+0,2","+0,3","+0,4","+0,5"];
+var F=window.SpectriaFlow, slot=0, busy=false;
+var $=function(id){return document.getElementById(id)};
+var KEY="spectria-saigon-pending-pack:"+FORGE.toLowerCase();
+function status(h){$("forjaStatus").innerHTML=h}
+document.querySelectorAll(".slot-chip").forEach(function(b){
+  if(+b.dataset.slot===0)b.classList.add("ativo");
+  b.onclick=function(){slot=+b.dataset.slot;document.querySelectorAll(".slot-chip").forEach(function(x){x.classList.toggle("ativo",x===b)})};
+});
+function pending(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+if(pending())status("O pacote <b>#"+pending().packId+"</b> já foi mintado. Clique em <b>Comprar item</b> para retomar só a abertura, sem mintar outro.");
+async function comprar(){
+  if(busy)return; busy=true; $("btnComprarItem").disabled=true;
+  var packId=null, buyHash=null, etapa="mintagem";
+  try{
+    var account=await F.connect(status);
+    var p=pending();
+    if(p&&p.account===account.toLowerCase()){packId=p.packId;status("Retomando a abertura do pacote <b>#"+packId+"</b>…");}
+    else{
+      var price=await F.readPrice(FORGE,SEL.price,"10000000000000000");
+      status("<b>Confirmação 1 de 2 — mintagem:</b> confirme na carteira <b>"+F.formatRon(price)+" RON de teste</b> + gás para mintar o pacote de <b>"+SLOTS[slot]+"</b>.");
+      var compra=await F.send(FORGE,SEL.buyPack+F.wordUint(slot),price);
+      buyHash=compra.hash;
+      var log=F.findLog(compra.receipt,FORGE,TOPIC_PACK);
+      if(!log)throw new Error("Mintagem confirmou, mas não li o ID do pacote: "+F.EXPLORER+"/tx/"+buyHash);
+      packId=F.topicUint(log.topics[1]).toString();
+      try{localStorage.setItem(KEY,JSON.stringify({packId:packId,account:account.toLowerCase()}))}catch(e){}
+      status("✅ Pacote <b>#"+packId+"</b> mintado. Já estou puxando a <b>confirmação 2 de 2</b>…");
+    }
+    etapa="abertura";
+    var openPrice=await F.readPrice(FORGE,SEL.openPrice,"10000000000000000");
+    status("<b>Confirmação 2 de 2 — abertura:</b> confirme na carteira <b>"+F.formatRon(openPrice)+" RON de teste</b> + gás para abrir o pacote <b>#"+packId+"</b> e receber o item NFT.");
+    var abertura=await F.send(FORGE,SEL.openPack+F.wordUint(packId),openPrice);
+    try{localStorage.removeItem(KEY)}catch(e){}
+    var ilog=F.findLog(abertura.receipt,FORGE,TOPIC_ITEM);
+    if(!ilog)throw new Error("Abertura confirmou, confira: "+F.EXPLORER+"/tx/"+abertura.hash);
+    var itemId=F.topicUint(ilog.topics[1]).toString();
+    var d=F.words(ilog.data), itemSlot=Number(F.uint(d[0])), rarity=Number(F.uint(d[1]));
+    var tr=window.ItemVisual.drawPortrait($("itemCanvas"),{contract:FORGE,tokenId:itemId,slot:itemSlot,rarity:rarity});
+    $("itemNome").textContent=tr.name+" #"+itemId;
+    $("itemDesc").textContent=RAR[rarity]+" · "+SLOTS[itemSlot]+" · bônus "+BONUS[rarity]+" · imagem pixel única deste item";
+    $("itemRecibo").innerHTML=(buyHash?'Mintagem: <a href="'+F.EXPLORER+'/tx/'+buyHash+'" target="_blank" rel="noopener">transação</a> · ':'')+'Abertura: <a href="'+F.EXPLORER+'/tx/'+abertura.hash+'" target="_blank" rel="noopener">transação</a>';
+    $("forjaResultado").style.display="block";
+    status("✅ Item <b>#"+itemId+"</b> entregue na sua carteira.");
+  }catch(e){
+    if(e&&e.code===4001&&etapa==="abertura"&&packId)status("Você cancelou a segunda confirmação. O pacote <b>#"+packId+"</b> continua fechado na sua carteira. Clique em <b>Comprar item</b> para retomar só a abertura.");
+    else if(e&&e.code===4001)status("Você cancelou na carteira. Nada foi mintado.");
+    else status("⚠️ "+((e&&e.message)||e));
+  }finally{busy=false;$("btnComprarItem").disabled=false}
+}
+$("btnComprarItem").onclick=comprar;
+})();
 </script>
 </body>
 </html>
