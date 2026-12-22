@@ -85,7 +85,8 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 @keyframes revealPop{from{transform:scale(.7) translateY(30px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 .reveal-kicker{letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:900;font-size:.8rem}
 .reveal-stage{height:210px;display:grid;place-items:center;margin:10px 0}
-.reveal-stage img{width:190px;height:190px;object-fit:contain;filter:drop-shadow(0 16px 34px rgba(139,92,246,.65))}
+.reveal-stage img,.reveal-stage canvas{width:210px;height:210px;object-fit:contain;filter:drop-shadow(0 16px 34px rgba(139,92,246,.65))}
+.reveal-stage canvas{image-rendering:pixelated;border-radius:18px}
 .reveal-stage .symbol{width:150px;height:150px;font-size:4rem}
 .reveal-stage.rolling img,.reveal-stage.rolling .symbol{animation:revealShake .12s infinite alternate}
 @keyframes revealShake{from{transform:translateX(-5px) rotate(-2deg) scale(.96)}to{transform:translateX(5px) rotate(2deg) scale(1.04)}}
@@ -122,13 +123,9 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <p class="note" id="passeDesc"></p></div></aside>
 </div></div>
 
-<div class="reveal-overlay" id="revealOverlay" role="dialog" aria-modal="true" aria-labelledby="revealTitle">
+<div class="reveal-overlay" id="revealOverlay" role="dialog" aria-modal="true" aria-label="Revelação">
 <div class="reveal-card">
-<p class="reveal-kicker" id="revealKicker">Rolando o RNG…</p>
 <div class="reveal-stage rolling" id="revealStage"></div>
-<div class="reveal-title" id="revealTitle">Abrindo…</div>
-<div><span class="reveal-rarity" id="revealRarity" style="display:none"></span></div>
-<p class="reveal-detail" id="revealDetail"></p>
 <div class="reveal-actions" id="revealActions" style="display:none"></div>
 </div></div>
 
@@ -179,8 +176,8 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <div class="card"><h3>Validação no servidor</h3><p>Coleta, entrega e missão só contam quando o servidor confirma. Tempo parado, repetir a mesma entrega sem jogar e automação não geram XP.</p></div>
 </div></section>
 
-<section><p class="kicker">Marcos e prêmio final</p><h2>Nível 50: título exclusivo + ovo comum a raro</h2>
-<p class="sub">Nos níveis 10, 20, 30, 40 e 50 as duas trilhas entregam Spectre: a gratuita soma 50, a paga soma 150 e quem tem o passe recebe 200 no total de planejamento, dentro do teto de emissão. No nível 50 pago, junto com o título exclusivo intransferível e os 50 Spectre, você ganha <b>um ovo com qualidade entre comum e raro</b> — nunca épico nem lendário. <b>Os itens dos outros níveis do passe também são RNG, mas somente comuns</b>: o slot é sorteado entre Cabeça, Rosto, Corpo, Flutuante e Aura, e a raridade é sempre comum. Ao resgatar qualquer item ou o ovo, o RNG rola e um <b>popup no meio da tela</b> mostra o que saiu. <b>Cada compra do passe dá um novo ovo</b> no nível 50, sem duplicar o título.</p>
+<section><p class="kicker">Marcos e prêmio final</p><h2>Nível 50: título exclusivo + ovo</h2>
+<p class="sub">Nos níveis 10, 20, 30, 40 e 50 as duas trilhas entregam Spectre: a gratuita soma 50, a paga soma 150 e quem tem o passe recebe 200 no total de planejamento, dentro do teto de emissão. No nível 50 pago, junto com o título exclusivo intransferível e os 50 Spectre, você ganha <b>um ovo</b>. Ao resgatar, o popup abre e o ovo já abre ali dentro. <b>Os itens dos outros níveis do passe também são RNG, mas somente comuns</b>: o slot é sorteado entre Cabeça, Rosto, Corpo, Flutuante e Aura, e a raridade é sempre comum. Ao resgatar qualquer item, os itens rolam no <b>popup no meio da tela</b> e o que saiu aparece direto. <b>Cada compra do passe dá um novo ovo</b> no nível 50, sem duplicar o título.</p>
 <div class="chances"><h3>Qualidade do ovo do nível 50</h3>
 <div class="chance"><b>Comum</b><div class="bar"><i style="width:55%;background:#cbd5e1"></i></div><b>55%</b></div>
 <div class="chance"><b>Incomum</b><div class="bar"><i style="width:30%;background:#34d399"></i></div><b>30%</b></div>
@@ -191,7 +188,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <footer><div class="wrap">Spectria — Passe de Temporada (prévia visual, sem venda). Preço de cerca de 10 USDT é referência de planejamento. Recompensas principalmente estéticas, sem pay-to-win forte.</div></footer>
 
 <script>
-const FREE=[{"name": "10 Spectrites Baishu", "icon": "gem"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "Emote: Olá!", "icon": "emote"}, {"name": "Moldura Névoa", "icon": "frame"}, {"name": "5 Fragmentos de Aura", "icon": "aura"}, {"name": "15 Spectrites Baishu", "icon": "gem"}, {"name": "Adesivo Spectrim", "icon": "sticker"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "5 Spectre", "icon": "coin"}, {"name": "Emote: Brilho", "icon": "emote"}, {"name": "20 Spectrites Baishu", "icon": "gem"}, {"name": "Moldura Lago", "icon": "frame"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Título: Explorador", "icon": "title"}, {"name": "Adesivo Estrela", "icon": "sticker"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Emote: Dança", "icon": "emote"}, {"name": "5 Spectre", "icon": "coin"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "25 Spectrites Zijing", "icon": "gem"}, {"name": "Moldura Cristal", "icon": "frame"}, {"name": "Emote Animado", "icon": "emote"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Adesivo Lua", "icon": "sticker"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Título: Caçador", "icon": "title"}, {"name": "10 Spectre", "icon": "coin"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "30 Spectrites Zijing", "icon": "gem"}, {"name": "Aura Névoa Simples", "icon": "aura"}, {"name": "Moldura Aurora", "icon": "frame"}, {"name": "Emote: Vitória", "icon": "emote"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "Adesivo Coroa", "icon": "sticker"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Título: Guardião", "icon": "title"}, {"name": "10 Spectre", "icon": "coin"}, {"name": "Fragmento Final", "icon": "fragment"}, {"name": "Emote Exclusivo", "icon": "emote"}, {"name": "Moldura da Temporada", "icon": "frame"}, {"name": "35 Spectrites Feicui", "icon": "gem"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Adesivo Comum", "icon": "sticker"}, {"name": "Prévia do Título", "icon": "title"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Fragmento Final", "icon": "fragment"}, {"name": "Título Grátis + 20 Spectre", "icon": "coin"}], PAID=[{"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "30 Spectrites Zijing", "icon": "gem"}, {"name": "Aura Violeta", "icon": "aura"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Fragmento de Equipamento", "icon": "fragment"}, {"name": "Emote Premium", "icon": "emote"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Moldura Dourada", "icon": "frame"}, {"name": "40 Spectrites Zijing", "icon": "gem"}, {"name": "20 Spectre + Cosmético", "icon": "coin"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Aura Temática", "icon": "aura"}, {"name": "Título: Nobre", "icon": "title"}, {"name": "Material de Forja", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Rastro de Brilho", "icon": "trail"}, {"name": "50 Spectrites Feicui", "icon": "gem"}, {"name": "Emote Premium", "icon": "emote"}, {"name": "Moldura Cristal Dourada", "icon": "frame"}, {"name": "20 Spectre + Aura", "icon": "coin"}, {"name": "Cosmético Comum", "icon": "fragment"}, {"name": "Rastro Cristal", "icon": "trail"}, {"name": "Título: Caçador", "icon": "title"}, {"name": "Material de Forja Comum", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "60 Spectrites Feicui", "icon": "gem"}, {"name": "Aura Comum", "icon": "aura"}, {"name": "Emote Animado Premium", "icon": "emote"}, {"name": "Desconto da Forja", "icon": "forge"}, {"name": "30 Spectre + Rastro", "icon": "coin"}, {"name": "Aura Comum", "icon": "aura"}, {"name": "Cosmético Comum", "icon": "fragment"}, {"name": "Título: Veterano", "icon": "title"}, {"name": "Material de Forja Comum", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "75 Spectrites Hongbao", "icon": "gem"}, {"name": "Efeito de Nascimento", "icon": "trail"}, {"name": "Moldura Épica", "icon": "frame"}, {"name": "Desconto da Forja", "icon": "forge"}, {"name": "30 Spectre + Cosmético Comum", "icon": "coin"}, {"name": "Cosmético Exclusivo", "icon": "fragment"}, {"name": "Aura Exclusiva", "icon": "aura"}, {"name": "Título: Quase Eterno", "icon": "title"}, {"name": "Material de Forja Limitado", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "100 Spectrites Hongbao", "icon": "gem"}, {"name": "Efeito Premium", "icon": "trail"}, {"name": "Moldura Final Dourada", "icon": "frame"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "Título Exclusivo + Ovo Comum a Raro + 50 Spectre", "icon": "ovo"}];
+const FREE=[{"name": "10 Spectrites Baishu", "icon": "gem"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "Emote: Olá!", "icon": "emote"}, {"name": "Moldura Névoa", "icon": "frame"}, {"name": "5 Fragmentos de Aura", "icon": "aura"}, {"name": "15 Spectrites Baishu", "icon": "gem"}, {"name": "Adesivo Spectrim", "icon": "sticker"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "5 Spectre", "icon": "coin"}, {"name": "Emote: Brilho", "icon": "emote"}, {"name": "20 Spectrites Baishu", "icon": "gem"}, {"name": "Moldura Lago", "icon": "frame"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Título: Explorador", "icon": "title"}, {"name": "Adesivo Estrela", "icon": "sticker"}, {"name": "Fragmento Cosmético", "icon": "fragment"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Emote: Dança", "icon": "emote"}, {"name": "5 Spectre", "icon": "coin"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "25 Spectrites Zijing", "icon": "gem"}, {"name": "Moldura Cristal", "icon": "frame"}, {"name": "Emote Animado", "icon": "emote"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Adesivo Lua", "icon": "sticker"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Título: Caçador", "icon": "title"}, {"name": "10 Spectre", "icon": "coin"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "30 Spectrites Zijing", "icon": "gem"}, {"name": "Aura Névoa Simples", "icon": "aura"}, {"name": "Moldura Aurora", "icon": "frame"}, {"name": "Emote: Vitória", "icon": "emote"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "Adesivo Coroa", "icon": "sticker"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Título: Guardião", "icon": "title"}, {"name": "10 Spectre", "icon": "coin"}, {"name": "Fragmento Final", "icon": "fragment"}, {"name": "Emote Exclusivo", "icon": "emote"}, {"name": "Moldura da Temporada", "icon": "frame"}, {"name": "35 Spectrites Feicui", "icon": "gem"}, {"name": "Fragmento de Aura", "icon": "aura"}, {"name": "Adesivo Comum", "icon": "sticker"}, {"name": "Prévia do Título", "icon": "title"}, {"name": "Missão Bônus", "icon": "quest"}, {"name": "Fragmento Final", "icon": "fragment"}, {"name": "Título Grátis + 20 Spectre", "icon": "coin"}], PAID=[{"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "30 Spectrites Zijing", "icon": "gem"}, {"name": "Aura Violeta", "icon": "aura"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Fragmento de Equipamento", "icon": "fragment"}, {"name": "Emote Premium", "icon": "emote"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Moldura Dourada", "icon": "frame"}, {"name": "40 Spectrites Zijing", "icon": "gem"}, {"name": "20 Spectre + Cosmético", "icon": "coin"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Aura Temática", "icon": "aura"}, {"name": "Título: Nobre", "icon": "title"}, {"name": "Material de Forja", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "Rastro de Brilho", "icon": "trail"}, {"name": "50 Spectrites Feicui", "icon": "gem"}, {"name": "Emote Premium", "icon": "emote"}, {"name": "Moldura Cristal Dourada", "icon": "frame"}, {"name": "20 Spectre + Aura", "icon": "coin"}, {"name": "Cosmético Comum", "icon": "fragment"}, {"name": "Rastro Cristal", "icon": "trail"}, {"name": "Título: Caçador", "icon": "title"}, {"name": "Material de Forja Comum", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "60 Spectrites Feicui", "icon": "gem"}, {"name": "Aura Comum", "icon": "aura"}, {"name": "Emote Animado Premium", "icon": "emote"}, {"name": "Desconto da Forja", "icon": "forge"}, {"name": "30 Spectre + Rastro", "icon": "coin"}, {"name": "Aura Comum", "icon": "aura"}, {"name": "Cosmético Comum", "icon": "fragment"}, {"name": "Título: Veterano", "icon": "title"}, {"name": "Material de Forja Comum", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "75 Spectrites Hongbao", "icon": "gem"}, {"name": "Efeito de Nascimento", "icon": "trail"}, {"name": "Moldura Épica", "icon": "frame"}, {"name": "Desconto da Forja", "icon": "forge"}, {"name": "30 Spectre + Cosmético Comum", "icon": "coin"}, {"name": "Cosmético Exclusivo", "icon": "fragment"}, {"name": "Aura Exclusiva", "icon": "aura"}, {"name": "Título: Quase Eterno", "icon": "title"}, {"name": "Material de Forja Limitado", "icon": "forge"}, {"name": "Item Comum RNG", "icon": "item-rng"}, {"name": "100 Spectrites Hongbao", "icon": "gem"}, {"name": "Efeito Premium", "icon": "trail"}, {"name": "Moldura Final Dourada", "icon": "frame"}, {"name": "Fragmento Comum", "icon": "fragment"}, {"name": "Título Exclusivo + Ovo + 50 Spectre", "icon": "ovo"}];
 const IMGS={'item-cabeca':'../assets/item-cabeca-coroa.webp','item-rosto':'../assets/item-rosto-oculos.webp','item-corpo':'../assets/item-corpo-cachecol.webp','item-flutuante':'../assets/item-flutuante-lanterna.webp','item-aura':'../assets/item-aura-halo.webp','ovo':'../assets/spectria-ovo-oficial.webp'};
 const SYM={coin:'S',gem:'✦',aura:'◎',title:'♛',emote:'☺',frame:'▣',quest:'★',forge:'⚒',trail:'≋',sticker:'✿',fragment:'◆','item-rng':'◆'};
 let currentLevel=21, selected={level:21,track:'paid'}, passOwned=false, claimedSet=new Set(), walletSynced=false;
@@ -201,7 +198,7 @@ function art(r){ if(IMGS[r.icon]) return '<img src="'+IMGS[r.icon]+'" alt="">';
  return '<div class="'+cls+'"><span>'+(SYM[r.icon]||'✦')+'</span></div>'; }
 
 function describe(r,level,track){
- if(level===50&&track==='paid')return 'Prêmio final da trilha do passe: título exclusivo da temporada, que não pode ser transferido, mais um ovo com qualidade entre comum e raro (Comum 55%, Incomum 30%, Raro 15%) e 50 Spectre. Cada nova compra do passe dá outro ovo, sem duplicar o título.';
+ if(level===50&&track==='paid')return 'Prêmio final da trilha do passe: título exclusivo da temporada, que não pode ser transferido, mais um ovo e 50 Spectre. Ao resgatar, o popup abre e o ovo já abre ali dentro. Cada nova compra do passe dá outro ovo, sem duplicar o título.';
  if(level===50&&track==='free')return 'Prêmio final da trilha gratuita: título da temporada para todo jogador que chegar ao nível 50, mais 20 Spectre.';
  const byIcon={
   coin:'Moeda Spectre creditada na conta ao resgatar. Faz parte dos marcos de Spectre do passe e respeita o teto de emissão planejado.',
@@ -216,7 +213,7 @@ function describe(r,level,track){
   sticker:'Adesivo cosmético para usar no perfil e nas conversas do jogo.',
   fragment:'Fragmento usado para completar recompensas cosméticas da temporada. Juntando fragmentos, você troca pelo item cosmético correspondente.',
   'item-rng':'Item do passe com RNG somente comum: ao resgatar, o slot é sorteado entre Cabeça (+XP), Rosto (+Brilho), Corpo (+Velocidade), Flutuante (+Ímã) e Aura (+Vínculo), a raridade é sempre comum (+0,1) e um popup no meio da tela mostra o item que saiu.',
-  ovo:'Ovo com qualidade entre comum e raro: Comum 55%, Incomum 30%, Raro 15%. Nunca épico nem lendário.'
+  ovo:'Ovo do nível 50. Ao resgatar, o popup abre e o ovo já abre ali dentro.'
  };
  return byIcon[r.icon]||'Recompensa da temporada, resgatável ao alcançar este nível.';
 }
@@ -266,7 +263,7 @@ function showDetail(){
  const trackName=selected.track==='free'?'Trilha gratuita (em cima)':'Trilha do passe (embaixo)';
  const st=claimState(selected.level,selected.track);
  const state=st.key==='claimed'?'Já resgatado.':st.key==='available'?'Disponível: use o botão Resgatar abaixo do quadrado e confirme na carteira (Saigon, só o gás). Spectrites caem no saldo interno do site; Spectre e NFT vão para a carteira.':st.key==='requires'?'Nível alcançado, mas a recompensa de baixo só abre com o passe comprado.':'Ainda bloqueado: suba de nível ganhando XP para liberar.';
- const extra=(selected.level===50&&selected.track==='paid')?'<p><b>Título exclusivo intransferível + ovo comum a raro</b> (Comum 55%, Incomum 30%, Raro 15%) + 50 Spectre. Ao resgatar, o popup central mostra o ovo. Cada nova compra do passe dá outro ovo, sem duplicar o título. Sem promessa de lucro.</p>':'';
+ const extra=(selected.level===50&&selected.track==='paid')?'<p><b>Título exclusivo intransferível + ovo</b> + 50 Spectre. Ao resgatar, o popup abre e o ovo já abre ali dentro. Cada nova compra do passe dá outro ovo, sem duplicar o título. Sem promessa de lucro.</p>':'';
  document.getElementById('detail').innerHTML='<div class="art">'+art(r)+'</div><div><h3>Nível '+selected.level+' — '+r.name+'</h3><p>'+describe(r,selected.level,selected.track)+'</p><p><b>'+trackName+'.</b> '+state+'</p>'+extra+'</div><span class="pill2">'+(selected.track==='free'?'FREE':'PASSE')+'</span>';
 }
 const scroller=document.getElementById('trackScroll');
@@ -284,38 +281,38 @@ const SLOT_ITEMS=[['Coroa','Cabeça · +XP','../assets/item-cabeca-coroa.webp'],
 const EGG_IMG='../assets/spectria-ovo-oficial.webp';
 let revealTimer=null;
 function closeReveal(){const o=document.getElementById('revealOverlay');o.classList.remove('open');if(revealTimer){clearInterval(revealTimer);revealTimer=null;}}
-/* Popup central de revelacao: rola o RNG (imagens trocando) e mostra
-   o item/ovo final no meio da tela. Serve para TODOS os itens do passe
-   (sempre comuns) e para o ovo do nivel 50 (comum a raro). */
+/* Popup central: os itens rolam (RNG) e a revelacao aparece direto,
+   so a imagem, sem texto de premio. No ovo, abrir o popup ja abre o
+   ovo: opts.reveal roda (confirmacao na carteira) enquanto rola e o
+   Spectrim nasce dentro do popup. */
 window.SpectriaRevealPopup=function(opts){
  const overlay=document.getElementById('revealOverlay'),stage=document.getElementById('revealStage'),
-  title=document.getElementById('revealTitle'),rarity=document.getElementById('revealRarity'),
-  detail=document.getElementById('revealDetail'),kicker=document.getElementById('revealKicker'),
   actions=document.getElementById('revealActions');
  const rollImgs=opts.rollImgs&&opts.rollImgs.length?opts.rollImgs:SLOT_ITEMS.map(i=>i[2]).concat([EGG_IMG]);
  overlay.classList.add('open');
- kicker.textContent='Rolando o RNG…';
- title.textContent='Abrindo…'; rarity.style.display='none'; detail.textContent='';
  actions.style.display='none'; actions.innerHTML='';
  stage.className='reveal-stage rolling';
  let i=0; stage.innerHTML='<img src="'+rollImgs[0]+'" alt="">';
  if(revealTimer)clearInterval(revealTimer);
  revealTimer=setInterval(()=>{i=(i+1)%rollImgs.length;stage.innerHTML='<img src="'+rollImgs[i]+'" alt="">';},90);
- return new Promise(resolve=>{
-  setTimeout(()=>{
-   if(revealTimer){clearInterval(revealTimer);revealTimer=null;}
-   stage.className='reveal-stage revealed';
-   stage.innerHTML=opts.img?'<img src="'+opts.img+'" alt="">':'<div class="symbol"><span>'+(opts.symbol||'✦')+'</span></div>';
-   kicker.textContent=opts.kicker||'Você ganhou';
-   title.textContent=opts.title||'Recompensa';
-   if(opts.rarity){rarity.textContent=opts.rarity;rarity.className='reveal-rarity '+(opts.rarityClass||'');rarity.style.display='inline-block';}
-   detail.innerHTML=opts.detail||'';
-   actions.style.display='flex';
-   if(opts.actionHref){const a=document.createElement('a');a.href=opts.actionHref;a.textContent=opts.actionText||'Abrir';actions.appendChild(a);}
+ const minRoll=new Promise(r=>setTimeout(r,opts.rollMs||1300));
+ const revealP=opts.reveal?Promise.resolve().then(opts.reveal).catch(e=>({error:e})):Promise.resolve(null);
+ return Promise.all([minRoll,revealP]).then(([_,result])=>{
+  if(revealTimer){clearInterval(revealTimer);revealTimer=null;}
+  const final=(result&&!result.error)?result:opts;
+  stage.className='reveal-stage revealed';
+  if(final.canvasDraw){
+   stage.innerHTML='<canvas width="320" height="320"></canvas>';
+   final.canvasDraw(stage.querySelector('canvas'));
+  }else{
+   stage.innerHTML=final.img?'<img src="'+final.img+'" alt="">':'<div class="symbol"><span>'+(final.symbol||'✦')+'</span></div>';
+  }
+  actions.style.display='flex';
+  return new Promise(resolve=>{
    const btn=document.createElement('button');btn.type='button';btn.textContent='Fechar';
-   btn.onclick=()=>{closeReveal();resolve();};
+   btn.onclick=()=>{closeReveal();resolve(result);};
    actions.appendChild(btn); btn.focus();
-  },opts.rollMs||1300);
+  });
  });
 };
 document.getElementById('revealOverlay').addEventListener('click',e=>{if(e.target.id==='revealOverlay')closeReveal();});
@@ -324,15 +321,19 @@ let demoEgg=false;
 document.getElementById('rngBtn').onclick=async()=>{
  demoEgg=!demoEgg;
  if(demoEgg){
-  const roll=Math.random()*100,rar=roll<55?['Comum','']:roll<85?['Incomum','incomum']:['Raro','raro'];
-  await window.SpectriaRevealPopup({kicker:'Nível 50 · demonstração',title:'Ovo do Passe',img:EGG_IMG,rarity:rar[0],rarityClass:rar[1],detail:'Qualidade entre comum e raro: Comum 55%, Incomum 30%, Raro 15%. Demonstração, nenhum ovo real foi criado.'});
+  await window.SpectriaRevealPopup({img:EGG_IMG,reveal:async()=>{
+   await new Promise(r=>setTimeout(r,700));
+   const rar=Math.random()<0.55?0:Math.random()<0.67?1:2;
+   return {canvasDraw:cv=>{if(window.SpectrimVisual)SpectrimVisual.drawPortrait(cv,{chainId:202601,contract:'0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c',tokenId:String(1+Math.floor(Math.random()*2000)),rarity:rar,speed:3,magnet:3,shine:300});}};
+  }});
  }else{
   const item=SLOT_ITEMS[Math.floor(Math.random()*SLOT_ITEMS.length)];
-  await window.SpectriaRevealPopup({kicker:'Item do passe · demonstração',title:item[0]+' Comum',img:item[2],rarity:'Comum',detail:item[1]+' · bônus +0,1. Item do passe é RNG de slot, mas somente comum. Demonstração, nenhum item real foi criado.'});
+  await window.SpectriaRevealPopup({img:item[2]});
  }
 };
 render(); scrollToLevel(21);
 </script>
+<script src="../assets/spectrim-visual.js"></script>
 <script src="../assets/saigon-flow.js"></script>
 <script src="../assets/pass-visual.js"></script>
 <script>
@@ -374,7 +375,7 @@ function setUI(){
     if(state.activePassIds.length>1){
       html+='<label class="note" for="passeSelecionado">Passes ativos nesta carteira</label><select id="passeSelecionado" style="width:100%;margin-top:6px;border-radius:12px;padding:11px;font:inherit;font-weight:900;background:#1d0b42;color:#fff;border:1px solid var(--line)">'+state.activePassIds.map(function(id){return '<option value="'+id+'"'+(id===state.activePassId?' selected':'')+'>Passe #'+id+' ativo</option>'}).join("")+"</select>";
     }
-    html+='<button type="button" id="btnOutroPasse" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:11px;font:inherit;font-weight:900;background:transparent;color:var(--muted);cursor:pointer;margin-top:9px">Comprar outro passe</button><p class="note">Outro passe libera novos resgates da trilha paga e outro ovo comum a raro no nível 50.</p>';
+    html+='<button type="button" id="btnOutroPasse" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:11px;font:inherit;font-weight:900;background:transparent;color:var(--muted);cursor:pointer;margin-top:9px">Comprar outro passe</button><p class="note">Outro passe libera novos resgates da trilha paga e outro ovo no nível 50.</p>';
     options.innerHTML=html; options.style.display="block";
     var sel=$("passeSelecionado");
     if(sel)sel.onchange=function(){selectActivePass(Number(sel.value))};
@@ -553,27 +554,39 @@ window.SpectriaPassClaim=async function(level,trackName){
   var itemLog=F.findLog(tx.receipt,REWARDS,TOPIC_ITEM);
   var eggLog=F.findLog(tx.receipt,REWARDS,TOPIC_EGG_REWARD);
   if(itemLog)extra+=" 🎲 <b>Item comum RNG</b> enviado para a carteira.";
-  if(eggLog)extra+=" 🥚 <b>Ovo comum a raro</b> enviado para a carteira.";
+  if(eggLog)extra+=" 🥚 <b>Ovo</b> enviado para a carteira.";
   claimStatus("✅ <b>Resgatado nível "+level+" ("+(track?"passe":"free")+").</b>"+extra+' <a href="'+F.EXPLORER+"/tx/"+tx.hash+'" target="_blank" rel="noopener">transação</a>');
   await refresh(account,state.activePassId);
-  // Popup central RNG: todos os itens do passe (sempre comuns) e o ovo.
+  // Popup central: itens rolam e revelam direto, sem texto de premio.
+  // No ovo, abrir o popup ja abre o ovo (confirmacao na carteira) e o
+  // Spectrim nasce dentro do popup.
   var rewardLog=F.findLog(tx.receipt,REWARDS,TOPIC_REWARD_CLAIMED);
   var rewardTokenId=rewardLog?Number(F.uint(F.words(rewardLog.data)[5])):0;
   if(window.SpectriaRevealPopup&&(itemLog||eggLog||rewardTokenId>0)){
     if(eggLog){
       var eggId=Number(F.topicUint(eggLog.topics[3]));
-      try{localStorage.setItem("spectria-saigon-pending-egg:"+EGG.toLowerCase(),JSON.stringify({eggId:String(eggId),account:account.toLowerCase()}))}catch(e){}
-      await window.SpectriaRevealPopup({kicker:"Nível 50 · título + ovo + 50 Spectre",title:"Ovo #"+eggId,img:"../assets/spectria-ovo-oficial.webp",rarity:"Comum a Raro",detail:"Qualidade entre comum e raro: Comum 55%, Incomum 30%, Raro 15%. O ovo já está na sua carteira; abra quando quiser.",actionHref:"../mintagem-saigon/",actionText:"Abrir o ovo"});
+      var pendKey="spectria-saigon-pending-egg:"+EGG.toLowerCase();
+      try{localStorage.setItem(pendKey,JSON.stringify({eggId:String(eggId),account:account.toLowerCase()}))}catch(e){}
+      var opened=await window.SpectriaRevealPopup({img:"../assets/spectria-ovo-oficial.webp",reveal:async function(){
+        var hatchPrice=await F.readPrice(EGG,"0x18ecf365",10000000000000000n);
+        var abertura=await F.send(EGG,"0xc8c18842"+F.wordUint(eggId),hatchPrice);
+        var log=F.findLog(abertura.receipt,EGG,"0xa931ed2ddfb56d09dc747443937218e92e1ae45b222b463b902c37d50d58b6ed");
+        if(!log)throw new Error("sem log de abertura");
+        try{localStorage.removeItem(pendKey)}catch(e){}
+        var d=F.words(log.data);
+        var specId=F.topicUint(log.topics[2]).toString();
+        var rar=Number(F.uint(d[0])),spd=Number(F.uint(d[1])),mag=Number(F.uint(d[2])),shi=Number(F.uint(d[3]));
+        claimStatus("✅ <b>Spectrim #"+specId+"</b> nasceu do ovo e já está na sua carteira.");
+        return {canvasDraw:function(cv){if(window.SpectrimVisual)SpectrimVisual.drawPortrait(cv,{chainId:202601,contract:"0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c",tokenId:specId,rarity:rar,speed:spd,magnet:mag,shine:shi});}};
+      }});
+      if(opened&&opened.error)claimStatus("O ovo continua fechado na sua carteira. Abra quando quiser na página do Ovo, sem mintar outro.");
     }else if(itemLog){
-      var d=F.words(itemLog.data),slot=Number(F.uint(d[0]));
-      var slots=[["Coroa","Cabeça · +XP","../assets/item-cabeca-coroa.webp"],["Óculos","Rosto · +Brilho","../assets/item-rosto-oculos.webp"],["Cachecol","Corpo · +Velocidade","../assets/item-corpo-cachecol.webp"],["Lanterna","Flutuante · +Ímã","../assets/item-flutuante-lanterna.webp"],["Halo","Aura · +Vínculo","../assets/item-aura-halo.webp"]];
-      var it=slots[slot]||slots[0];
-      await window.SpectriaRevealPopup({kicker:"Item do passe · nível "+level,title:it[0]+" Comum",img:it[2],rarity:"Comum",detail:it[1]+" · bônus +0,1. Item do passe é RNG de slot, mas somente comum. Já está na sua carteira."});
+      var d2=F.words(itemLog.data),slot=Number(F.uint(d2[0]));
+      var slots=["../assets/item-cabeca-coroa.webp","../assets/item-rosto-oculos.webp","../assets/item-corpo-cachecol.webp","../assets/item-flutuante-lanterna.webp","../assets/item-aura-halo.webp"];
+      await window.SpectriaRevealPopup({img:slots[slot]||slots[0]});
     }else if(rewardTokenId>0){
-      // Todos os demais itens/recompensas NFT do passe tambem abrem no
-      // popup central, sempre comuns.
       var reward=(track?PAID:FREE)[level-1]||{name:"Recompensa do Passe",icon:"fragment"};
-      await window.SpectriaRevealPopup({kicker:"Item do passe · nível "+level,title:reward.name,img:IMGS[reward.icon]||null,symbol:SYM[reward.icon]||"◆",rarity:"Comum",detail:"Recompensa comum do Passe de Temporada, já enviada para a sua carteira."});
+      await window.SpectriaRevealPopup({img:IMGS[reward.icon]||null,symbol:SYM[reward.icon]||"◆"});
     }
   }
 };
