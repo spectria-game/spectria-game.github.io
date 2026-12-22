@@ -886,6 +886,7 @@
   </div>
 </div>
 
+<script src="../assets/spectrim-visual.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1028,9 +1029,22 @@ function rect(ctx,gx,gy,w,h,u,ox,oy,color){
   ctx.fillStyle=color;
   ctx.fillRect(Math.round(ox+gx*u),Math.round(oy+gy*u),Math.ceil(w*u),Math.ceil(h*u));
 }
+var SPECTRIM_CONTRACT_TEST="0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c";
+function visualInputFor(g){
+  var rarityIndex=0;
+  for(var i=0;i<RARITIES.length;i++) if(RARITIES[i].id===g.rarity.id) rarityIndex=i;
+  return {chainId:202601,contract:SPECTRIM_CONTRACT_TEST,tokenId:g.id,
+    rarity:rarityIndex,speed:g.velocidade,magnet:g.ima,
+    shine:g.shine||(100+rarityIndex*180+g.id%120)};
+}
 function drawGhost(ctx,cx,cy,size,colorIdx,equipped,facing,blink){
-  var c=COLORS[colorIdx], u=size/16, ox=cx-size/2, oy=cy-size/2;
   equipped=equipped||{};
+  if(equipped.visual&&window.SpectrimVisual){
+    SpectrimVisual.draw(ctx,cx,cy,size*1.55,equipped.visual,
+      {background:false,facing:facing,blink:blink,scarf:equipped.corpo==="scarf"});
+    return;
+  }
+  var c=COLORS[colorIdx], u=size/16, ox=cx-size/2, oy=cy-size/2;
   var has=function(id){ for(var s in equipped) if(equipped[s]===id) return true; return false; };
   if(has("wings")){
     var wc="#eaf7ff", ws="#a8dcff";
@@ -1762,18 +1776,10 @@ function pipsHtml(grade,cls){
 }
 function renderGhost(){
   var g=state.ghost, rar=g.rarity;
-  var c=$("ghostPortrait").getContext("2d");
-  c.clearRect(0,0,128,128);
-  c.fillStyle="#241b52"; c.fillRect(0,0,128,128);
-  c.fillStyle="#2e2370";
-  for(var y=0;y<8;y++)for(var x=0;x<8;x++) if((x+y)%2===0) c.fillRect(x*16,y*16,16,16);
-  var glow=c.createRadialGradient(64,64,8,64,64,62);
-  glow.addColorStop(0,rar.color+"55"); glow.addColorStop(1,"rgba(0,0,0,0)");
-  c.fillStyle=glow; c.fillRect(0,0,128,128);
-  drawGhost(c,64,70,96,g.color,{},1,false);
+  var visual=SpectrimVisual.drawPortrait($("ghostPortrait"),visualInputFor(g));
   $("ghostHero").className="ghost-hero rar-b-"+rar.id;
   $("ghostName").textContent=g.name;
-  $("ghostId").textContent="Spectrim nº "+("0000"+g.id).slice(-4)+" · cor "+COLORS[g.color].name;
+  $("ghostId").textContent="Spectrim nº "+("0000"+g.id).slice(-4)+" · "+visual.paletteName+" · "+visual.pattern+" · "+visual.crest;
   var badge=$("ghostRarity");
   badge.textContent=rar.label.toUpperCase();
   badge.className="rar-badge rar-"+rar.id;
@@ -1813,6 +1819,7 @@ $("summonBtn").onclick=function(){
   setTimeout(function(){ summonLock=false; },900);
   state.spectre-=75;
   state.ghost=newGhost();
+  while(state.collection.some(function(x){return x.id===state.ghost.id;})) state.ghost.id++;
   state.collection.push(state.ghost);
   state.activeIndex=state.collection.length-1;
   var g=state.ghost;
@@ -1820,7 +1827,7 @@ $("summonBtn").onclick=function(){
   burst(player.x,player.y,"#ff7ad9",42);
   toast("Nasceu "+g.name+" — "+g.rarity.label.toUpperCase()+"! Guardado no inventário interno. Velocidade grau "+g.velocidade+", Ímã grau "+g.ima);
   var m=$("ghostMsg");
-  m.textContent="Novo Spectrim: "+g.name+", "+g.rarity.label+", cor "+COLORS[g.color].name+" — Velocidade grau "+g.velocidade+"/5 e Ímã grau "+g.ima+"/5.";
+  m.textContent="Novo Spectrim: "+g.name+", "+g.rarity.label+", "+SpectrimVisual.traitsFor(visualInputFor(g)).paletteName+" — Velocidade grau "+g.velocidade+"/5 e Ímã grau "+g.ima+"/5.";
   m.className="msg ok";
   refreshAll();
 };
@@ -1835,10 +1842,8 @@ function renderCollection(){
     card.innerHTML='<canvas width="96" height="96" aria-hidden="true"></canvas>'+
       "<h4>"+escHtml(g.name)+"</h4>"+
       '<div><span class="rar-badge rar-'+g.rarity.id+'">'+g.rarity.label+"</span></div>"+
-      '<div class="cmeta">Velocidade grau '+g.velocidade+"/5 · Ímã grau "+g.ima+"/5<br>cor "+COLORS[g.color].name+" · nº "+("0000"+g.id).slice(-4)+"</div>";
-    var c=card.querySelector("canvas").getContext("2d");
-    c.fillStyle="#241b52"; c.fillRect(0,0,96,96);
-    drawGhost(c,48,54,70,g.color,{},1,false);
+      '<div class="cmeta">Velocidade grau '+g.velocidade+"/5 · Ímã grau "+g.ima+"/5<br>"+SpectrimVisual.traitsFor(visualInputFor(g)).paletteName+" · nº "+("0000"+g.id).slice(-4)+"</div>";
+    SpectrimVisual.drawPortrait(card.querySelector("canvas"),visualInputFor(g));
     var b=document.createElement("button");
     b.type="button";
     b.textContent=active?"Spectrim ativo":"Usar este Spectrim";
@@ -2422,7 +2427,7 @@ function drawMap(t){
       ctx.strokeStyle=n.rarity.color; ctx.globalAlpha=0.55+0.3*Math.sin(t*3+n.bob); ctx.lineWidth=2.5;
       ctx.beginPath(); ctx.ellipse(n.x,n.y+24,27,9,0,0,6.29); ctx.stroke(); ctx.globalAlpha=1;
     }
-    drawGhost(ctx,n.x,n.y+Math.sin(n.bob)*2.5,58,n.color,{},n.facing,(t%3.7+n.bob)>3.55);
+    drawGhost(ctx,n.x,n.y+Math.sin(n.bob)*2.5,58,n.color,{visual:visualInputFor({id:9000+npcs.indexOf(n),rarity:n.rarity,velocidade:n.velocidade,ima:n.ima})},n.facing,(t%3.7+n.bob)>3.55);
     queueLabel(1,n.x,n.y-44,
       n.name+" · ímã "+n.ima+(n.stones>0?" · ◆"+n.stones:"")+(n.mode==="deliver"?" · entregando":""),
       n.rarity.color,"700 13px 'Chakra Petch',sans-serif",null);
@@ -2448,7 +2453,7 @@ function drawMap(t){
     ctx.beginPath(); ctx.ellipse(col.x+52,col.y+10,15,9,0,0,6.29); ctx.fill();
     drawPebble(ctx,col.x+44,col.y+4,9,PEBBLES[2],t,1);
     drawPebble(ctx,col.x+60,col.y+2,8,PEBBLES[3],t,2.4);
-    drawGhost(ctx,col.x,col.y+Math.sin(t*2.2+col.idx*1.3)*3,94,4,{corpo:"scarf"},1,(t%4.1+col.idx)>3.95);
+    drawGhost(ctx,col.x,col.y+Math.sin(t*2.2+col.idx*1.3)*3,94,4,{corpo:"scarf",visual:visualInputFor({id:8000+col.idx,rarity:rarityById("incomum"),velocidade:3,ima:3})},1,(t%4.1+col.idx)>3.95);
     queueLabel(4,col.x,col.y-72,"◆ COLETOR","#ffd94d",
       "700 16px 'Chakra Petch',sans-serif","#e8a81c");
   });
@@ -2469,7 +2474,7 @@ function drawMap(t){
   ctx.beginPath(); ctx.ellipse(player.x,player.y+32,36,11,0,0,6.29); ctx.stroke(); ctx.globalAlpha=1;
   ctx.fillStyle="rgba(0,0,0,.34)";
   ctx.beginPath(); ctx.ellipse(player.x,player.y+32,25,7,0,0,6.29); ctx.fill();
-  drawGhost(ctx,player.x,player.y+Math.sin(player.bob)*3,78,state.ghost.color,{},player.facing,(t%3.4)>3.22);
+  drawGhost(ctx,player.x,player.y+Math.sin(player.bob)*3,78,state.ghost.color,{visual:visualInputFor(state.ghost)},player.facing,(t%3.4)>3.22);
   queueLabel(3,player.x,player.y-52,state.ghost.name+" · "+prar.label,prar.color,
     "700 14px 'Chakra Petch',sans-serif",prar.color);
   flushLabels();
