@@ -13,6 +13,7 @@
  */
 (function (global) {
   "use strict";
+  if (global.SpectriaWallet) return;
 
   var CHAIN_ID = 202601, CHAIN_HEX = "0x31769";
   var RPC = "https://saigon-testnet.roninchain.com/rpc";
@@ -488,6 +489,7 @@
       ".spw-pill:hover{filter:brightness(1.15)}" +
       ".spw-overlay{position:fixed;inset:0;z-index:100001;background:rgba(8,2,24,.72);display:grid;" +
       "place-items:center;padding:16px}" +
+      ".spw-overlay[hidden]{display:none!important}" +
       ".spw-box{width:min(920px,100%);max-height:min(88vh,900px);overflow:auto;background:linear-gradient(180deg,#241447,#150832);" +
       "border:1px solid rgba(196,181,253,.45);border-radius:22px;color:#f5f0ff;padding:24px;" +
       "font:600 15px/1.5 Nunito,Arial,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.6)}" +
@@ -532,6 +534,9 @@
       if (e.target === overlay) closeOverlay();
     });
     document.body.appendChild(overlay);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeOverlay();
+    });
     ui = { pill: pill, overlay: overlay, box: box, status: "" };
     return ui;
   }
@@ -549,7 +554,16 @@
     var house = inventory && inventory.houses.length ? " · 🏠 " + inventory.houses[0].land.id : "";
     ui.pill.textContent = "👛 " + shortAddr(account) + count + house;
   }
-  function closeOverlay() { if (ui) ui.overlay.hidden = true; }
+  function closeOverlay() {
+    if (!ui) return;
+    ui.overlay.hidden = true;
+    ui.overlay.style.display = "none";
+  }
+  function showOverlay() {
+    if (!ui) return;
+    ui.overlay.hidden = false;
+    ui.overlay.style.display = "grid";
+  }
   function hidePrompt() { closeOverlay(); }
   function openPrompt(manual) {
     buildUi();
@@ -583,7 +597,7 @@
     actions.appendChild(connectBtn);
     actions.appendChild(laterBtn);
     box.appendChild(actions);
-    ui.overlay.hidden = false;
+    showOverlay();
     if (manual) connectBtn.focus();
   }
 
@@ -631,10 +645,10 @@
       account ? shortAddr(account) + " · Ronin Saigon (teste, sem dinheiro real)" : "Carteira não conectada."));
     var status = el("p", "spw-status", ui.status || "");
     box.appendChild(status);
-    if (!account) { ui.overlay.hidden = false; return; }
+    if (!account) { showOverlay(); return; }
     if (!inventory) {
       box.appendChild(el("p", null, "Lendo seus NFTs na Saigon…"));
-      ui.overlay.hidden = false;
+      showOverlay();
       return;
     }
     var inv = inventory;
@@ -768,7 +782,7 @@
     });
     actions.appendChild(refresh);
     box.appendChild(actions);
-    ui.overlay.hidden = false;
+    showOverlay();
   }
 
   /* ---------------- entrada no site ---------------------------------- */
