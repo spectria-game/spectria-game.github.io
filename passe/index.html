@@ -90,12 +90,36 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 .reveal-stage .symbol{width:150px;height:150px;font-size:4rem}
 .reveal-stage.rolling img,.reveal-stage.rolling .symbol{animation:revealShake .12s infinite alternate}
 @keyframes revealShake{from{transform:translateX(-5px) rotate(-2deg) scale(.96)}to{transform:translateX(5px) rotate(2deg) scale(1.04)}}
-.reveal-stage.revealed img,.reveal-stage.revealed .symbol{animation:revealGlow .6s ease-out}
+.reveal-stage.revealed img,.reveal-stage.revealed canvas,.reveal-stage.revealed .symbol{animation:revealGlow .6s ease-out}
 @keyframes revealGlow{0%{transform:scale(.6);filter:brightness(2.4)}100%{transform:scale(1);filter:brightness(1)}}
+/* Ovo do nivel 50: NADA de itens rolando. O ovo treme, racha em
+   etapas (linhas de rachadura acendendo) e a casca se abre em duas
+   metades antes de revelar o Spectrim que nasceu. */
+.egg-scene{position:relative;width:230px;height:230px}
+.egg-scene.waiting{animation:eggWobble .5s infinite alternate ease-in-out;transform-origin:50% 88%}
+@keyframes eggWobble{from{transform:rotate(-2.4deg) translateY(0)}to{transform:rotate(2.4deg) translateY(-4px)}}
+.egg-shell{position:absolute;inset:0;background-size:cover;background-position:center;border-radius:22px;transition:transform .75s cubic-bezier(.3,1.4,.4,1),opacity .75s}
+.egg-shell.top{clip-path:polygon(0 0,100% 0,100% 40%,84% 49%,67% 41%,50% 51%,33% 42%,16% 50%,0 43%)}
+.egg-shell.bottom{clip-path:polygon(0 43%,16% 50%,33% 42%,50% 51%,67% 41%,84% 49%,100% 40%,100% 100%,0 100%)}
+.egg-scene.opening{animation:none}
+.egg-scene.opening .egg-shell.top{transform:translate(-26px,-58px) rotate(-16deg);opacity:0}
+.egg-scene.opening .egg-shell.bottom{transform:translate(18px,34px) rotate(7deg);opacity:0}
+.egg-cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 5px #fff)}
+.egg-cracks path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s}
+.egg-scene.crack-1 .egg-cracks .c1{opacity:.95}
+.egg-scene.crack-2 .egg-cracks .c1,.egg-scene.crack-2 .egg-cracks .c2{opacity:.95}
+.egg-scene.crack-3 .egg-cracks path{opacity:1}
+.egg-flash{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(253,230,138,.85) 38%,transparent 70%);opacity:0;pointer-events:none}
+.egg-scene.opening .egg-flash{animation:eggFlash .8s ease-out}
+@keyframes eggFlash{0%{opacity:0;transform:scale(.4)}35%{opacity:1}100%{opacity:0;transform:scale(1.35)}}
+.reveal-info{text-align:center}
 .reveal-title{font-family:"Cinzel Decorative",Georgia,serif;font-size:1.7rem;line-height:1.15;color:#fff}
 .reveal-rarity{display:inline-block;margin-top:10px;border-radius:999px;padding:6px 16px;font-weight:900;background:#e5e7eb;color:#1f2937}
 .reveal-rarity.incomum{background:#34d399}.reveal-rarity.raro{background:#60a5fa;color:#082f49}
-.reveal-detail{color:var(--muted);margin-top:10px}
+.reveal-rarity.epico{background:#c084fc;color:#2e1065}.reveal-rarity.lendario{background:#fbbf24;color:#451a03}
+.reveal-detail{color:var(--muted);margin-top:10px;line-height:1.5}
+.reveal-stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.reveal-stats span{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.9rem}
 .reveal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .reveal-actions button,.reveal-actions a{border:0;border-radius:14px;padding:13px 22px;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;background:linear-gradient(90deg,#fde68a,var(--gold),#f59e0b);color:#2a1503}
 .reveal-actions .ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
@@ -126,6 +150,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <div class="reveal-overlay" id="revealOverlay" role="dialog" aria-modal="true" aria-label="Revelação">
 <div class="reveal-card">
 <div class="reveal-stage rolling" id="revealStage"></div>
+<div class="reveal-info" id="revealInfo"></div>
 <div class="reveal-actions" id="revealActions" style="display:none"></div>
 </div></div>
 
@@ -183,7 +208,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <div class="chance"><b>Incomum</b><div class="bar"><i style="width:30%;background:#34d399"></i></div><b>30%</b></div>
 <div class="chance"><b>Raro</b><div class="bar"><i style="width:15%;background:#60a5fa"></i></div><b>15%</b></div>
 <p class="note">Sem épico e sem lendário no ovo do passe. Itens dos demais níveis: slot sorteado, raridade sempre comum. Sem promessa de lucro nem retorno garantido.</p>
-<div class="rng-demo"><button type="button" id="rngBtn">Simular o popup RNG</button><div class="rng-result" id="rngResult"><b>Demonstração</b><p>Toque no botão para ver o popup central rolando o RNG de um item comum e do ovo do nível 50. Nada real é criado nesta prévia.</p></div></div></div>
+<div class="rng-demo"><button type="button" id="eggTestBtn">🥚 Testar ovo rachando</button> <button type="button" id="rngBtn">Simular o popup RNG</button><div class="rng-result" id="rngResult"><b>Demonstração</b><p>Toque no botão para ver o ovo do nível 50 rachando e abrindo, com o Spectrim que nasceu identificado, e o popup de um item comum. Nada real é criado nesta prévia.</p></div></div></div>
 </main>
 <footer><div class="wrap">Spectria — Passe de Temporada (prévia visual, sem venda). Preço de cerca de 10 USDT é referência de planejamento. Recompensas principalmente estéticas, sem pay-to-win forte.</div></footer>
 
@@ -281,16 +306,97 @@ const SLOT_ITEMS=[['Coroa','Cabeça · +XP','../assets/item-cabeca-coroa.webp'],
 const EGG_IMG='../assets/spectria-ovo-oficial.webp';
 let revealTimer=null;
 function closeReveal(){const o=document.getElementById('revealOverlay');o.classList.remove('open');if(revealTimer){clearInterval(revealTimer);revealTimer=null;}}
-/* Popup central: os itens rolam (RNG) e a revelacao aparece direto,
-   so a imagem, sem texto de premio. No ovo, abrir o popup ja abre o
-   ovo: opts.reveal roda (confirmacao na carteira) enquanto rola e o
-   Spectrim nasce dentro do popup. */
-window.SpectriaRevealPopup=function(opts){
+/* Monta a revelacao de um Spectrim recem-nascido: desenho pixel unico
+   + identificacao completa (numero, raridade, tipo/cor, padrao,
+   Spectrite que ele segura e atributos), para dar para ver QUAL
+   Spectrim nasceu e de que tipo ele e. */
+window.SpectriaSpectrimReveal=function(input){
+ const traits=window.SpectrimVisual?SpectrimVisual.traitsFor(input):null;
+ return {
+  canvasDraw:cv=>{if(window.SpectrimVisual)SpectrimVisual.drawPortrait(cv,input);},
+  spectrim:{
+   tokenId:String(input.tokenId),
+   rarityName:traits?traits.rarityName:['Comum','Incomum','Raro','Épico','Lendário'][input.rarity||0],
+   paletteName:traits?traits.paletteName:'',
+   pattern:traits?traits.pattern:'',
+   spectriteName:traits?traits.spectriteName:'',
+   speed:input.speed,magnet:input.magnet,shine:input.shine
+  }
+ };
+};
+function spectrimInfoHTML(s){
+ if(!s)return '';
+ const cls=s.rarityName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const tipo=[s.paletteName,s.pattern?('padrão '+s.pattern):'',s.spectriteName?('Spectrite '+s.spectriteName):'']
+  .filter(Boolean).join(' · ');
+ return '<div class="reveal-title">Spectrim #'+s.tokenId+'</div>'
+  +'<span class="reveal-rarity '+cls+'">'+s.rarityName+'</span>'
+  +(tipo?'<p class="reveal-detail"><b>Tipo:</b> '+tipo+'</p>':'')
+  +'<div class="reveal-stats"><span>Velocidade '+s.speed+'/5</span>'
+  +'<span>Ímã '+s.magnet+'/5</span><span>Brilho '+s.shine+'</span></div>';
+}
+function revealCloseButton(actions,result){
+ actions.style.display='flex';
+ return new Promise(resolve=>{
+  const btn=document.createElement('button');btn.type='button';btn.textContent='Fechar';
+  btn.onclick=()=>{closeReveal();resolve(result);};
+  actions.appendChild(btn); btn.focus();
+ });
+}
+/* Popup do OVO (nivel 50): sem itens rolando. O ovo treme enquanto a
+   carteira confirma, depois racha em etapas, a casca se abre em duas
+   metades com clarão e o Spectrim que nasceu aparece identificado. */
+function eggRevealPopup(opts){
  const overlay=document.getElementById('revealOverlay'),stage=document.getElementById('revealStage'),
-  actions=document.getElementById('revealActions');
- const rollImgs=opts.rollImgs&&opts.rollImgs.length?opts.rollImgs:SLOT_ITEMS.map(i=>i[2]).concat([EGG_IMG]);
+  info=document.getElementById('revealInfo'),actions=document.getElementById('revealActions');
  overlay.classList.add('open');
  actions.style.display='none'; actions.innerHTML='';
+ if(revealTimer){clearInterval(revealTimer);revealTimer=null;}
+ stage.className='reveal-stage';
+ const img=opts.img||EGG_IMG;
+ stage.innerHTML='<div class="egg-scene waiting" id="eggScene">'
+  +'<div class="egg-shell bottom" style="background-image:url('+img+')"></div>'
+  +'<div class="egg-shell top" style="background-image:url('+img+')"></div>'
+  +'<svg class="egg-cracks" viewBox="0 0 230 230" aria-hidden="true">'
+  +'<path class="c1" d="M38 104 L66 116 L88 99 L112 117 L136 100 L160 115 L192 96"/>'
+  +'<path class="c2" d="M88 99 L80 76 L94 58 M136 100 L146 74 L134 52 M112 117 L104 142 L118 162"/>'
+  +'<path class="c3" d="M66 116 L50 138 L62 158 M160 115 L178 136 L166 158 M94 58 L104 40 M134 52 L148 34"/>'
+  +'</svg><div class="egg-flash"></div></div>';
+ info.innerHTML='<p class="reveal-detail">'+(opts.waitText||'O ovo está rachando…')+'</p>';
+ const scene=stage.querySelector('#eggScene');
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const revealP=opts.reveal?Promise.resolve().then(opts.reveal).catch(e=>({error:e})):Promise.resolve(null);
+ return Promise.all([wait(900),revealP]).then(async([_,result])=>{
+  if(result&&result.error){
+   scene.classList.remove('waiting');
+   info.innerHTML='<p class="reveal-detail">O ovo continua fechado na sua carteira.</p>';
+   return revealCloseButton(actions,result);
+  }
+  scene.classList.add('crack-1'); await wait(480);
+  scene.classList.remove('crack-1'); scene.classList.add('crack-2'); await wait(480);
+  scene.classList.remove('crack-2'); scene.classList.add('crack-3'); await wait(420);
+  scene.classList.add('opening'); await wait(780);
+  const final=(result&&!result.error)?result:opts;
+  stage.className='reveal-stage revealed';
+  if(final.canvasDraw){
+   stage.innerHTML='<canvas width="320" height="320"></canvas>';
+   final.canvasDraw(stage.querySelector('canvas'));
+  }else{
+   stage.innerHTML='<img src="'+img+'" alt="">';
+  }
+  info.innerHTML=spectrimInfoHTML(final.spectrim);
+  return revealCloseButton(actions,result);
+ });
+}
+/* Popup central de item RNG: so os itens rolam e a revelacao aparece
+   direto. Ovo NAO entra aqui: ele tem o popup proprio acima. */
+window.SpectriaRevealPopup=function(opts){
+ if(opts.mode==='egg')return eggRevealPopup(opts);
+ const overlay=document.getElementById('revealOverlay'),stage=document.getElementById('revealStage'),
+  info=document.getElementById('revealInfo'),actions=document.getElementById('revealActions');
+ const rollImgs=opts.rollImgs&&opts.rollImgs.length?opts.rollImgs:SLOT_ITEMS.map(i=>i[2]);
+ overlay.classList.add('open');
+ actions.style.display='none'; actions.innerHTML=''; info.innerHTML='';
  stage.className='reveal-stage rolling';
  let i=0; stage.innerHTML='<img src="'+rollImgs[0]+'" alt="">';
  if(revealTimer)clearInterval(revealTimer);
@@ -307,12 +413,8 @@ window.SpectriaRevealPopup=function(opts){
   }else{
    stage.innerHTML=final.img?'<img src="'+final.img+'" alt="">':'<div class="symbol"><span>'+(final.symbol||'✦')+'</span></div>';
   }
-  actions.style.display='flex';
-  return new Promise(resolve=>{
-   const btn=document.createElement('button');btn.type='button';btn.textContent='Fechar';
-   btn.onclick=()=>{closeReveal();resolve(result);};
-   actions.appendChild(btn); btn.focus();
-  });
+  info.innerHTML=spectrimInfoHTML(final.spectrim);
+  return revealCloseButton(actions,result);
  });
 };
 document.getElementById('revealOverlay').addEventListener('click',e=>{if(e.target.id==='revealOverlay')closeReveal();});
@@ -321,16 +423,29 @@ let demoEgg=false;
 document.getElementById('rngBtn').onclick=async()=>{
  demoEgg=!demoEgg;
  if(demoEgg){
-  await window.SpectriaRevealPopup({img:EGG_IMG,reveal:async()=>{
+  await window.SpectriaRevealPopup({mode:'egg',img:EGG_IMG,reveal:async()=>{
    await new Promise(r=>setTimeout(r,700));
    const rar=Math.random()<0.55?0:Math.random()<0.67?1:2;
-   return {canvasDraw:cv=>{if(window.SpectrimVisual)SpectrimVisual.drawPortrait(cv,{chainId:202601,contract:'0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c',tokenId:String(1+Math.floor(Math.random()*2000)),rarity:rar,speed:3,magnet:3,shine:300});}};
+   return window.SpectriaSpectrimReveal({chainId:202601,contract:'0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c',tokenId:String(1+Math.floor(Math.random()*2000)),rarity:rar,speed:3,magnet:3,shine:300});
   }});
  }else{
   const item=SLOT_ITEMS[Math.floor(Math.random()*SLOT_ITEMS.length)];
   await window.SpectriaRevealPopup({img:item[2]});
  }
 };
+/* Teste repetivel do ovo: simula rachar/abrir quantas vezes quiser,
+   sem gastar ovo real nem pedir confirmacao na carteira. */
+window.SpectriaTestEggPopup=function(){
+ return window.SpectriaRevealPopup({mode:'egg',img:EGG_IMG,waitText:'O ovo está rachando… (teste)',reveal:async()=>{
+  await new Promise(r=>setTimeout(r,700));
+  const rar=Math.random()<0.55?0:Math.random()<0.67?1:2;
+  return window.SpectriaSpectrimReveal({chainId:202601,contract:'0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c',
+   tokenId:String(1+Math.floor(Math.random()*2000)),rarity:rar,
+   speed:1+Math.floor(Math.random()*3),magnet:1+Math.floor(Math.random()*3),
+   shine:100+Math.floor(Math.random()*400)});
+ }});
+};
+document.getElementById('eggTestBtn').onclick=function(){window.SpectriaTestEggPopup()};
 render(); scrollToLevel(21);
 </script>
 <script src="../assets/spectrim-visual.js"></script>
@@ -376,11 +491,13 @@ function setUI(){
       html+='<label class="note" for="passeSelecionado">Passes ativos nesta carteira</label><select id="passeSelecionado" style="width:100%;margin-top:6px;border-radius:12px;padding:11px;font:inherit;font-weight:900;background:#1d0b42;color:#fff;border:1px solid var(--line)">'+state.activePassIds.map(function(id){return '<option value="'+id+'"'+(id===state.activePassId?' selected':'')+'>Passe #'+id+' ativo</option>'}).join("")+"</select>";
     }
     (state.pendingEggs||[]).forEach(function(eggId){html+='<button type="button" class="btnAbrirOvo" data-egg-id="'+eggId+'" style="width:100%;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:900;background:linear-gradient(90deg,#fde68a,var(--gold),#f59e0b);color:#2a1503;cursor:pointer;margin-top:9px">🥚 Abrir ovo #'+eggId+' do nível 50</button><p class="note">O ovo já está na sua carteira, fechado. Abrir aqui mostra o popup e pede a confirmação de abertura.</p>'});
+    html+='<button type="button" id="btnTestarOvo" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:11px;font:inherit;font-weight:900;background:transparent;color:#fff;cursor:pointer;margin-top:9px">🥚 Testar ovo rachando novamente</button><p class="note">Simulação para testar a animação quantas vezes quiser. Não gasta ovo real nem pede confirmação na carteira.</p>';
     html+='<button type="button" id="btnOutroPasse" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:11px;font:inherit;font-weight:900;background:transparent;color:var(--muted);cursor:pointer;margin-top:9px">Comprar outro passe</button><p class="note">Outro passe libera novos resgates da trilha paga e outro ovo no nível 50.</p>';
     options.innerHTML=html; options.style.display="block";
     var sel=$("passeSelecionado");
     if(sel)sel.onchange=function(){selectActivePass(Number(sel.value))};
     $("btnOutroPasse").onclick=function(){comprar(true)};
+    var btnTeste=$("btnTestarOvo"); if(btnTeste)btnTeste.onclick=function(){window.SpectriaTestEggPopup()};
     document.querySelectorAll(".btnAbrirOvo").forEach(function(b){b.onclick=function(){openEggPopup(Number(b.dataset.eggId))}});
   }else if(state.inactivePassId){
     drawPreview(false,state.inactivePassId);
@@ -434,7 +551,7 @@ async function openEggPopup(eggId){
   var account=await F.connect(claimStatus);
   var pendKey="spectria-saigon-pending-egg:"+EGG.toLowerCase();
   try{localStorage.setItem(pendKey,JSON.stringify({eggId:String(eggId),account:account.toLowerCase()}))}catch(e){}
-  var opened=await window.SpectriaRevealPopup({img:"../assets/spectria-ovo-oficial.webp",reveal:async function(){
+  var opened=await window.SpectriaRevealPopup({mode:"egg",img:"../assets/spectria-ovo-oficial.webp",waitText:"Confirme na carteira para abrir o ovo #"+eggId+"…",reveal:async function(){
     var hatchPrice=await F.readPrice(EGG,"0x18ecf365",10000000000000000n);
     var abertura=await F.send(EGG,"0xc8c18842"+F.wordUint(eggId),hatchPrice);
     var log=F.findLog(abertura.receipt,EGG,"0xa931ed2ddfb56d09dc747443937218e92e1ae45b222b463b902c37d50d58b6ed");
@@ -444,7 +561,7 @@ async function openEggPopup(eggId){
     var specId=F.topicUint(log.topics[2]).toString();
     var rar=Number(F.uint(d[0])),spd=Number(F.uint(d[1])),mag=Number(F.uint(d[2])),shi=Number(F.uint(d[3]));
     claimStatus("✅ <b>Spectrim #"+specId+"</b> nasceu do ovo e já está na sua carteira.");
-    return {canvasDraw:function(cv){if(window.SpectrimVisual)SpectrimVisual.drawPortrait(cv,{chainId:202601,contract:"0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c",tokenId:specId,rarity:rar,speed:spd,magnet:mag,shine:shi});}};
+    return window.SpectriaSpectrimReveal({chainId:202601,contract:"0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c",tokenId:specId,rarity:rar,speed:spd,magnet:mag,shine:shi});
   }});
   if(opened&&opened.error)claimStatus("O ovo continua fechado na sua carteira. Use o botão <b>Abrir ovo</b> quando quiser, sem mintar outro.");
   await refresh(account,state.activePassId);
@@ -603,9 +720,8 @@ window.SpectriaPassClaim=async function(level,trackName){
   if(eggLog)extra+=" 🥚 <b>Ovo</b> enviado para a carteira.";
   claimStatus("✅ <b>Resgatado nível "+level+" ("+(track?"passe":"free")+").</b>"+extra+' <a href="'+F.EXPLORER+"/tx/"+tx.hash+'" target="_blank" rel="noopener">transação</a>');
   await refresh(account,state.activePassId);
-  // Popup central: itens rolam e revelam direto, sem texto de premio.
-  // No ovo, abrir o popup ja abre o ovo (confirmacao na carteira) e o
-  // Spectrim nasce dentro do popup.
+  // Popup central: item RNG rola so itens. O ovo tem popup proprio:
+  // treme, racha, a casca abre e o Spectrim nasce identificado.
   var rewardLog=F.findLog(tx.receipt,REWARDS,TOPIC_REWARD_CLAIMED);
   var rewardTokenId=rewardLog?Number(F.uint(F.words(rewardLog.data)[5])):0;
   if(window.SpectriaRevealPopup&&(itemLog||eggLog||rewardTokenId>0)){
