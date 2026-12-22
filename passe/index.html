@@ -340,7 +340,7 @@ render(); scrollToLevel(21);
 (function(){
 "use strict";
 var PASS="0x6019f08ab1c7f5D94ca23781f5b5Eb32B8Ab023A";
-var REWARDS="0x678c099d866cB46796F3EDCabbfC33F01De1C596";
+var REWARDS="0xfFbA35788232BCaFb261F855C2945E775b038F7E";
 var EGG="0x91BAbFae00B67007daB778E41A7c3491cCC53CD9";
 var BACKEND="https://spectria-test-server.spectria-game.workers.dev";
 var SEL={price:"0xa035b1fe",activatePrice:"0x9d942a6d",buyPass:"0xf5f7836c",activatePass:"0x47b8c003",balanceOf:"0x70a08231",totalMinted:"0xa2309ff8",ownerOf:"0x6352211e",passes:"0x6e321ce4",isClaimed:"0x4dbc97a3",claim:"0x6fbcf2a4"};
@@ -350,7 +350,7 @@ var TOPIC_ITEM="0x091ff6d454900a1d827a7de33cecae67f6c8584b866771c476735f74f88cc9
 var TOPIC_REWARD_CLAIMED="0x0e1c5c8cab7d30d24f6a1d11acc5d67f1cf9e94af1fe4487d5c53bb28f521dd3";
 var TOPIC_EGG_REWARD="0x7ded3bf487c87000cd29236b8e4fde339aab10d56789173d79c6f726bd7defea";
 var F=window.SpectriaFlow, busy=false, detectSeq=0;
-var state={account:null,activePassId:null,inactivePassId:null,activePassIds:[],claimed:[]};
+var state={account:null,activePassId:null,inactivePassId:null,activePassIds:[],claimed:[],pendingEggs:[]};
 var $=function(id){return document.getElementById(id)};
 var KEY="spectria-saigon-pending-pass:"+PASS.toLowerCase();
 function status(h){$("passeStatus").innerHTML=h}
@@ -375,11 +375,13 @@ function setUI(){
     if(state.activePassIds.length>1){
       html+='<label class="note" for="passeSelecionado">Passes ativos nesta carteira</label><select id="passeSelecionado" style="width:100%;margin-top:6px;border-radius:12px;padding:11px;font:inherit;font-weight:900;background:#1d0b42;color:#fff;border:1px solid var(--line)">'+state.activePassIds.map(function(id){return '<option value="'+id+'"'+(id===state.activePassId?' selected':'')+'>Passe #'+id+' ativo</option>'}).join("")+"</select>";
     }
+    (state.pendingEggs||[]).forEach(function(eggId){html+='<button type="button" class="btnAbrirOvo" data-egg-id="'+eggId+'" style="width:100%;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:900;background:linear-gradient(90deg,#fde68a,var(--gold),#f59e0b);color:#2a1503;cursor:pointer;margin-top:9px">🥚 Abrir ovo #'+eggId+' do nível 50</button><p class="note">O ovo já está na sua carteira, fechado. Abrir aqui mostra o popup e pede a confirmação de abertura.</p>'});
     html+='<button type="button" id="btnOutroPasse" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:11px;font:inherit;font-weight:900;background:transparent;color:var(--muted);cursor:pointer;margin-top:9px">Comprar outro passe</button><p class="note">Outro passe libera novos resgates da trilha paga e outro ovo no nível 50.</p>';
     options.innerHTML=html; options.style.display="block";
     var sel=$("passeSelecionado");
     if(sel)sel.onchange=function(){selectActivePass(Number(sel.value))};
     $("btnOutroPasse").onclick=function(){comprar(true)};
+    document.querySelectorAll(".btnAbrirOvo").forEach(function(b){b.onclick=function(){openEggPopup(Number(b.dataset.eggId))}});
   }else if(state.inactivePassId){
     drawPreview(false,state.inactivePassId);
     $("passePreco").style.display="block";
@@ -413,8 +415,40 @@ async function findPasses(account){
       else if(exists&&season===1&&inactive===null)inactive=id;
     }catch(e){}
   }
-  active.sort(function(a,b){return b-a});
+  active.sort(function(a,b){return a-b});
   return {active:active,inactive:inactive};
+}
+async function findEggs(account){
+  try{
+    var balance=Number(await readUint(EGG,SEL.balanceOf+F.wordAddr(account)));
+    if(!balance)return [];
+    var total=Number(await readUint(EGG,SEL.totalMinted)), eggs=[];
+    for(var id=total;id>=1&&eggs.length<balance;id--){
+      try{var owner="0x"+F.words(await F.call(EGG,SEL.ownerOf+F.wordUint(id)))[0].slice(-40);
+      if(owner.toLowerCase()===account.toLowerCase())eggs.push(id);}catch(e){}
+    }
+    return eggs.sort(function(a,b){return a-b});
+  }catch(e){return []}
+}
+async function openEggPopup(eggId){
+  var account=await F.connect(claimStatus);
+  var pendKey="spectria-saigon-pending-egg:"+EGG.toLowerCase();
+  try{localStorage.setItem(pendKey,JSON.stringify({eggId:String(eggId),account:account.toLowerCase()}))}catch(e){}
+  var opened=await window.SpectriaRevealPopup({img:"../assets/spectria-ovo-oficial.webp",reveal:async function(){
+    var hatchPrice=await F.readPrice(EGG,"0x18ecf365",10000000000000000n);
+    var abertura=await F.send(EGG,"0xc8c18842"+F.wordUint(eggId),hatchPrice);
+    var log=F.findLog(abertura.receipt,EGG,"0xa931ed2ddfb56d09dc747443937218e92e1ae45b222b463b902c37d50d58b6ed");
+    if(!log)throw new Error("sem log de abertura");
+    try{localStorage.removeItem(pendKey)}catch(e){}
+    var d=F.words(log.data);
+    var specId=F.topicUint(log.topics[2]).toString();
+    var rar=Number(F.uint(d[0])),spd=Number(F.uint(d[1])),mag=Number(F.uint(d[2])),shi=Number(F.uint(d[3]));
+    claimStatus("✅ <b>Spectrim #"+specId+"</b> nasceu do ovo e já está na sua carteira.");
+    return {canvasDraw:function(cv){if(window.SpectrimVisual)SpectrimVisual.drawPortrait(cv,{chainId:202601,contract:"0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c",tokenId:specId,rarity:rar,speed:spd,magnet:mag,shine:shi});}};
+  }});
+  if(opened&&opened.error)claimStatus("O ovo continua fechado na sua carteira. Use o botão <b>Abrir ovo</b> quando quiser, sem mintar outro.");
+  await refresh(account,state.activePassId);
+  return opened;
 }
 async function syncClaims(account,passId){
   var jobs=[];
@@ -446,10 +480,22 @@ async function refresh(account,preferredPassId){
   status("Verificando seu passe na <b>Saigon</b>…");
   var found=await findPasses(account);
   if(seq!==detectSeq)return state;
-  var activeId=found.active.indexOf(preferredPassId)>=0?preferredPassId:(found.active[0]||null);
-  var claimed=await syncClaims(account,activeId);
+  var activeId=found.active.indexOf(preferredPassId)>=0?preferredPassId:null;
+  var claimed=null;
+  if(activeId){claimed=await syncClaims(account,activeId);}
+  else{
+    // Com mais de um passe, mostra primeiro o que ainda tem o nivel 50
+    // livre; o ja resgatado continua no seletor, sem sumir.
+    for(var i=0;i<found.active.length;i++){
+      var c=await syncClaims(account,found.active[i]);
+      if(activeId===null){activeId=found.active[i];claimed=c;}
+      if(c.indexOf("50:paid")<0){activeId=found.active[i];claimed=c;break;}
+    }
+    if(!found.active.length)claimed=await syncClaims(account,null);
+  }
   if(seq!==detectSeq)return state;
-  state={account:account,activePassId:activeId,inactivePassId:activeId?null:found.inactive,activePassIds:found.active,claimed:claimed};
+  var pendingEggs=await findEggs(account);
+  state={account:account,activePassId:activeId,inactivePassId:activeId?null:found.inactive,activePassIds:found.active,claimed:claimed,pendingEggs:pendingEggs};
   setUI(); showSpectriteBalance(account);
   if(activeId)status("✅ Reconheci seu <b>Passe #"+activeId+" ativo</b>. Você não precisa comprar de novo.");
   else if(found.inactive)status("Reconheci seu <b>Passe #"+found.inactive+" mintado</b>. Falta só ativar.");
@@ -472,7 +518,7 @@ async function detectSilently(){
     if(!account){status("Conecte a carteira uma vez e o site passa a reconhecer seu passe automaticamente.");setUI();return}
     var chainId=Number(BigInt(await p.request({method:"eth_chainId"})));
     if(chainId!==F.CHAIN_ID){
-      state={account:account,activePassId:null,inactivePassId:null,activePassIds:[],claimed:[]};
+      state={account:account,activePassId:null,inactivePassId:null,activePassIds:[],claimed:[],pendingEggs:[]};
       setUI(); status("Carteira conectada. Clique em <b>Já tenho passe</b> para trocar para a Saigon e verificar.");
       return;
     }
@@ -565,21 +611,7 @@ window.SpectriaPassClaim=async function(level,trackName){
   if(window.SpectriaRevealPopup&&(itemLog||eggLog||rewardTokenId>0)){
     if(eggLog){
       var eggId=Number(F.topicUint(eggLog.topics[3]));
-      var pendKey="spectria-saigon-pending-egg:"+EGG.toLowerCase();
-      try{localStorage.setItem(pendKey,JSON.stringify({eggId:String(eggId),account:account.toLowerCase()}))}catch(e){}
-      var opened=await window.SpectriaRevealPopup({img:"../assets/spectria-ovo-oficial.webp",reveal:async function(){
-        var hatchPrice=await F.readPrice(EGG,"0x18ecf365",10000000000000000n);
-        var abertura=await F.send(EGG,"0xc8c18842"+F.wordUint(eggId),hatchPrice);
-        var log=F.findLog(abertura.receipt,EGG,"0xa931ed2ddfb56d09dc747443937218e92e1ae45b222b463b902c37d50d58b6ed");
-        if(!log)throw new Error("sem log de abertura");
-        try{localStorage.removeItem(pendKey)}catch(e){}
-        var d=F.words(log.data);
-        var specId=F.topicUint(log.topics[2]).toString();
-        var rar=Number(F.uint(d[0])),spd=Number(F.uint(d[1])),mag=Number(F.uint(d[2])),shi=Number(F.uint(d[3]));
-        claimStatus("✅ <b>Spectrim #"+specId+"</b> nasceu do ovo e já está na sua carteira.");
-        return {canvasDraw:function(cv){if(window.SpectrimVisual)SpectrimVisual.drawPortrait(cv,{chainId:202601,contract:"0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c",tokenId:specId,rarity:rar,speed:spd,magnet:mag,shine:shi});}};
-      }});
-      if(opened&&opened.error)claimStatus("O ovo continua fechado na sua carteira. Abra quando quiser na página do Ovo, sem mintar outro.");
+      await openEggPopup(eggId);
     }else if(itemLog){
       var d2=F.words(itemLog.data),slot=Number(F.uint(d2[0]));
       var slots=["../assets/item-cabeca-coroa.webp","../assets/item-rosto-oculos.webp","../assets/item-corpo-cachecol.webp","../assets/item-flutuante-lanterna.webp","../assets/item-aura-halo.webp"];
