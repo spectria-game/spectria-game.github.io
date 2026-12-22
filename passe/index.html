@@ -81,7 +81,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}nav{display:none}.badge{display:none}}
 </style></head><body>
 <header><div class="wrap top"><img class="icon" src="../assets/spectria-icone-oficial.jpg" alt="Spectrim oficial"><img class="word" src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
-<nav><a href="../">Início</a><a href="../forja/">Forja</a><a href="../mintagem/">Mintagem</a><a href="#trilha">Trilha 1–50</a></nav><span class="badge">Em breve</span></div></header>
+<nav><a href="../">Início</a><a href="../forja/">Forja</a><a href="../mintagem/">Mintagem</a><a href="../fusao/">Fusão</a><a href="#trilha">Trilha 1–50</a></nav><span class="badge">Saigon · teste</span></div></header>
 
 <div class="hero"><div class="hero-bg"><img src="../assets/spectria-cinco-spectrim.jpg" alt="Cinco Spectrim"></div><div class="wrap hero-grid">
 <div><img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
@@ -90,7 +90,13 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <div class="pills"><span class="pill"><b>50</b> níveis</span><span class="pill">Cerca de <b>30 dias</b></span><span class="pill"><b>Ilimitado</b></span><span class="pill"><b>Retroativo</b> ao comprar</span><span class="pill">Só <b>no site</b>, fora do jogo</span></div></div>
 <aside class="price-card"><img src="../assets/spectria-ovo-oficial.webp" alt="Ovo oficial do Spectria"><h2 style="font-size:1.5rem">Passe da Temporada</h2>
 <p class="note">cerca de</p><p class="price">10 USDT</p><p class="note">por temporada · valor de referência</p>
-<button class="btn" disabled>Em breve / aguardando aprovação</button><p class="note">Prévia visual. Nenhuma compra real está aberta.</p></aside>
+<p class="note">Temporada 1 · 50 níveis</p>
+<p class="note"><b>0,02 RON de teste + gás</b> · Saigon, sem dinheiro real</p>
+<button class="btn" id="btnComprarPasse">Comprar passe</button>
+<p class="note" id="passeStatus" style="min-height:1.4em"></p>
+<div id="passeResultado" style="display:none;margin-top:10px">
+<canvas id="passeCanvas" width="320" height="320" style="width:100%;border-radius:12px;image-rendering:pixelated"></canvas>
+<p class="note" id="passeDesc"></p></div></aside>
 </div></div>
 
 <main class="wrap">
@@ -251,4 +257,55 @@ const RNG_ITEMS=[['Coroa Real','Cabeça · +XP','../assets/item-cabeca-coroa.web
 const RNG_RARITIES=[['Comum',60,'+0,1'],['Incomum',25,'+0,2'],['Raro',10,'+0,3'],['Épico',4,'+0,4'],['Lendário',1,'+0,5']];
 document.getElementById('rngBtn').onclick=()=>{let roll=Math.random()*100,rar=RNG_RARITIES[0];for(const r of RNG_RARITIES){if(roll<r[1]){rar=r;break;}roll-=r[1];}const item=RNG_ITEMS[Math.floor(Math.random()*RNG_ITEMS.length)];document.getElementById('rngResult').innerHTML='<img src="'+item[2]+'" alt=""><br><b>'+item[0]+' — '+rar[0]+'</b><p>'+item[1]+' · bônus '+rar[2]+'</p><p class="note">Demonstração da abertura do nível 50. Outra compra do passe daria outra abertura, sem garantir raridade nem lucro.</p>';};
 render(); scrollToLevel(21);
-</script></body></html>
+</script>
+<script src="../assets/saigon-flow.js"></script>
+<script src="../assets/item-visual.js"></script>
+<script>
+(function(){
+"use strict";
+var PASS="0x6019f08ab1c7f5D94ca23781f5b5Eb32B8Ab023A";
+var SEL={price:"0xa035b1fe",activatePrice:"0x9d942a6d",buyPass:"0xf5f7836c",activatePass:"0x47b8c003"};
+var TOPIC_MINT="0x68d09280e771632d7bd8ad75543ad467ef0ca56363e87b2141c50cc050039e39";
+var F=window.SpectriaFlow, busy=false;
+var $=function(id){return document.getElementById(id)};
+var KEY="spectria-saigon-pending-pass:"+PASS.toLowerCase();
+function status(h){$("passeStatus").innerHTML=h}
+function pending(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+if(pending())status("O passe <b>#"+pending().passId+"</b> já foi mintado. Clique em <b>Comprar passe</b> para retomar só a ativação.");
+async function comprar(){
+  if(busy)return; busy=true; $("btnComprarPasse").disabled=true;
+  var passId=null, buyHash=null, etapa="mintagem";
+  try{
+    var account=await F.connect(status);
+    var p=pending();
+    if(p&&p.account===account.toLowerCase()){passId=p.passId;status("Retomando a ativação do passe <b>#"+passId+"</b>…");}
+    else{
+      var price=await F.readPrice(PASS,SEL.price,"10000000000000000");
+      status("<b>Confirmação 1 de 2 — mintagem:</b> confirme na carteira <b>"+F.formatRon(price)+" RON de teste</b> + gás para mintar o passe da Temporada 1.");
+      var compra=await F.send(PASS,SEL.buyPass,price);
+      buyHash=compra.hash;
+      var log=F.findLog(compra.receipt,PASS,TOPIC_MINT);
+      if(!log)throw new Error("Mintagem confirmou, mas não li o ID do passe: "+F.EXPLORER+"/tx/"+buyHash);
+      passId=F.topicUint(log.topics[1]).toString();
+      try{localStorage.setItem(KEY,JSON.stringify({passId:passId,account:account.toLowerCase()}))}catch(e){}
+      status("✅ Passe <b>#"+passId+"</b> mintado. Já estou puxando a <b>confirmação 2 de 2</b>…");
+    }
+    etapa="ativacao";
+    var actPrice=await F.readPrice(PASS,SEL.activatePrice,"10000000000000000");
+    status("<b>Confirmação 2 de 2 — ativação:</b> confirme na carteira <b>"+F.formatRon(actPrice)+" RON de teste</b> + gás para ativar o passe <b>#"+passId+"</b>.");
+    var ativacao=await F.send(PASS,SEL.activatePass+F.wordUint(passId),actPrice);
+    try{localStorage.removeItem(KEY)}catch(e){}
+    window.ItemVisual.drawPortrait($("passeCanvas"),{contract:PASS,tokenId:passId,slot:4,rarity:3});
+    $("passeDesc").innerHTML="Passe <b>#"+passId+"</b> ativo · Temporada 1 · 50 níveis<br>"+(buyHash?'Mintagem: <a href="'+F.EXPLORER+'/tx/'+buyHash+'" target="_blank" rel="noopener">transação</a> · ':'')+'Ativação: <a href="'+F.EXPLORER+'/tx/'+ativacao.hash+'" target="_blank" rel="noopener">transação</a>';
+    $("passeResultado").style.display="block";
+    status("✅ Passe <b>#"+passId+"</b> ativo na sua carteira.");
+  }catch(e){
+    if(e&&e.code===4001&&etapa==="ativacao"&&passId)status("Você cancelou a segunda confirmação. O passe <b>#"+passId+"</b> continua mintado, sem ativar. Clique em <b>Comprar passe</b> para retomar só a ativação.");
+    else if(e&&e.code===4001)status("Você cancelou na carteira. Nada foi mintado.");
+    else status("⚠️ "+((e&&e.message)||e));
+  }finally{busy=false;$("btnComprarPasse").disabled=false}
+}
+$("btnComprarPasse").onclick=comprar;
+})();
+</script>
+</body></html>
