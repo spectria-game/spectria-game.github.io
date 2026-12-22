@@ -28,7 +28,7 @@ ol{margin:16px 0 0 20px;color:var(--mut)}ol b{color:#fff}
 h2{font-family:Georgia,serif;text-align:center;margin:8px 0}.sub{text-align:center;color:var(--mut);margin-bottom:18px}
 .aviso{max-width:860px;margin:0 auto 36px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.4);border-radius:16px;padding:17px 21px;color:#fde68a;text-align:center}
 .revela{display:none;max-width:560px;margin:0 auto 34px;text-align:center}.revela.mostrar{display:block}
-.revela img{width:min(280px,78%);margin:10px auto;border-radius:50%;border:3px solid var(--rc,#a78bfa);box-shadow:0 0 50px var(--rc,#a78bfa)}
+.revela canvas{width:min(320px,86vw);height:auto;aspect-ratio:1;margin:12px auto;border-radius:18px;border:3px solid var(--rc,#a78bfa);box-shadow:0 0 50px var(--rc,#a78bfa);image-rendering:pixelated;background:#160a33}
 .rar{display:inline-block;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#160a33;background:var(--rc,#a78bfa);padding:5px 16px;border-radius:999px}
 .attrs{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:16px}.attr{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:11px}.attr .n{font-size:1.55rem;font-weight:900}
 footer{text-align:center;color:var(--mut);padding:26px 20px 42px;border-top:1px solid var(--line)}code{color:#ddd6fe}
@@ -49,7 +49,7 @@ footer{text-align:center;color:var(--mut);padding:26px 20px 42px;border-top:1px 
 </div></div>
 
 <div class="card revela" id="revela"><span class="rar" id="rar">Comum</span>
-<img id="specImg" src="../assets/spectria-icone-oficial.jpg" alt="Spectrim nascido do ovo">
+<canvas id="specImg" width="320" height="320" role="img" aria-label="Imagem pixel art única do Spectrim nascido do ovo"></canvas>
 <h2 id="specNome">Spectrim</h2><p class="sub" id="specDesc"></p>
 <div class="attrs"><div class="attr">Velocidade<div class="n" id="aVel">–</div></div>
 <div class="attr">Ímã<div class="n" id="aIma">–</div></div><div class="attr">Brilho<div class="n" id="aBri">–</div></div></div>
@@ -59,6 +59,7 @@ footer{text-align:center;color:var(--mut);padding:26px 20px 42px;border-top:1px 
 </section>
 <footer>Spectria</footer>
 
+<script src="../assets/spectrim-visual.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -69,6 +70,7 @@ footer{text-align:center;color:var(--mut);padding:26px 20px 42px;border-top:1px 
    ainda nao foi deployado e NAO tenta nenhuma transacao.
    ============================================================ */
 const EGG_CONTRACT_ADDRESS = "0x14d50B94c3fc0e3D3ba92cFf99Fd22E369F503c6"; // deploy Saigon 2026-12-21, buyEgg 0,01 + hatch 0,01 RON teste
+const SPECTRIM_CONTRACT_ADDRESS = "0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c"; // NFT: seed visual = contrato + tokenId
 const CHAIN_ID=202601, CHAIN_HEX="0x31769", RPC="https://saigon-testnet.roninchain.com/rpc",
 EXPLORER="https://saigon-explorer.roninchain.com",
 SEL={price:"0xa035b1fe",hatchPrice:"0x18ecf365",buyEgg:"0x7d635502",hatch:"0xc8c18842"},
@@ -168,11 +170,21 @@ function mostrarSpectrim(r,buyHash,hatchHash){
   const box=$("revela"); box.style.setProperty("--rc",cor); box.classList.add("mostrar");
   $("rar").textContent=nome; $("rar").style.background=cor;
   $("specNome").textContent="Spectrim #"+r.spectrimId;
-  $("specDesc").textContent="Ovo #"+r.eggId;
+  const visualInput={chainId:CHAIN_ID,contract:SPECTRIM_CONTRACT_ADDRESS,tokenId:r.spectrimId,
+    rarity:r.rarity,speed:r.speed,magnet:r.magnet,shine:r.shine};
+  const visual=SpectrimVisual.drawPortrait($("specImg"),visualInput);
+  $("specImg").setAttribute("aria-label","Spectrim #"+r.spectrimId+" "+nome+", "+visual.paletteName+", padrão "+visual.pattern+", "+visual.crest);
+  $("specDesc").innerHTML="Imagem única do token <b>#"+r.spectrimId+"</b> · "+visual.paletteName+" · "+visual.pattern+
+    " · "+visual.eyes+" · "+visual.crest+"<br>Contrato "+SPECTRIM_CONTRACT_ADDRESS+
+    "<br>Assinatura visual "+visual.fingerprint;
   $("aVel").textContent=r.speed; $("aIma").textContent=r.magnet; $("aBri").textContent=r.shine;
+  const metadata=SpectrimVisual.metadataFor(visualInput);
+  const metadataUrl=URL.createObjectURL(new Blob([JSON.stringify(metadata,null,2)],{type:"application/json"}));
   $("recibo").innerHTML=
     (buyHash?'Mintagem confirmada: <a href="'+EXPLORER+"/tx/"+buyHash+'" target="_blank" rel="noopener">'+buyHash+"</a><br>":"")+
-    'Abertura confirmada: <a href="'+EXPLORER+"/tx/"+hatchHash+'" target="_blank" rel="noopener">'+hatchHash+"</a>";
+    'Abertura confirmada: <a href="'+EXPLORER+"/tx/"+hatchHash+'" target="_blank" rel="noopener">'+hatchHash+"</a><br>"+
+    '<a href="'+$("specImg").toDataURL("image/png")+'" download="spectrim-'+r.spectrimId+'.png">Baixar imagem única</a> · '+
+    '<a href="'+metadataUrl+'" download="spectrim-'+r.spectrimId+'-metadados.json">Baixar metadados</a>';
   box.scrollIntoView({behavior:"smooth"});
   setStatus("Pronto! <b>Spectrim #"+r.spectrimId+" "+nome+"</b> foi enviado para a sua carteira Saigon.");
 }
