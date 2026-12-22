@@ -248,6 +248,13 @@ $("slotB").onclick=function(){openPicker("B")};
 $("pickerFechar").onclick=closePicker;
 $("pickerFundo").addEventListener("click",function(e){if(e.target===$("pickerFundo"))closePicker()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closePicker()});
+/* Carteira pedida ao entrar no site: a conta conectada ja vale aqui. */
+window.addEventListener("spectria:wallet",function(e){
+  if(e.detail&&e.detail.account&&account!==e.detail.account){
+    account=e.detail.account;owned=null;
+    status("Carteira conectada. Toque num slot para escolher os Spectrins dela.");
+  }
+});
 /* Se trocar de conta na carteira, limpa escolhas e recarrega na próxima abertura. */
 (function(){
   var p=(window.ronin&&window.ronin.provider)||window.ethereum;
@@ -309,5 +316,6 @@ $("btnFundir").onclick=fundir;
 refreshSlots();
 })();
 </script>
+<script src="../assets/wallet-nfts.js"></script>
 </body>
 </html>
