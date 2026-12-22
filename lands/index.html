@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spectria — Lands (teste)</title>
-<meta name="description" content="Lands do Spectria em teste: no máximo 1.000 lands em 10.000 parcelas, 9 áreas, divididas por quadradinhos do mapa — Comum 4 (2×2), Rara 8 (2×4) e Épica 16 (4×4) —, pesos de royalty propostos e simulador local de aluguel de Spectrim, sem carteira e sem dinheiro real.">
+<meta name="description" content="Lands do Spectria em teste: no máximo 1.000 lands em 10.000 parcelas, 9 áreas, divididas por quadradinhos do mapa — Comum 4 (2×2), Rara 8 (2×4) e Épica 16 (4×4) —, pesos de royalty propostos e simulador local de aluguel de Spectrim, sem venda e sem dinheiro real.">
 <link rel="icon" href="../assets/spectria-icone-oficial.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -95,7 +95,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <div><img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
 <p class="kicker">Lands · grade de teste · aluguel de Spectrim</p><h1>Lands de teste</h1><div class="swoosh"></div>
 <p class="lead"><b>No máximo 1.000 lands, sempre, distribuídas em 10.000 parcelas pelo mapa 10× maior, em 9 áreas</b> — as outras 9.000 parcelas ficam livres, divididas pelos quadradinhos do mapa: <b>Comum com 4 quadradinhos (2×2)</b>, <b>Rara com 8 (2×4)</b> e <b>Épica com 16 (4×4)</b>. As lands ocupam só uma parte do mapa, não o mapa todo. Tudo nesta página é <b>simulação local</b>: nada é comprado, nada vai para a carteira e nenhum dinheiro real se move.</p>
-<div class="pills"><span class="pill"><b>10.000</b> parcelas · <b>1.000</b> lands (máximo)</span><span class="pill"><b>667</b> Comuns · <b>250</b> Raras · <b>83</b> Épicas</span><span class="pill"><b>9</b> áreas</span><span class="pill">Comum <b>4 quadradinhos · 2×2</b></span><span class="pill">Rara <b>8 · 2×4</b></span><span class="pill">Épica <b>16 · 4×4</b></span><span class="pill">Aluguel <b>1h ou 12h</b></span><span class="pill"><b>Sem carteira</b></span></div></div>
+<div class="pills"><span class="pill"><b>10.000</b> parcelas · <b>1.000</b> lands (máximo)</span><span class="pill"><b>667</b> Comuns · <b>250</b> Raras · <b>83</b> Épicas</span><span class="pill"><b>9</b> áreas</span><span class="pill">Comum <b>4 quadradinhos · 2×2</b></span><span class="pill">Rara <b>8 · 2×4</b></span><span class="pill">Épica <b>16 · 4×4</b></span><span class="pill">Aluguel <b>1h ou 12h</b></span><span class="pill"><b>Casa NFT aparece ao conectar</b></span></div></div>
 <aside class="test-card"><h2>Teste, sem promessa</h2>
 <p><b>Saigon · teste.</b> Os valores em Spectre desta página são números de simulação, sem valor real.</p>
 <p>Os pesos de royalty são uma <b>proposta de desenho</b>, ainda em teste, e podem mudar. Peso é só a proporção de um eventual pool: <b>se o pool for zero, a parcela recebe zero</b>.</p>
@@ -135,7 +135,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <p class="sub">Simule quanto cada parte receberia de um valor bruto de teste em Spectre. A regra da conta é explícita e não muda com a duração: <b>a comissão da casa é 10% sobre o valor bruto, descontada primeiro</b>; os <b>90% restantes</b> são divididos entre dono e jogador na proporção escolhida. A duração (1h ou 12h) muda <b>só a expiração</b> do aluguel simulado, não muda as porcentagens. O preço digitado é o <b>valor bruto total do período escolhido</b>, não é preço por hora.</p>
 <div class="sim-grid">
 <div class="panel"><h3>Dados da simulação</h3>
-<p class="note">Sem carteira, sem assinatura e sem dinheiro: o botão abaixo grava a simulação só no <b>localStorage deste navegador</b>.</p>
+<p class="note">A simulação abaixo não assina nada nem move dinheiro: o botão grava só no <b>localStorage deste navegador</b>.</p>
 <label class="field" for="spectrimLabel">Spectrim de teste
 <span>Um nome ou número para reconhecer a simulação na lista.</span></label>
 <input type="text" id="spectrimLabel" value="Spectrim de teste #001" maxlength="80">
@@ -168,7 +168,7 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <div id="rentalList"></div>
 </section>
 </main>
-<footer><div class="wrap">Spectria — Lands (prévia de teste na Saigon, sem venda). Grade, pesos de royalty e aluguel são simulação local, sem carteira, sem dinheiro real, sem promessa de lucro e sem retorno garantido.</div></footer>
+<footer><div class="wrap">Spectria — Lands (prévia de teste na Saigon, sem venda). Grade, pesos de royalty e aluguel são simulação local, sem dinheiro real, sem promessa de lucro e sem retorno garantido.</div></footer>
 
 <script>
 "use strict";
@@ -413,4 +413,5 @@ renderCalc();
 renderRentals();
 setInterval(renderRentals,30000);
 </script>
+<script src="../assets/wallet-nfts.js"></script>
 </body></html>
