@@ -16,7 +16,13 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.card{background:linear-gradient(180deg,var(--card),#170a38);border:1px solid var(--line);border-radius:20px;padding:18px}
 .card img{width:100%;height:220px;object-fit:contain;image-rendering:pixelated;background:rgba(0,0,0,.28);border-radius:14px}.mut{color:var(--mut)}table{width:100%;border-collapse:collapse;background:rgba(255,255,255,.05);border-radius:14px;overflow:hidden}th,td{padding:11px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}th{color:var(--gold)}
 #minha-casa{border:1px solid var(--gold);background:rgba(253,230,138,.08);border-radius:20px;padding:20px;margin:24px 0}.house{display:grid;grid-template-columns:240px 1fr;gap:18px;align-items:center}.house img{width:240px;height:240px;object-fit:contain;image-rendering:pixelated;background:rgba(0,0,0,.3);border-radius:16px}
-@media(max-width:640px){.house{grid-template-columns:1fr}.house img{width:100%}}
+.editor{border:1px solid var(--line);border-radius:20px;padding:20px;margin:24px 0;background:rgba(255,255,255,.04)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}.toolbar label{font-weight:900}.toolbar select{border:1px solid var(--line);border-radius:12px;padding:11px;background:#170a38;color:#fff;font:800 15px Nunito,Arial,sans-serif}
+.floor{position:relative;min-height:340px;border:3px solid #8b5cf6;border-radius:18px;padding:18px;background:linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),radial-gradient(circle at 50% 20%,#3b2780,#170a38 72%);background-size:44px 44px,44px 44px,100% 100%;overflow:hidden}
+.floor:before{content:"🚪 entrada";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);color:var(--gold);font-weight:900}.rooms{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.room{border:1px dashed rgba(253,230,138,.65);border-radius:999px;padding:5px 10px;color:var(--gold);font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding-bottom:34px}.slot{min-height:104px;border:2px dashed rgba(255,255,255,.35);border-radius:16px;padding:12px;background:rgba(18,6,46,.72);color:#fff;text-align:left;cursor:pointer;font:800 14px Nunito,Arial,sans-serif}.slot.filled{border-style:solid;border-color:var(--gold)}.slot small{display:block;color:var(--mut);margin-top:6px}.slot .piece{font-size:17px}
+.catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}.piece-btn{border:1px solid var(--line);border-radius:14px;padding:12px;background:#241447;color:#fff;text-align:left;cursor:pointer;font:800 14px Nunito,Arial,sans-serif}.piece-btn:disabled{opacity:.42;cursor:not-allowed}.piece-btn small{display:block;color:var(--mut);margin-top:4px}.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
+@media(max-width:640px){.house{grid-template-columns:1fr}.house img{width:100%}.floor{min-height:300px;padding:12px}}
 </style>
 </head>
 <body>
@@ -29,6 +35,22 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
 <p class="lead">Ao entrar, o site pede a conexão com a carteira Ronin para enxergar seus NFTs. Quem tiver casa/land NFT vê aqui a sua casa exata, com parcela, área, raridade, interior e vagas de decoração. Conectar não assina transação nenhuma.</p>
 <button class="btn" id="conectar" type="button">👛 Conectar carteira</button>
 <section id="minha-casa" aria-live="polite"><h2 style="margin-top:0">Sua casa</h2><p class="mut" id="casa-status">Conecte a carteira para o site enxergar sua casa/land NFT.</p><div id="casa-conteudo"></div></section>
+
+<section class="editor" aria-labelledby="interior-titulo">
+<h2 id="interior-titulo" style="margin-top:0">Interior e decoração</h2>
+<p class="mut" id="editor-status">Prévia da casa Comum. Ao conectar, quem tiver land NFT abre direto na raridade da sua casa. Clique numa peça do catálogo para colocar na próxima vaga livre; clique numa vaga ocupada para retirar a peça. O arranjo fica salvo neste navegador por carteira e casa.</p>
+<div class="toolbar">
+<label for="raridade">Casa</label>
+<select id="raridade"><option value="common">Comum · 4 peças</option><option value="rare">Rara · 8 peças</option><option value="epic">Épica · 16 peças</option></select>
+<label for="estilo">Estrutura</label>
+<select id="estilo"></select>
+<button class="btn ghost" id="limpar" type="button">Limpar decoração</button>
+</div>
+<div class="floor" id="planta"><div class="rooms" id="ambientes"></div><div class="slots" id="vagas"></div></div>
+<h3>Catálogo cosmético</h3>
+<p class="mut">Uma peça de cada categoria para Experiência, Brilho, Velocidade, Ímã e Vínculo. Troféu é único por atributo; tapete e luminária podem repetir. Nenhuma peça dá bônus.</p>
+<div class="catalog" id="catalogo"></div>
+</section>
 
 <h2>Casas por raridade</h2>
 <div class="grid">
@@ -53,16 +75,143 @@ main{padding:34px 0 70px}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;marg
 <script>
 (function(){
   var status=document.getElementById('casa-status'), box=document.getElementById('casa-conteudo');
+  var editorStatus=document.getElementById('editor-status');
+  var raritySelect=document.getElementById('raridade'), styleSelect=document.getElementById('estilo');
+  var roomsBox=document.getElementById('ambientes'), slotsBox=document.getElementById('vagas'), catalogBox=document.getElementById('catalogo');
+  var account='visitante', ownedHouse=null;
+  var HOUSES={
+    common:{label:'Comum',interior:'8×6',rooms:['Sala/quarto único'],styles:['Cabana Fantasma','Tenda Cogumelo'],slots:{trofeu:1,tapete:1,luminaria:2}},
+    rare:{label:'Rara',interior:'12×8',rooms:['Sala principal','Quarto/observatório'],styles:['Torre de Cristal','Casa Árvore Observatório'],slots:{trofeu:2,tapete:2,luminaria:4}},
+    epic:{label:'Épica',interior:'16×12',rooms:['Hall','Galeria de troféus','Quarto principal','Jardim interno/portal'],styles:['Castelo Dourado','Templo do Portal'],slots:{trofeu:5,tapete:3,luminaria:8}}
+  };
+  var ATTRS=[
+    {id:'experiencia',label:'Experiência',icon:'📖',trofeu:'Livro Desperto',tapete:'Biblioteca Serena',luminaria:'Página Acesa'},
+    {id:'brilho',label:'Brilho',icon:'💎',trofeu:'Prisma Eterno',tapete:'Céu de Cristal',luminaria:'Prisma'},
+    {id:'velocidade',label:'Velocidade',icon:'🪽',trofeu:'Asa Veloz',tapete:'Vento Verde',luminaria:'Asa de Vento'},
+    {id:'ima',label:'Ímã',icon:'🧲',trofeu:'Ferradura Viva',tapete:'Anéis de Atração',luminaria:'Ferradura'},
+    {id:'vinculo',label:'Vínculo',icon:'💜',trofeu:'Dois Corações',tapete:'Abraço Roxo',luminaria:'Coração Gêmeo'}
+  ];
+  var CATS={trofeu:{label:'Troféu',icon:'🏆'},tapete:{label:'Tapete',icon:'🧶'},luminaria:{label:'Luminária',icon:'🏮'}};
+  var arrangement={trofeu:[],tapete:[],luminaria:[]};
+
+  function storageKey(){
+    var houseKey=ownedHouse&&ownedHouse.land&&raritySelect.value===ownedHouse.land.tier
+      ? 'land-'+ownedHouse.tokenId : 'previa-'+raritySelect.value;
+    return 'spectria.casa.decor.v1:'+account.toLowerCase()+':'+houseKey;
+  }
+  function emptyArrangement(){return {trofeu:[],tapete:[],luminaria:[]};}
+  function loadArrangement(){
+    arrangement=emptyArrangement();
+    try{
+      var saved=JSON.parse(localStorage.getItem(storageKey())||'null');
+      if(saved){Object.keys(CATS).forEach(function(cat){
+        if(Array.isArray(saved[cat])) arrangement[cat]=saved[cat].slice(0,HOUSES[raritySelect.value].slots[cat]);
+      });}
+    }catch(e){}
+  }
+  function saveArrangement(){
+    try{localStorage.setItem(storageKey(),JSON.stringify(arrangement));}catch(e){}
+  }
+  function pieceName(cat,attrId){
+    var attr=ATTRS.filter(function(a){return a.id===attrId;})[0];
+    return attr?attr[cat]:attrId;
+  }
+  function renderStyles(selected){
+    var house=HOUSES[raritySelect.value];
+    styleSelect.innerHTML='';
+    house.styles.forEach(function(name,i){
+      var option=document.createElement('option');option.value=String(i+1);option.textContent=name;styleSelect.appendChild(option);
+    });
+    if(selected) styleSelect.value=String(selected);
+    else{
+      try{styleSelect.value=localStorage.getItem(storageKey()+':estilo')||'1';}catch(e){styleSelect.value='1';}
+    }
+  }
+  function renderEditor(){
+    var tier=raritySelect.value, house=HOUSES[tier];
+    roomsBox.innerHTML='';
+    house.rooms.forEach(function(room){
+      var chip=document.createElement('span');chip.className='room';chip.textContent=room;roomsBox.appendChild(chip);
+    });
+    slotsBox.innerHTML='';
+    Object.keys(CATS).forEach(function(cat){
+      for(var i=0;i<house.slots[cat];i++){
+        (function(cat,index){
+          var attrId=arrangement[cat][index]||'';
+          var button=document.createElement('button');button.type='button';
+          button.className='slot'+(attrId?' filled':'');
+          var title=document.createElement('span');title.className='piece';
+          title.textContent=attrId?CATS[cat].icon+' '+pieceName(cat,attrId):CATS[cat].icon+' Vaga de '+CATS[cat].label.toLowerCase();
+          var small=document.createElement('small');
+          small.textContent=attrId?'Clique para retirar':'Escolha uma peça no catálogo';
+          button.appendChild(title);button.appendChild(small);
+          button.addEventListener('click',function(){
+            if(!arrangement[cat][index]) return;
+            arrangement[cat].splice(index,1);saveArrangement();renderEditor();
+          });
+          slotsBox.appendChild(button);
+        })(cat,i);
+      }
+    });
+    catalogBox.innerHTML='';
+    Object.keys(CATS).forEach(function(cat){
+      ATTRS.forEach(function(attr){
+        var full=arrangement[cat].length>=house.slots[cat];
+        var duplicateTrophy=cat==='trofeu'&&arrangement.trofeu.indexOf(attr.id)!==-1;
+        var button=document.createElement('button');button.type='button';button.className='piece-btn';
+        button.disabled=full||duplicateTrophy;
+        button.textContent=CATS[cat].icon+' '+attr[cat];
+        var small=document.createElement('small');
+        small.textContent=CATS[cat].label+' · '+attr.label+(duplicateTrophy?' · já colocado':full?' · vagas cheias':'');
+        button.appendChild(small);
+        button.addEventListener('click',function(){
+          if(arrangement[cat].length>=house.slots[cat]) return;
+          if(cat==='trofeu'&&arrangement.trofeu.indexOf(attr.id)!==-1) return;
+          arrangement[cat].push(attr.id);saveArrangement();renderEditor();
+        });
+        catalogBox.appendChild(button);
+      });
+    });
+    var total=arrangement.trofeu.length+arrangement.tapete.length+arrangement.luminaria.length;
+    var capacity=house.slots.trofeu+house.slots.tapete+house.slots.luminaria;
+    var ownerText=ownedHouse&&tier===ownedHouse.land.tier
+      ? 'Sua casa '+ownedHouse.land.id+' · '+ownedHouse.land.houseName+' · interior '+house.interior+'. '
+      : 'Prévia da casa '+house.label+' · interior '+house.interior+'. ';
+    editorStatus.textContent=ownerText+'Estrutura: '+house.styles[Number(styleSelect.value||1)-1]+'. '+total+' de '+capacity+' peças colocadas. Clique numa peça do catálogo para colocar; clique numa vaga ocupada para retirar. Arranjo salvo neste navegador.';
+  }
+  function setTier(tier,style){
+    raritySelect.value=tier;renderStyles(style);loadArrangement();renderEditor();
+  }
+
+  raritySelect.addEventListener('change',function(){setTier(raritySelect.value,1);});
+  styleSelect.addEventListener('change',function(){
+    try{localStorage.setItem(storageKey()+':estilo',styleSelect.value);}catch(e){}
+    renderEditor();
+  });
+  document.getElementById('limpar').addEventListener('click',function(){
+    arrangement=emptyArrangement();saveArrangement();renderEditor();
+  });
   document.getElementById('conectar').addEventListener('click',function(){
     if(window.SpectriaWallet){ SpectriaWallet.connect().catch(function(e){status.textContent='⚠️ '+((e&&e.message)||e);}); }
     else status.textContent='⚠️ Login da carteira não carregou. Recarregue a página.';
   });
+  window.addEventListener('spectria:wallet',function(ev){
+    if(ev.detail&&ev.detail.account){account=ev.detail.account;ownedHouse=null;loadArrangement();renderEditor();}
+  });
   window.addEventListener('spectria:nfts',function(ev){
     var inv=ev.detail||{}, houses=inv.houses||[];
-    if(!houses.length){status.textContent='Nenhuma casa/land NFT nesta carteira ainda. Quando você tiver uma, ela aparece aqui automaticamente.';box.innerHTML='';return;}
+    if(inv.account) account=inv.account;
+    if(!houses.length){
+      ownedHouse=null;
+      status.textContent='Nenhuma casa/land NFT nesta carteira ainda. Quando você tiver uma, ela aparece aqui automaticamente.';
+      box.innerHTML='';loadArrangement();renderEditor();return;
+    }
+    ownedHouse=houses[0];
     status.textContent=houses.length===1?'Esta é a sua casa:':'Estas são as suas casas:';
     box.innerHTML=houses.map(function(h){var l=h.land;return '<div class="house"><img src="'+l.image+'" alt="'+l.houseName+'"><div><h3>'+l.houseName+'</h3><p>Land '+l.id+' · '+l.tierLabel+' · parcela '+l.parcelNumber.toLocaleString('pt-BR')+' de 10.000 · '+l.areaName+'</p><p>Interior '+l.interior+' · '+l.rooms+'</p><p>Decoração: '+l.decor+'</p></div></div>';}).join('');
+    setTier(ownedHouse.land.tier,ownedHouse.land.variant);
   });
+  setTier('common',1);
 })();
 </script>
 </body>
