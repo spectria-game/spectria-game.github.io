@@ -69,7 +69,7 @@
     "Pântano Luminoso", "Jardim Sereno", "Pico da Lua"];
   var LAND_TIERS = {
     common: { label: "Comum", squares: 4, size: "2×2", interior: "8×6", rooms: "1 ambiente",
-      decor: "1 troféu · 1 tapete · 2 luminárias (4 peças)",
+      decor: "1 troféu · 1 tapete · 1 luminária (3 peças)",
       houses: ["Cabana Fantasma", "Tenda Cogumelo"] },
     rare: { label: "Rara", squares: 8, size: "2×4", interior: "12×8", rooms: "sala + quarto/observatório",
       decor: "2 troféus · 2 tapetes · 4 luminárias (8 peças)",
