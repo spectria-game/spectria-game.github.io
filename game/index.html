@@ -927,7 +927,7 @@ var COLORS=[
   {name:"Creme", body:"#fff3cf", shade:"#ffd98a", cheek:"#ffb08a"},
   {name:"Dourado", body:"#ffe98a", shade:"#f5c542", cheek:"#ff9a7a"}
 ];
-var NAMES=["Pixelin","Boozinho","Luminha","Véuzinho","Nuvinha","Sussurro","Pluminha","Ecozinho","Bolinha","Miragem"];
+/* 2.000 nomes próprios oficiais: SpectrimVisual.nameFor(numero) */
 
 /* raridades: comum, incomum, raro, épico, lendário.
    A soma dos graus (Velocidade + Ímã, cada um de 1 a 5) define a raridade. */
@@ -968,8 +968,9 @@ function newGhost(forceColor,forceRarityId,forceGrades){
   if(forceColor!=null) ci=forceColor;
   else if(rar.id==="lendario") ci=5;                 /* lendário nasce dourado */
   else ci=Math.floor(Math.random()*5);
-  return {name:NAMES[Math.floor(Math.random()*NAMES.length)],
-          id:1+Math.floor(Math.random()*9999), color:ci,
+  var newId=1+Math.floor(Math.random()*2000);
+  return {name:(window.SpectrimVisual?SpectrimVisual.nameFor(newId):"Spectrim #"+newId),
+          id:newId, color:ci,
           velocidade:grades.velocidade, ima:grades.ima,
           total:grades.velocidade+grades.ima, rarity:rar};
 }
@@ -985,7 +986,7 @@ var state={
   cycleLeft:600, cycleWarned60:false, cycleWarned30:false, noticeOpen:false,
   deliveredStones:0, deliveredValue:0, landOwnerStones:0, landOwnerValue:0
 };
-state.ghost.name="Pixelin"; state.ghost.id=1;
+state.ghost.id=1; state.ghost.name=SpectrimVisual.nameFor(1);
 state.collection=[state.ghost]; state.activeIndex=0;
 PEBBLES.forEach(function(p){ state.byType[p.id]={count:0,earned:0}; });
 
@@ -1791,8 +1792,9 @@ function renderGhost(){
   var g=state.ghost, rar=g.rarity;
   var visual=SpectrimVisual.drawPortrait($("ghostPortrait"),visualInputFor(g));
   $("ghostHero").className="ghost-hero rar-b-"+rar.id;
-  $("ghostName").textContent=g.name;
-  $("ghostId").textContent="Spectrim nº "+("0000"+g.id).slice(-4)+" · "+visual.paletteName+" · "+visual.pattern+" · "+visual.crest;
+  var ghostTraits=SpectrimVisual.traitsFor(visualInputFor(g));
+  $("ghostName").textContent=ghostTraits.displayName;
+   $("ghostId").textContent="Tipo: "+visual.typeName+" · nº "+("0000"+g.id).slice(-4)+" · "+visual.paletteName+" · "+visual.pattern+" · "+visual.crest;
   var badge=$("ghostRarity");
   badge.textContent=rar.label.toUpperCase();
   badge.className="rar-badge rar-"+rar.id;
@@ -1832,7 +1834,7 @@ $("summonBtn").onclick=function(){
   setTimeout(function(){ summonLock=false; },900);
   state.spectre-=75;
   state.ghost=newGhost();
-  while(state.collection.some(function(x){return x.id===state.ghost.id;})) state.ghost.id++;
+  while(state.collection.some(function(x){return x.id===state.ghost.id;})){state.ghost.id=state.ghost.id%2000+1; state.ghost.name=SpectrimVisual.nameFor(state.ghost.id);}
   state.collection.push(state.ghost);
   state.activeIndex=state.collection.length-1;
   var g=state.ghost;
@@ -1840,7 +1842,7 @@ $("summonBtn").onclick=function(){
   burst(player.x,player.y,"#ff7ad9",42);
   toast("Nasceu "+g.name+" — "+g.rarity.label.toUpperCase()+"! Guardado no inventário interno. Velocidade grau "+g.velocidade+", Ímã grau "+g.ima);
   var m=$("ghostMsg");
-  m.textContent="Novo Spectrim: "+g.name+", "+g.rarity.label+", "+SpectrimVisual.traitsFor(visualInputFor(g)).paletteName+" — Velocidade grau "+g.velocidade+"/5 e Ímã grau "+g.ima+"/5.";
+  m.textContent="Novo Spectrim: "+SpectrimVisual.displayName(g.id)+", "+g.rarity.label+", tipo "+SpectrimVisual.traitsFor(visualInputFor(g)).typeName+" — Velocidade grau "+g.velocidade+"/5 e Ímã grau "+g.ima+"/5.";
   m.className="msg ok";
   refreshAll();
 };
@@ -1853,9 +1855,9 @@ function renderCollection(){
     var card=document.createElement("div");
     card.className="coll-card"+(active?" active":"");
     card.innerHTML='<canvas width="96" height="96" aria-hidden="true"></canvas>'+
-      "<h4>"+escHtml(g.name)+"</h4>"+
+      "<h4>"+escHtml(SpectrimVisual.displayName(g.id))+"</h4>"+
       '<div><span class="rar-badge rar-'+g.rarity.id+'">'+g.rarity.label+"</span></div>"+
-      '<div class="cmeta">Velocidade grau '+g.velocidade+"/5 · Ímã grau "+g.ima+"/5<br>"+SpectrimVisual.traitsFor(visualInputFor(g)).paletteName+" · nº "+("0000"+g.id).slice(-4)+"</div>";
+      '<div class="cmeta">Velocidade grau '+g.velocidade+"/5 · Ímã grau "+g.ima+"/5<br>Tipo: "+SpectrimVisual.traitsFor(visualInputFor(g)).typeName+" · nº "+("0000"+g.id).slice(-4)+"</div>";
     SpectrimVisual.drawPortrait(card.querySelector("canvas"),visualInputFor(g));
     var b=document.createElement("button");
     b.type="button";
@@ -2819,7 +2821,7 @@ function frame(now){
 
 /* ================= progresso: código exportável ================= */
 function ghostData(g){
-  return {name:String(g.name).slice(0,24),id:g.id,color:g.color,
+  return {name:String(g.name).slice(0,48),id:g.id,color:g.color,
           velocidade:g.velocidade,ima:g.ima};
 }
 function ghostFromData(d){
@@ -2829,11 +2831,11 @@ function ghostFromData(d){
   var color=Math.max(0,Math.min(COLORS.length-1,Math.round(+d.color)||0));
   var g=newGhost(color,null,{velocidade:vel,ima:ima});
   if(typeof d.name==="string"){
-    var safeName=d.name.replace(/[^\p{L}\p{N} _-]/gu,"").trim().slice(0,24);
+    var safeName=d.name.replace(/[^\p{L}\p{N} _-]/gu,"").trim().slice(0,48);
     if(safeName) g.name=safeName;
   }
   var id=Math.round(+d.id);
-  if(id>0&&id<100000) g.id=id;
+  if(id>0&&id<100000){g.id=id; g.name=SpectrimVisual.nameFor(id);}
   return g;
 }
 function saveSnapshot(){
@@ -2981,7 +2983,7 @@ function syncFromServer(you){
   if(drift>320){ player.x=you.x; player.y=you.y; player.vx=0; player.vy=0;
     cam.x=player.x-W/2; cam.y=player.y-H/2; clampCam(); }
   renderCounters(false); updateCollectorUI();
-  onlineStatus(online.wallet?("Online · carteira "+online.wallet.slice(0,6)+"…"+online.wallet.slice(-4)+(online.spectrimId?" · Spectrim #"+online.spectrimId:"")):"Online · testador (conecte a carteira para usar seu Spectrim)","#5ff2c0");
+  onlineStatus(online.wallet?("Online · carteira "+online.wallet.slice(0,6)+"…"+online.wallet.slice(-4)+(online.spectrimId?" · "+SpectrimVisual.displayName(online.spectrimId):"")):"Online · testador (conecte a carteira para usar seu Spectrim)","#5ff2c0");
 }
 function onlineConnect(){
   var ws;
@@ -3085,11 +3087,11 @@ $("walletBtn").onclick=function(){
     if(ids&&ids.length){
       sel.hidden=false; sel.innerHTML="";
       ids.forEach(function(id){
-        var o=document.createElement("option"); o.value=id; o.textContent="Spectrim #"+id; sel.appendChild(o);
+        var o=document.createElement("option"); o.value=id; o.textContent=SpectrimVisual.displayName(id); sel.appendChild(o);
       });
       online.spectrimId=ids[0];
       sel.onchange=function(){ online.spectrimId=Number(sel.value); onlineJoin(); };
-      toast("Carteira Saigon conectada! Entrando com o Spectrim #"+ids[0]+".");
+      toast("Carteira Saigon conectada! Entrando com "+SpectrimVisual.displayName(ids[0])+".");
     }else{
       sel.hidden=true; online.spectrimId=null;
       toast("Carteira conectada, mas nenhum Spectrim nela ainda — compre um ovo para jogar com o seu.");
