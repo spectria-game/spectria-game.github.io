@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spectria — Comprar e abrir o ovo</title>
+<meta name="description" content="Exemplo de mintagem do Spectria: compre e abra o ovo num fluxo só, direto no site, e revele seu Spectrim. Demonstração de teste, sem dinheiro real.">
+<link rel="icon" href="../assets/spectria-icone-oficial.jpg">
+<style>
+  :root{
+    --bg:#120826; --bg2:#1d0f42; --card:rgba(43,24,92,.55); --card2:rgba(24,10,54,.78);
+    --line:rgba(167,139,250,.35); --txt:#f3efff; --mut:#c4b5fd; --mut2:#a78bfa;
+    --acc:#8b5cf6; --acc2:#c084fc; --gold:#fbbf24; --pink:#f472b6; --green:#34d399; --blue:#60a5fa;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#3b1d7a 0%,var(--bg2) 45%,var(--bg) 100%);
+    color:var(--txt);line-height:1.6;min-height:100vh;overflow-x:hidden}
+  img{max-width:100%;display:block}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  header.top{position:sticky;top:0;z-index:50;background:rgba(18,8,38,.86);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line)}
+  .top-in{display:flex;align-items:center;gap:14px;padding:10px 20px;max-width:1120px;margin:0 auto}
+  .top-in .icone{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+  .top-in .wordmark{height:34px;width:auto}
+  .top-in nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+  .top-in nav a{color:var(--mut);text-decoration:none;font-size:.95rem;font-weight:600}
+  .top-in nav a:hover,.top-in nav a.atual{color:#fff}
+  .badge-demo{background:linear-gradient(90deg,var(--acc),var(--pink));color:#fff;font-size:.72rem;
+    font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;white-space:nowrap}
+
+  .hero{position:relative;overflow:hidden;text-align:center;padding:52px 20px 40px}
+  .hero .banner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:88% center;opacity:.38}
+  .hero .veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,8,38,.35),rgba(18,8,38,.9) 84%,var(--bg))}
+  .hero .conteudo{position:relative;z-index:2;max-width:840px;margin:0 auto}
+  .hero .wordmark{width:min(520px,86vw);margin:0 auto 6px;filter:drop-shadow(0 6px 24px rgba(139,92,246,.55))}
+  .swoosh{width:min(420px,70vw);height:5px;margin:2px auto 22px;border-radius:99px;
+    background:linear-gradient(90deg,transparent,#fff 18%,var(--mut) 55%,var(--acc) 85%,transparent)}
+  .hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.3rem,6vw,3.8rem);letter-spacing:.03em;line-height:1.12;
+    background:linear-gradient(180deg,#fff 20%,#ddd6fe 55%,var(--acc2));-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .hero p.lead{color:#e9e4ff;font-size:clamp(1.05rem,2.4vw,1.25rem);max-width:660px;margin:14px auto 0}
+  .hero p.lead b{color:#fff}
+
+  section{padding:34px 0}
+  h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.7rem,4vw,2.3rem);text-align:center;margin-bottom:8px}
+  .sub{text-align:center;color:var(--mut);max-width:680px;margin:0 auto 26px;font-size:1.05rem}
+
+  /* ---------- palco compra + abertura (fluxo único) ---------- */
+  .palco{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:stretch}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+    box-shadow:0 18px 50px rgba(2,4,24,.45)}
+  .ovo-box{position:relative;border-radius:16px;overflow:hidden;background:#0b0520;min-height:420px;
+    display:flex;align-items:center;justify-content:center}
+  .ovo-box img.ovo{width:min(460px,92%);border-radius:16px;transition:transform .3s ease,filter .3s ease}
+  .ovo-box.abrindo img.ovo{animation:tremer .12s linear infinite;filter:brightness(1.25) saturate(1.2)}
+  .ovo-box.flash::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff 0%,rgba(196,181,253,.85) 35%,transparent 72%);
+    animation:flash .7s ease-out forwards;pointer-events:none}
+  @keyframes tremer{0%{transform:translate(0,0) rotate(-1.2deg)}25%{transform:translate(3px,-2px) rotate(1.2deg)}
+    50%{transform:translate(-3px,2px) rotate(-1deg)}75%{transform:translate(2px,2px) rotate(1deg)}100%{transform:translate(0,0) rotate(-1.2deg)}}
+  @keyframes flash{from{opacity:1}to{opacity:0}}
+  .ovo-legenda{text-align:center;color:var(--mut);margin-top:14px;font-size:1rem}
+  .ovo-legenda b{color:#fff}
+
+  .preco{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
+  .preco .valor{font-size:2.1rem;font-weight:900;color:#fff}
+  .preco .antes{color:var(--mut);text-decoration:line-through}
+  .preco .selo{background:rgba(52,211,153,.16);color:var(--green);border:1px solid rgba(52,211,153,.45);
+    font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px}
+  .nota{color:var(--mut);font-size:.98rem}
+  .btn{display:inline-block;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:1.12rem;
+    padding:16px 34px;border-radius:999px;color:#fff;text-decoration:none;width:100%;text-align:center;margin-top:18px;
+    background:linear-gradient(90deg,#6d28d9,var(--acc) 55%,var(--pink));
+    box-shadow:0 10px 32px rgba(139,92,246,.5);transition:filter .15s ease,transform .15s ease}
+  .btn:hover:not(:disabled){filter:brightness(1.1)}
+  .btn:active:not(:disabled){transform:scale(.985)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn-sec{background:var(--card2);border:1px solid var(--line);box-shadow:none;font-size:1rem;padding:13px 26px}
+
+  .passos{list-style:none;margin-top:22px;display:grid;gap:10px}
+  .passos li{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);
+    border-radius:14px;padding:12px 16px;color:var(--mut);font-weight:600;transition:all .25s ease}
+  .passos .bolha{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:900;color:var(--mut2);background:rgba(18,8,38,.6)}
+  .passos li.ativo{color:#fff;border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2),0 8px 26px rgba(139,92,246,.35)}
+  .passos li.ativo .bolha{border-color:var(--acc2);color:#fff;animation:pulsar 1s ease-in-out infinite}
+  .passos li.feito{color:#e9e4ff}
+  .passos li.feito .bolha{background:linear-gradient(135deg,var(--acc),var(--pink));border-color:transparent;color:#fff}
+  @keyframes pulsar{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  .status{min-height:1.6em;text-align:center;color:var(--mut);margin-top:14px;font-weight:600}
+  .status b{color:#fff}
+
+  /* ---------- revelação ---------- */
+  .revelacao{display:none;margin-top:28px}
+  .revelacao.mostrar{display:block;animation:surgir .55s ease-out}
+  @keyframes surgir{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+  .revela-grid{display:grid;grid-template-columns:minmax(0,560px);justify-content:center;gap:28px;align-items:stretch}
+  .spectrim-card{text-align:center;position:relative;overflow:hidden}
+  .spectrim-card .halo{position:absolute;inset:-40% -20% auto;height:70%;
+    background:radial-gradient(closest-side,var(--rar-cor,#a78bfa),transparent);opacity:.35;pointer-events:none}
+  .spectrim-card img{width:min(300px,80%);margin:6px auto 10px;border-radius:50%;position:relative;
+    border:3px solid var(--rar-cor,#a78bfa);box-shadow:0 0 54px var(--rar-cor,#a78bfa)}
+  .raridade{display:inline-block;font-weight:900;letter-spacing:.1em;text-transform:uppercase;font-size:.85rem;
+    color:#160a33;background:var(--rar-cor,#a78bfa);padding:5px 16px;border-radius:999px}
+  .spectrim-card h3{font-family:Georgia,serif;font-size:1.9rem;margin:10px 0 2px}
+  .attrs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+  .attr{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 6px}
+  .attr .rot{color:var(--mut);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .attr .num{font-size:1.6rem;font-weight:900;color:#fff;line-height:1.2}
+  .attr .pontos{color:var(--gold);letter-spacing:2px;font-size:.85rem}
+  .recibo{margin-top:22px;background:var(--card2);border:1px dashed var(--line);border-radius:14px;
+    padding:14px 18px;color:var(--mut);font-size:.95rem;word-break:break-all}
+  .recibo b{color:#fff}
+
+  /* ---------- chances ---------- */
+  .chances{display:grid;gap:10px;max-width:760px;margin:0 auto}
+  .chance{display:grid;grid-template-columns:130px 1fr 64px;align-items:center;gap:14px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px}
+  .chance .nome{font-weight:800}
+  .chance .barra{height:12px;border-radius:99px;background:rgba(18,8,38,.7);overflow:hidden}
+  .chance .barra i{display:block;height:100%;border-radius:99px}
+  .chance .pct{font-weight:900;text-align:right;color:#fff}
+
+  .historico{display:none;max-width:760px;margin:0 auto}
+  .historico.mostrar{display:block}
+  .historico ul{list-style:none;display:grid;gap:10px}
+  .historico li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;
+    display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .historico .tag{font-weight:900;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;
+    color:#160a33;padding:3px 11px;border-radius:999px}
+
+  .aviso{max-width:860px;margin:0 auto;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.4);
+    border-radius:16px;padding:18px 22px;color:#fde68a;text-align:center}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 20px 44px;text-align:center;color:var(--mut)}
+  footer .wordmark{height:38px;width:auto;margin:0 auto 10px}
+
+  @media (max-width:860px){
+    .palco,.revela-grid{grid-template-columns:1fr}
+    .ovo-box{min-height:0}
+    .top-in nav{display:none}
+    .chance{grid-template-columns:104px 1fr 56px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <img class="icone" src="../assets/spectria-icone-oficial.jpg" alt="Ícone do Spectria">
+    <img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="SPECTRIA">
+    <nav aria-label="Navegação principal"><a href="../">Início</a><a href="../game/">Jogar</a><a href="../mintagem-saigon/">Ovo</a><a href="../forja/">Forja</a><a href="../fusao/">Fusão</a><a href="../passe/">Passe</a><a href="../casa/">Casa</a></nav>
+    <span class="badge-demo">Demo de teste</span>
+  </div>
+</header>
+
+<div class="hero">
+  <img class="banner" src="../assets/spectria-hero-site-atual.jpg" alt="">
+  <div class="veu"></div>
+  <div class="conteudo">
+    <img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="SPECTRIA">
+    <div class="swoosh"></div>
+    <h1>Comprar e abrir o ovo</h1>
+    <p class="lead">Um fluxo só, direto no site: você <b>compra, minta e abre o ovo na mesma hora</b> e já vê o Spectrim que nasceu, com raridade e atributos. Sem esperar, sem sair da página.</p>
+  </div>
+</div>
+
+<section class="wrap" id="comprar">
+  <div class="palco">
+    <div class="card">
+      <div class="ovo-box" id="ovoBox">
+        <img class="ovo" id="ovoImg" src="../assets/spectria-ovo-oficial.webp" alt="Ovo do Spectria, branco perolado com veios roxos e Spectrites incrustados">
+      </div>
+      <p class="ovo-legenda"><b>Ovo Spectrim</b> — dentro dele nasce só 1 Spectrim — o ovo não vem com item. As chances de raridade estão logo abaixo, antes de você confirmar.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="text-align:left">Ovo Spectrim</h2>
+      <div class="preco">
+        <span class="valor">0 RON</span>
+        <span class="selo">rede de teste</span>
+      </div>
+      <p class="nota">Demonstração com carteira de teste: nenhum pagamento real, nenhuma venda aberta. Na versão oficial, o preço aparece aqui antes da confirmação — e a abertura continua no mesmo fluxo.</p>
+
+      <button class="btn" id="btnComprarAbrir" type="button">Comprar e abrir agora</button>
+      <p class="status" id="status" aria-live="polite">Um clique faz tudo: conecta, compra, minta e abre.</p>
+
+      <ol class="passos" id="passos">
+        <li data-passo="conectar"><span class="bolha">1</span> Conectar a carteira de teste</li>
+        <li data-passo="comprar"><span class="bolha">2</span> Confirmar a compra do ovo</li>
+        <li data-passo="mintar"><span class="bolha">3</span> Mintar o ovo na sua carteira</li>
+        <li data-passo="abrir"><span class="bolha">4</span> Abrir o ovo e revelar o Spectrim</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="revelacao" id="revelacao">
+    <h2>Seu Spectrim nasceu!</h2>
+    <p class="sub">Compra, mintagem e abertura concluídas no mesmo fluxo. Este é o resultado desta abertura de teste.</p>
+    <div class="revela-grid">
+      <div class="card spectrim-card" id="spectrimCard">
+        <div class="halo"></div>
+        <span class="raridade" id="raridade">Comum</span>
+        <canvas id="spectrimImg" width="320" height="320" role="img" aria-label="Imagem pixel art única do Spectrim revelado" style="width:min(320px,86vw);height:auto;aspect-ratio:1;border-radius:18px;image-rendering:pixelated"></canvas>
+        <h3 id="spectrimNome">Spectrim</h3>
+        <p class="nota" id="spectrimDesc">Um fantasminha pronto para coletar Spectrites.</p>
+        <div class="attrs">
+          <div class="attr"><div class="rot">Velocidade</div><div class="num" id="attrVel">–</div><div class="pontos" id="pontosVel"></div></div>
+          <div class="attr"><div class="rot">Ímã</div><div class="num" id="attrIma">–</div><div class="pontos" id="pontosIma"></div></div>
+          <div class="attr"><div class="rot">Brilho</div><div class="num" id="attrBri">–</div><div class="pontos">&nbsp;</div></div>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="recibo" id="recibo"></div>
+    <button class="btn btn-sec" id="btnDeNovo" type="button">Comprar e abrir outro ovo</button>
+  </div>
+</section>
+
+<section class="wrap" id="chances">
+  <h2>Chances de raridade</h2>
+  <p class="sub">Chances do Spectrim que nasce do ovo, mostradas antes de qualquer confirmação: 60 + 25 + 10 + 4 + 1 = 100%.</p>
+  <div class="chances">
+    <div class="chance"><span class="nome">Comum</span><span class="barra"><i style="width:60%;background:#e5e7eb"></i></span><span class="pct">60%</span></div>
+    <div class="chance"><span class="nome">Incomum</span><span class="barra"><i style="width:25%;background:#34d399"></i></span><span class="pct">25%</span></div>
+    <div class="chance"><span class="nome">Raro</span><span class="barra"><i style="width:10%;background:#60a5fa"></i></span><span class="pct">10%</span></div>
+    <div class="chance"><span class="nome">Épico</span><span class="barra"><i style="width:4%;background:#c084fc"></i></span><span class="pct">4%</span></div>
+    <div class="chance"><span class="nome">Lendário</span><span class="barra"><i style="width:1%;background:#fbbf24"></i></span><span class="pct">1%</span></div>
+  </div>
+</section>
+
+<section class="wrap historico" id="historico">
+  <h2>Suas aberturas nesta visita</h2>
+  <p class="sub">Registro só desta demonstração, nesta página.</p>
+  <ul id="historicoLista"></ul>
+</section>
+
+<section class="wrap">
+  <div class="aviso">
+    <b>Demonstração de teste.</b> Nada aqui é venda real: nenhum pagamento é cobrado, nenhum NFT de verdade é criado e o resultado é sorteado na página só para mostrar o fluxo. O Spectria é um jogo — ovo e Spectrim não são promessa de lucro nem de retorno financeiro.
+  </div>
+</section>
+
+<footer>
+  <img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="SPECTRIA">
+  <p>Spectria — colecione Spectrims, junte Spectrites e forje o seu estilo.</p>
+</footer>
+
+<script src="../assets/spectrim-visual.js"></script>
+<script>
+(function(){
+  "use strict";
+  var RARIDADES=[
+    {nome:"Comum",    chance:60, cor:"#e5e7eb", filtro:"none",                              base:1, brilho:[100,399]},
+    {nome:"Incomum",  chance:25, cor:"#34d399", filtro:"hue-rotate(70deg) saturate(1.2)",   base:2, brilho:[400,599]},
+    {nome:"Raro",     chance:10, cor:"#60a5fa", filtro:"hue-rotate(35deg) saturate(1.35)",  base:3, brilho:[600,749]},
+    {nome:"Épico",    chance:4,  cor:"#c084fc", filtro:"hue-rotate(-25deg) saturate(1.5)",  base:4, brilho:[750,899]},
+    {nome:"Lendário", chance:1,  cor:"#fbbf24", filtro:"hue-rotate(-95deg) saturate(1.7) brightness(1.12)", base:5, brilho:[900,1000]}
+  ];
+  /* nome próprio oficial vem de SpectrimVisual.nameFor(numero) */
+  var btn=document.getElementById("btnComprarAbrir"),
+      btnDeNovo=document.getElementById("btnDeNovo"),
+      status=document.getElementById("status"),
+      ovoBox=document.getElementById("ovoBox"),
+      revelacao=document.getElementById("revelacao"),
+      historico=document.getElementById("historico"),
+      historicoLista=document.getElementById("historicoLista"),
+      passos={};
+  document.querySelectorAll("#passos li").forEach(function(li){passos[li.dataset.passo]=li;});
+  var contador=0, rodando=false;
+
+  function espera(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  function sortearRaridade(){
+    var n=Math.random()*100, acc=0;
+    for(var i=0;i<RARIDADES.length;i++){acc+=RARIDADES[i].chance; if(n<acc) return RARIDADES[i];}
+    return RARIDADES[0];
+  }
+  function atributo(base){return Math.max(1,Math.min(5,base+(Math.random()<.35?1:0)-(Math.random()<.2?1:0)));}
+  function pontos(n){var s="";for(var i=1;i<=5;i++)s+=(i<=n?"●":"○");return s;}
+  function hashDemo(){
+    var h="0x";for(var i=0;i<40;i++)h+="0123456789abcdef"[Math.floor(Math.random()*16)];
+    return h;
+  }
+  function marcar(passo,estado){
+    var li=passos[passo]; li.classList.remove("ativo","feito");
+    if(estado) li.classList.add(estado);
+    if(estado==="feito") li.querySelector(".bolha").textContent="✓";
+  }
+  function resetarPassos(){
+    Object.keys(passos).forEach(function(k,i){
+      marcar(k,""); passos[k].querySelector(".bolha").textContent=String(i+1);
+    });
+  }
+
+  async function fluxo(){
+    if(rodando) return; rodando=true;
+    btn.disabled=true; btnDeNovo.disabled=true;
+    revelacao.classList.remove("mostrar");
+    resetarPassos();
+    ovoBox.classList.remove("flash","abrindo");
+    document.getElementById("comprar").scrollIntoView({behavior:"smooth",block:"start"});
+
+    marcar("conectar","ativo");
+    status.innerHTML="Conectando a <b>carteira de teste</b>…";
+    await espera(900); marcar("conectar","feito");
+
+    marcar("comprar","ativo");
+    status.innerHTML="Confirmando a compra: <b>0 RON</b> na rede de teste, sem dinheiro real…";
+    await espera(1000); marcar("comprar","feito");
+
+    marcar("mintar","ativo");
+    contador++;
+    status.innerHTML="Mintando o <b>Ovo Spectrim #"+contador+"</b> direto na sua carteira…";
+    await espera(1200); marcar("mintar","feito");
+
+    marcar("abrir","ativo");
+    status.innerHTML="Abrindo o ovo <b>agora</b>, no mesmo fluxo…";
+    ovoBox.classList.add("abrindo");
+    await espera(1600);
+    ovoBox.classList.remove("abrindo");
+    ovoBox.classList.add("flash");
+    await espera(450);
+    marcar("abrir","feito");
+
+    var rar=sortearRaridade(),
+        nome=SpectrimVisual.nameFor(contador),
+        vel=atributo(rar.base), ima=atributo(rar.base),
+        bri=rar.brilho[0]+Math.floor(Math.random()*(rar.brilho[1]-rar.brilho[0]+1));
+
+    var card=document.getElementById("spectrimCard");
+    card.style.setProperty("--rar-cor",rar.cor);
+    var selo=document.getElementById("raridade");
+    selo.textContent=rar.nome; selo.style.background=rar.cor;
+    var img=document.getElementById("spectrimImg");
+    var visual=SpectrimVisual.drawPortrait(img,{chainId:202601,
+      contract:"0xf60Ef5116DFA76Fc85703f293f7Ad36526a8238c",tokenId:contador,
+      rarity:RARIDADES.indexOf(rar),speed:vel,magnet:ima,shine:bri});
+    img.style.borderColor=rar.cor; img.style.boxShadow="0 0 54px "+rar.cor;
+    document.getElementById("spectrimNome").textContent=nome+" · Spectrim #"+contador;
+    document.getElementById("spectrimDesc").textContent=
+      "Tipo: "+visual.typeName+". Imagem única do token #"+contador+": "+visual.paletteName+", padrão "+visual.pattern+", "+visual.crest+".";
+    document.getElementById("attrVel").textContent=vel;
+    document.getElementById("attrIma").textContent=ima;
+    document.getElementById("attrBri").textContent=bri;
+    document.getElementById("pontosVel").textContent=pontos(vel);
+    document.getElementById("pontosIma").textContent=pontos(ima);
+
+    document.getElementById("recibo").innerHTML=
+      "<b>Recibo da demonstração</b><br>Ovo #"+contador+" comprado, mintado e aberto num fluxo só.<br>"+
+      "Transação de teste (fictícia): "+hashDemo();
+
+    revelacao.classList.add("mostrar");
+    status.innerHTML="Pronto! <b>"+nome+"</b> nasceu "+rar.nome.toLowerCase()+" — compra e abertura concluídas juntas.";
+    revelacao.scrollIntoView({behavior:"smooth",block:"start"});
+
+    historico.classList.add("mostrar");
+    var li=document.createElement("li");
+    li.innerHTML='<span class="tag" style="background:'+rar.cor+'">'+rar.nome+'</span>'+
+      "<b>"+nome+" · Spectrim #"+contador+"</b><span>Velocidade "+vel+" · Ímã "+ima+" · Brilho "+bri+"</span>";
+    historicoLista.prepend(li);
+
+    btn.disabled=false; btnDeNovo.disabled=false; rodando=false;
+  }
+  btn.addEventListener("click",fluxo);
+  btnDeNovo.addEventListener("click",fluxo);
+})();
+</script>
+<script src="../assets/wallet-nfts.js?v=20261222-fechar"></script>
+<script>if(!window.SpectriaWallet){var s=document.createElement("script");s.src="../wallet-nfts.js?v=20261222-fechar";document.body.appendChild(s);}</script>
+</body>
+</html>
