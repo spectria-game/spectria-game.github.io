@@ -27,7 +27,7 @@
   .top-in .wordmark{height:34px;width:auto}
   .top-in nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
   .top-in nav a{color:var(--mut);text-decoration:none;font-size:.92rem;font-weight:600}
-  .top-in nav a:hover{color:#fff}
+  .top-in nav a:hover{color:#fff} nav a.atual{color:#fff;text-decoration:underline;text-underline-offset:4px}
   .badge-soon{background:linear-gradient(90deg,var(--acc),var(--pink));color:#fff;font-size:.72rem;
     font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;white-space:nowrap}
   /* ---------- hero ---------- */
@@ -136,10 +136,7 @@ body{font-size:19px} .card p,.sub{font-size:1.05rem} @media(max-width:640px){bod
   <div class="top-in">
     <img class="icone" src="../assets/spectria-icone-oficial.jpg" alt="Fantasminha do Spectria segurando um Spectrite roxo">
     <img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
-    <nav>
-      <a href="#slots">Slots</a><a href="#chances">Chances</a><a href="#limite">Limite</a>
-      <a href="#espacos">Espaços</a><a href="../fusao/">Fusão</a><a href="#confirmacao">Confirmação</a>
-    </nav>
+    <nav aria-label="Navegação principal"><a href="../">Início</a><a href="../game/">Jogar</a><a href="../mintagem-saigon/">Ovo</a><a class="atual" aria-current="page" href="./">Forja</a><a href="../fusao/">Fusão</a><a href="../passe/">Passe</a></nav>
     <span class="badge-soon">Saigon · teste</span>
   </div>
 </header>
