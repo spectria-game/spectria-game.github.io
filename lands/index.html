@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spectria — Lands (teste)</title>
-<meta name="description" content="Lands do Spectria em teste: grade de 36 parcelas em 9 áreas, pesos de royalty propostos e simulador local de aluguel de Spectrim, sem carteira e sem dinheiro real.">
+<meta name="description" content="Lands do Spectria em teste: 36 lands em 9 áreas, divididas por quadradinhos do mapa — Comum 4 (2×2), Rara 8 (2×4) e Épica 16 (4×4) —, pesos de royalty propostos e simulador local de aluguel de Spectrim, sem carteira e sem dinheiro real.">
 <link rel="icon" href="../assets/spectria-icone-oficial.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +34,11 @@ section{padding:38px 0}h2{font-size:clamp(1.9rem,4vw,2.7rem)}.sub{color:var(--mu
 .tile .tid{font-weight:900;margin-top:6px;display:block}
 .tile .ttier{font-size:.8rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;display:block;margin-top:2px}
 .tile .tweight{color:var(--muted);font-size:.85rem;display:block;margin-top:3px}
+.tile .tsize{font-weight:900;font-size:.88rem;display:block;margin-top:4px}
+.map-figure{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:rgba(24,10,54,.82);margin-bottom:18px}
+.map-figure img{display:block;width:100%;height:auto}
+.map-figure figcaption{color:var(--muted);padding:14px 18px;font-size:.95rem}
+.map-figure figcaption b{color:#fff}
 .tile.common{background:linear-gradient(180deg,rgba(100,116,139,.4),rgba(24,10,54,.94));border:1.5px solid rgba(203,213,225,.55)}
 .tile.common .sym{color:#cbd5e1}
 .tile.rare{background:linear-gradient(180deg,rgba(14,116,144,.55),rgba(24,10,54,.94));border:1.5px solid rgba(103,232,249,.7)}
@@ -89,8 +94,8 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 <div class="hero"><div class="hero-bg"><img src="../assets/spectria-cinco-spectrim.jpg" alt="Cinco Spectrim"></div><div class="wrap hero-grid">
 <div><img class="wordmark" src="../assets/spectria-wordmark-oficial-transparente.png" alt="Spectria">
 <p class="kicker">Lands · grade de teste · aluguel de Spectrim</p><h1>Lands de teste</h1><div class="swoosh"></div>
-<p class="lead">Uma grade visual com <b>36 parcelas em 9 áreas</b> para testar tiers, pesos de royalty e o aluguel de Spectrim. Tudo nesta página é <b>simulação local</b>: nada é comprado, nada vai para a carteira e nenhum dinheiro real se move.</p>
-<div class="pills"><span class="pill"><b>36</b> parcelas de teste</span><span class="pill"><b>9</b> áreas</span><span class="pill">Tiers <b>Comum · Rara · Épica</b></span><span class="pill">Aluguel <b>1h ou 12h</b></span><span class="pill"><b>Sem carteira</b></span></div></div>
+<p class="lead"><b>36 lands em 9 áreas</b>, divididas pelos quadradinhos do mapa: <b>Comum com 4 quadradinhos (2×2)</b>, <b>Rara com 8 (2×4)</b> e <b>Épica com 16 (4×4)</b>. As lands ocupam só uma parte do mapa, não o mapa todo. Tudo nesta página é <b>simulação local</b>: nada é comprado, nada vai para a carteira e nenhum dinheiro real se move.</p>
+<div class="pills"><span class="pill"><b>36</b> parcelas de teste</span><span class="pill"><b>9</b> áreas</span><span class="pill">Comum <b>4 quadradinhos · 2×2</b></span><span class="pill">Rara <b>8 · 2×4</b></span><span class="pill">Épica <b>16 · 4×4</b></span><span class="pill">Aluguel <b>1h ou 12h</b></span><span class="pill"><b>Sem carteira</b></span></div></div>
 <aside class="test-card"><h2>Teste, sem promessa</h2>
 <p><b>Saigon · teste.</b> Os valores em Spectre desta página são números de simulação, sem valor real.</p>
 <p>Os pesos de royalty são uma <b>proposta de desenho</b>, ainda em teste, e podem mudar. Peso é só a proporção de um eventual pool: <b>se o pool for zero, a parcela recebe zero</b>.</p>
@@ -99,7 +104,9 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 
 <main class="wrap">
 <section id="grade"><p class="kicker">A grade de teste</p><h2>36 parcelas em 9 áreas</h2>
-<p class="sub">Cada área tem 4 parcelas. As três áreas da fileira do meio têm 1 parcela Épica cada, toda área tem 1 Rara e o restante é Comum: no total são <b>24 Comuns, 9 Raras e 3 Épicas</b>. Clique numa parcela para ver os detalhes dela. Os botões abaixo destacam um tier de cada vez, sem mudar a grade.</p>
+<p class="sub">Cada área tem 4 lands, uma em cada quadrante, com o coletor no centro da área. As três áreas da fileira do meio têm 1 land Épica cada, toda área tem 1 Rara e o restante é Comum: no total são <b>24 Comuns, 9 Raras e 3 Épicas</b>. O tamanho de cada land é medido em quadradinhos do mapa: <b>Comum 2×2 = 4</b>, <b>Rara 2×4 = 8</b> e <b>Épica 4×4 = 16</b>. A conta fecha assim: 24 × 4 + 9 × 8 + 3 × 16 = 96 + 72 + 48 = <b>216 quadradinhos</b>. O mapa inteiro tem 60 × 60 = <b>3.600 quadradinhos</b>, então as 36 lands ocupam 216 ÷ 3.600 = <b>6% do mapa</b> — land não cobre o mapa todo, ela aparece dentro dele. Clique numa land para ver os detalhes dela. Os botões abaixo destacam um tier de cada vez, sem mudar a grade.</p>
+<figure class="map-figure"><img src="../assets/mapa-lands-4-8-16-quadradinhos.png" alt="Mapa inteiro do jogo com as 36 lands divididas por quadradinhos: Comuns de 4, Raras de 8 e Épicas de 16, com os 9 coletores e os elementos do cenário, sem Spectrites">
+<figcaption>O mapa inteiro do jogo com as 36 lands no lugar: <b>prata = Comum (4 quadradinhos)</b>, <b>azul = Rara (8)</b> e <b>dourado = Épica (16)</b>, com os coletores no centro de cada área e os elementos do cenário. Sem Spectrites nesta foto do mapa.</figcaption></figure>
 <div class="filters" role="group" aria-label="Destacar tier">
 <button type="button" class="on" data-filter="all">Todas (36)</button>
 <button type="button" data-filter="common">Comum (24)</button>
@@ -112,14 +119,14 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
 
 <section id="royalties"><p class="kicker">Royalties · proposta em teste</p><h2>Pesos propostos por tier</h2>
 <p class="sub">A proposta é simples: cada parcela tem um <b>peso</b>. Se um dia existir um pool de royalties para dividir entre as lands, cada parcela receberia <b>pool × (peso da parcela ÷ soma dos pesos de todas as parcelas)</b>. Na grade de teste, a soma dos pesos é <b>24 × 0,25 + 9 × 0,50 + 3 × 1,00 = 6 + 4,5 + 3 = 13,5</b>. Isto é uma proposta sem retorno garantido: o pool pode ser pequeno, pode ser zero e a regra pode mudar antes de qualquer lançamento.</p>
-<div class="table-wrap"><table><thead><tr><th>Tier</th><th>Peso proposto</th><th>Parcelas no teste</th><th>Peso total do tier</th><th>Fatia do pool por parcela</th><th>Exemplo: pool de 1.350 Spectre de teste</th></tr></thead><tbody>
-<tr><td><b>Comum</b></td><td><b>0,25</b></td><td>24</td><td>24 × 0,25 = <b>6</b></td><td>0,25 ÷ 13,5 ≈ <b>1,85%</b> do pool</td><td>1.350 × 0,25 ÷ 13,5 = <b>25</b> por parcela · 600 no tier</td></tr>
-<tr><td><b>Rara</b></td><td><b>0,50</b></td><td>9</td><td>9 × 0,50 = <b>4,5</b></td><td>0,50 ÷ 13,5 ≈ <b>3,70%</b> do pool</td><td>1.350 × 0,50 ÷ 13,5 = <b>50</b> por parcela · 450 no tier</td></tr>
-<tr><td><b>Épica</b></td><td><b>1,00</b></td><td>3</td><td>3 × 1,00 = <b>3</b></td><td>1,00 ÷ 13,5 ≈ <b>7,41%</b> do pool</td><td>1.350 × 1,00 ÷ 13,5 = <b>100</b> por parcela · 300 no tier</td></tr>
-<tr><td><b>Total da grade</b></td><td>—</td><td><b>36</b></td><td><b>13,5</b></td><td><b>100%</b> do pool</td><td>600 + 450 + 300 = <b>1.350</b> ✓ confere</td></tr>
+<div class="table-wrap"><table><thead><tr><th>Tier</th><th>Tamanho no mapa</th><th>Peso proposto</th><th>Parcelas no teste</th><th>Peso total do tier</th><th>Fatia do pool por parcela</th><th>Exemplo: pool de 1.350 Spectre de teste</th></tr></thead><tbody>
+<tr><td><b>Comum</b></td><td><b>4 quadradinhos</b> (2×2)</td><td><b>0,25</b></td><td>24</td><td>24 × 0,25 = <b>6</b></td><td>0,25 ÷ 13,5 ≈ <b>1,85%</b> do pool</td><td>1.350 × 0,25 ÷ 13,5 = <b>25</b> por parcela · 600 no tier</td></tr>
+<tr><td><b>Rara</b></td><td><b>8 quadradinhos</b> (2×4)</td><td><b>0,50</b></td><td>9</td><td>9 × 0,50 = <b>4,5</b></td><td>0,50 ÷ 13,5 ≈ <b>3,70%</b> do pool</td><td>1.350 × 0,50 ÷ 13,5 = <b>50</b> por parcela · 450 no tier</td></tr>
+<tr><td><b>Épica</b></td><td><b>16 quadradinhos</b> (4×4)</td><td><b>1,00</b></td><td>3</td><td>3 × 1,00 = <b>3</b></td><td>1,00 ÷ 13,5 ≈ <b>7,41%</b> do pool</td><td>1.350 × 1,00 ÷ 13,5 = <b>100</b> por parcela · 300 no tier</td></tr>
+<tr><td><b>Total da grade</b></td><td><b>216 quadradinhos</b> (6% do mapa)</td><td>—</td><td><b>36</b></td><td><b>13,5</b></td><td><b>100%</b> do pool</td><td>600 + 450 + 300 = <b>1.350</b> ✓ confere</td></tr>
 </tbody></table></div>
 <div class="grid3" style="margin-top:16px">
-<div class="card"><h3>Peso não é porcentagem de retorno</h3><p>O peso 1,00 da Épica não significa 100% de retorno nem lucro. Ele só diz que, num eventual pool, uma Épica pesa o dobro de uma Rara (1,00 contra 0,50) e quatro vezes uma Comum (1,00 contra 0,25).</p></div>
+<div class="card"><h3>Peso não é porcentagem de retorno</h3><p>O peso 1,00 da Épica não significa 100% de retorno nem lucro. Ele só diz que, num eventual pool, uma Épica pesa o dobro de uma Rara (1,00 contra 0,50) e quatro vezes uma Comum (1,00 contra 0,25) — a mesma proporção dos tamanhos no mapa: 16, 8 e 4 quadradinhos.</p></div>
 <div class="card"><h3>Pool zero, parcela zero</h3><p>Se não houver pool para dividir, todas as parcelas recebem zero, qualquer que seja o tier. Nenhum peso cria Spectre do nada.</p></div>
 <div class="card"><h3>Proposta pode mudar</h3><p>Quantidade de parcelas, tiers e pesos são desenho de teste na Saigon. Nada aqui é venda, reserva ou direito adquirido sobre land alguma.</p></div>
 </div></section>
@@ -169,9 +176,9 @@ footer{padding:30px 0 42px;color:var(--muted);text-align:center;font-size:.92rem
    pagina e estatica e nao importa o modulo do servidor. Se uma mudar, a
    outra precisa mudar junto. */
 var TIERS={
- common:{label:"Comum",weight:0.25,sym:"◆"},
- rare:{label:"Rara",weight:0.5,sym:"✦"},
- epic:{label:"Épica",weight:1,sym:"♛"}
+ common:{label:"Comum",weight:0.25,sym:"◆",squares:4,size:"2×2"},
+ rare:{label:"Rara",weight:0.5,sym:"✦",squares:8,size:"2×4"},
+ epic:{label:"Épica",weight:1,sym:"♛",squares:16,size:"4×4"}
 };
 var AREAS=["Névoa Baixa","Lago Violeta","Bosque dos Sussurros","Colinas de Cristal","Vale da Aurora","Ruínas do Farol","Pântano Luminoso","Jardim Sereno","Pico da Lua"];
 var EPIC_AREAS={3:true,4:true,5:true};
@@ -180,7 +187,7 @@ AREAS.forEach(function(areaName,areaIndex){
  var pattern=EPIC_AREAS[areaIndex]?["common","common","rare","epic"]:["common","common","common","rare"];
  pattern.forEach(function(tier,slot){
   var number=areaIndex*4+slot+1;
-  LANDS.push({id:"L-"+String(number).padStart(2,"0"),areaName:areaName,areaIndex:areaIndex,tier:tier,weight:TIERS[tier].weight});
+  LANDS.push({id:"L-"+String(number).padStart(2,"0"),areaName:areaName,areaIndex:areaIndex,tier:tier,weight:TIERS[tier].weight,squares:TIERS[tier].squares,size:TIERS[tier].size});
  });
 });
 var TOTAL_WEIGHT=LANDS.reduce(function(sum,land){return sum+land.weight;},0); // 13,5
@@ -203,10 +210,11 @@ function renderAreas(){
   html+='<div class="area"><h3>'+escapeHtml(areaName)+'</h3><p class="area-sub">Área '+(areaIndex+1)+' de 9 · 4 parcelas de teste</p><div class="tiles">';
   lands.forEach(function(land){
    var tier=TIERS[land.tier];
-   html+='<button type="button" class="tile '+land.tier+(land===selectedLand?" selected":"")+'" data-land="'+land.id+'" data-tier="'+land.tier+'" aria-label="Parcela '+land.id+', '+tier.label+', '+escapeHtml(areaName)+'">'
+   html+='<button type="button" class="tile '+land.tier+(land===selectedLand?" selected":"")+'" data-land="'+land.id+'" data-tier="'+land.tier+'" aria-label="Land '+land.id+', '+tier.label+', '+land.squares+' quadradinhos ('+land.size+'), '+escapeHtml(areaName)+'">'
     +'<span class="sym" aria-hidden="true">'+tier.sym+'</span>'
     +'<span class="tid">'+land.id+'</span>'
     +'<span class="ttier">'+tier.label+'</span>'
+    +'<span class="tsize">'+land.squares+' quadradinhos · '+land.size+'</span>'
     +'<span class="tweight">peso '+fmtSpectre.format(land.weight)+'</span></button>';
   });
   html+="</div></div>";
@@ -225,11 +233,12 @@ function renderLandDetail(){
  var sharePct=(land.weight/TOTAL_WEIGHT)*100;
  var example=1350*land.weight/TOTAL_WEIGHT;
  document.getElementById("landDetail").innerHTML=
-  "<div><h3>Parcela "+land.id+" — "+tier.label+" · "+escapeHtml(land.areaName)+"</h3>"
+  "<div><h3>Land "+land.id+" — "+tier.label+" · "+escapeHtml(land.areaName)+"</h3>"
+  +"<p>Tamanho no mapa: <b>"+land.squares+" quadradinhos ("+land.size+")</b>, dentro da área "+escapeHtml(land.areaName)+", sem cobrir o mapa todo.</p>"
   +"<p>Peso de royalty proposto: <b>"+fmtSpectre.format(land.weight)+"</b> de um total de <b>"+fmtSpectre.format(TOTAL_WEIGHT)+"</b> na grade de teste, ou seja, cerca de <b>"+pct(sharePct)+"</b> de um eventual pool. "
   +"No exemplo de um pool de 1.350 Spectre de teste, esta parcela receberia 1.350 × "+fmtSpectre.format(land.weight)+" ÷ "+fmtSpectre.format(TOTAL_WEIGHT)+" = <b>"+spectre(example)+"</b>. "
   +"É só um exemplo de proporção: pool zero significa zero para esta parcela, sem retorno garantido.</p></div>"
-  +'<span class="pill2">'+tier.label.toUpperCase()+" · peso "+fmtSpectre.format(land.weight)+"</span>";
+  +'<span class="pill2">'+tier.label.toUpperCase()+" · "+land.squares+" quadradinhos · peso "+fmtSpectre.format(land.weight)+"</span>";
 }
 document.querySelectorAll("[data-filter]").forEach(function(btn){
  btn.addEventListener("click",function(){
