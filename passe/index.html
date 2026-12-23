@@ -469,7 +469,7 @@ var PASS="0x6019f08ab1c7f5D94ca23781f5b5Eb32B8Ab023A";
 var REWARDS="0xfFbA35788232BCaFb261F855C2945E775b038F7E";
 var EGG="0x91BAbFae00B67007daB778E41A7c3491cCC53CD9";
 var BACKEND="https://spectria-test-server.spectria-game.workers.dev";
-var SEL={price:"0xa035b1fe",activatePrice:"0x9d942a6d",buyPass:"0xf5f7836c",activatePass:"0x47b8c003",balanceOf:"0x70a08231",totalMinted:"0xa2309ff8",ownerOf:"0x6352211e",passes:"0x6e321ce4",isClaimed:"0x4dbc97a3",claim:"0x6fbcf2a4"};
+var SEL={price:"0xa035b1fe",activatePrice:"0x9d942a6d",buyPass:"0xf5f7836c",activatePass:"0x47b8c003",balanceOf:"0x70a08231",totalMinted:"0xa2309ff8",ownerOf:"0x6352211e",passes:"0x6e321ce4",isClaimed:"0x4dbc97a3",claim:"0x6fbcf2a4",attester:"0x47b0c3b3",claimAttested:"0x507d6379"};
 var TOPIC_MINT="0x68d09280e771632d7bd8ad75543ad467ef0ca56363e87b2141c50cc050039e39";
 var TOPIC_SPECTRITE="0x5ddcd254a9b59737dd010d85912b2d1f86c0aa0770b17c8422fbc4ca3945e590";
 var TOPIC_ITEM="0x091ff6d454900a1d827a7de33cecae67f6c8584b866771c476735f74f88cc9a1";
@@ -711,6 +711,36 @@ async function comprar(forceAnother){
     else status("⚠️ "+((e&&e.message)||e));
   }finally{busy=false;setUI()}
 }
+// Prova de nivel: antes do resgate, pede o atestado assinado ao
+// servidor (POST /pass/attestation). Com atestado, usa claimAttested.
+// Sem o secret configurado no servidor (503 signer_not_configured),
+// o fallback e claro e seguro: so resgata pelo claim simples se o
+// contrato ainda estiver sem attester (modo teste Saigon); se o
+// attester ja estiver definido no contrato, para com aviso e nada
+// e resgatado, sem tentar contornar a prova de nivel.
+function encodeBytesArg(hex){
+  var clean=String(hex).replace(/^0x/,"");
+  var len=clean.length/2;
+  var padded=clean.padEnd(Math.ceil(len/32)*64,"0");
+  return F.wordUint(len)+padded;
+}
+async function attesterOnChain(){
+  try{
+    var w=F.words(await F.call(REWARDS,SEL.attester))[0];
+    return "0x"+w.slice(-40);
+  }catch(e){return null}
+}
+async function requestPassAttestation(account,level,track,passId){
+  var r,d;
+  try{
+    r=await fetch(BACKEND+"/pass/attestation",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({walletAddress:account,level:level,track:track,passId:passId})});
+    d=await r.json().catch(function(){return null});
+  }catch(e){
+    return {ok:false,error:"server_unreachable"};
+  }
+  if(r.ok&&d&&d.ok&&d.attestation&&d.attestation.signature)return {ok:true,signature:d.attestation.signature};
+  return {ok:false,error:(d&&d.error)||("http_"+r.status),level:d&&d.level};
+}
 window.SpectriaPassClaim=async function(level,trackName){
   var track=trackName==="paid"?1:0;
   var account=await F.connect(claimStatus);
@@ -722,8 +752,26 @@ window.SpectriaPassClaim=async function(level,trackName){
     if(window.SpectriaPassUI)window.SpectriaPassUI.markClaimed(level,trackName);
     throw new Error("Essa recompensa já foi resgatada"+(track===1?" com este passe. Comprar outro passe libera de novo.":" nesta temporada."));
   }
-  claimStatus("<b>Resgate nível "+level+" ("+(track?"passe":"free")+"): confirme na carteira</b> — Saigon, só o gás. Spectrites caem no saldo interno do site; Spectre e NFT vão para a carteira.");
-  var tx=await F.send(REWARDS,SEL.claim+F.wordUint(level)+F.wordUint(track)+F.wordUint(passId),0);
+  claimStatus("<b>Resgate nível "+level+" ("+(track?"passe":"free")+"): pedindo a prova de nível ao servidor…</b>");
+  var att=await requestPassAttestation(account,level,track,passId);
+  var claimData;
+  if(att.ok){
+    claimData=SEL.claimAttested+F.wordUint(level)+F.wordUint(track)+F.wordUint(passId)+F.wordUint(128)+encodeBytesArg(att.signature);
+  }else if(att.error==="level_not_reached"){
+    throw new Error("O servidor ainda não reconhece o nível "+level+" nesta carteira"+(att.level?" (nível atual no servidor: "+att.level+")":"")+". Entregue Spectrites no coletor jogando com esta carteira e tente de novo. Nada foi resgatado.");
+  }else{
+    var attester=await attesterOnChain();
+    var attesterSet=attester&&!/^0x0{40}$/i.test(attester);
+    if(attesterSet){
+      throw new Error(att.error==="signer_not_configured"
+        ?"Resgate pausado: o servidor ainda não tem o segredo do assinante configurado, então ele não consegue assinar a prova de nível que o contrato exige. Nada foi resgatado; tente de novo depois que o segredo for configurado."
+        :"Resgate pausado: não consegui a prova de nível do servidor agora ("+att.error+"). Nada foi resgatado; tente de novo em instantes.");
+    }
+    claimStatus("⚠️ <b>Modo teste:</b> o servidor ainda não tem o segredo do assinante configurado e o contrato está sem attester, então este resgate vai sem prova de nível, só na Saigon. <b>Confirme na carteira</b> — só o gás.");
+    claimData=SEL.claim+F.wordUint(level)+F.wordUint(track)+F.wordUint(passId);
+  }
+  if(att.ok)claimStatus("<b>Resgate nível "+level+" ("+(track?"passe":"free")+"): prova de nível recebida, confirme na carteira</b> — Saigon, só o gás. Spectrites caem no saldo interno do site; Spectre e NFT vão para a carteira.");
+  var tx=await F.send(REWARDS,claimData,0);
   var extra="";
   if(F.findLog(tx.receipt,REWARDS,TOPIC_SPECTRITE)){
     try{
