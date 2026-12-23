@@ -3157,6 +3157,19 @@ function onlineJoin(){
   var msg={type:"join",id:online.id,name:state.ghost.name,rarity:RARITY_TO_SERVER[state.ghost.rarity.id]||"common"};
   if(online.wallet) msg.walletAddress=online.wallet;
   if(online.wallet&&online.spectrimId) msg.spectrimId=String(online.spectrimId);
+  var provider=window.ronin&&window.ronin.provider?window.ronin.provider:window.ethereum;
+  if(online.wallet&&provider&&provider.request){
+    /* Prova de posse da carteira (personal_sign, sem transacao/gas).
+       Sem assinatura, entra como antes enquanto o servidor nao exigir. */
+    var nonce=Math.random().toString(36).slice(2)+Date.now().toString(36);
+    var expiresAt=Math.floor(Date.now()/1000)+300;
+    var text=["Spectria login (testnet, no real money)","Wallet: "+online.wallet.toLowerCase(),"Nonce: "+nonce,"Expires: "+expiresAt].join("\n");
+    provider.request({method:"personal_sign",params:[text,online.wallet]}).then(function(signature){
+      msg.walletAuth={nonce:nonce,expiresAt:expiresAt,signature:signature};
+      onlineSend(msg);
+    }).catch(function(){ onlineSend(msg); });
+    return;
+  }
   onlineSend(msg);
 }
 function syncFromServer(you){
