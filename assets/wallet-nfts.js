@@ -72,10 +72,10 @@
       decor: "1 troféu · 1 tapete · 1 luminária (3 peças)",
       houses: ["Cabana Fantasma", "Tenda Cogumelo"] },
     rare: { label: "Rara", squares: 8, size: "2×4", interior: "12×8", rooms: "sala + quarto/observatório",
-      decor: "2 troféus · 2 tapetes · 4 luminárias (8 peças)",
+      decor: "2 troféus · 2 tapetes · 2 luminárias (6 peças)",
       houses: ["Torre de Cristal", "Casa Árvore Observatório"] },
     epic: { label: "Épica", squares: 16, size: "4×4", interior: "16×12", rooms: "hall + galeria + quarto + jardim interno/portal",
-      decor: "5 troféus · 3 tapetes · 8 luminárias (16 peças)",
+      decor: "5 troféus · 3 tapetes · 4 luminárias (12 peças)",
       houses: ["Castelo Dourado", "Templo do Portal"] }
   };
   var LANDS = null;
@@ -483,7 +483,7 @@
     var style = document.createElement("style");
     style.id = "spectria-wallet-css";
     style.textContent =
-      ".spw-pill{position:fixed;top:76px;right:14px;z-index:100000;border:1px solid rgba(253,230,138,.55);" +
+      ".spw-pill{position:static;flex:0 0 auto;border:1px solid rgba(253,230,138,.55);" +
       "background:linear-gradient(90deg,#2a0a5e,#4c1d95);color:#fff;border-radius:999px;padding:10px 16px;" +
       "font:800 14px Nunito,Arial,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}" +
       ".spw-pill:hover{filter:brightness(1.15)}" +
@@ -511,7 +511,7 @@
       "background:rgba(0,0,0,.3);border-radius:14px}" +
       ".spw-house h4{margin:0 0 6px;font-size:22px}.spw-house p{margin:4px 0;color:#e9d5ff}" +
       ".spw-close{float:right}.spw-link{color:#fde68a;font-weight:900}" +
-      "@media(max-width:640px){.spw-pill{top:auto;bottom:14px}.spw-house{grid-template-columns:1fr}" +
+      "@media(max-width:640px){.spw-pill{padding:8px 11px;font-size:12px}.spw-house{grid-template-columns:1fr}" +
       ".spw-house img{width:100%;height:190px}}";
     document.head.appendChild(style);
   }
@@ -520,11 +520,39 @@
     injectCss();
     var pill = el("button", "spw-pill", "👛 Conectar carteira");
     pill.type = "button";
+    pill.title = "Conectar é opcional: o site funciona sem carteira";
     pill.addEventListener("click", function () {
-      if (account) openPanel();
-      else openPrompt(true);
+      if (account) { openPanel(); return; }
+      pill.disabled = true;
+      pill.textContent = "👛 Conectando…";
+      connectWallet().then(function () {
+        pill.disabled = false;
+        renderPill();
+      }).catch(function (e) {
+        pill.disabled = false;
+        renderPill();
+        setStatus(e && e.code === 4001
+          ? "Você cancelou na carteira. Nada foi assinado — pode continuar sem carteira."
+          : "⚠️ " + ((e && e.message) || e));
+      });
     });
-    document.body.appendChild(pill);
+    // Botao no topo, ao lado do Discord (pedido de Marcus, 2026-12-22).
+    // Sem Discord na pagina, entra no fim da navegacao/cabecalho do topo.
+    var discord = document.querySelector(
+      'nav a[href*="discord.gg"], header a[href*="discord.gg"]');
+    if (discord && discord.parentNode) {
+      discord.parentNode.insertBefore(pill, discord.nextSibling);
+    } else {
+      var top = document.querySelector("nav, header");
+      if (top) {
+        var discordLink = el("a", null, "Discord");
+        discordLink.href = "https://discord.gg/NDQxSJ3UJ";
+        discordLink.target = "_blank";
+        discordLink.rel = "noopener";
+        top.appendChild(discordLink);
+        top.appendChild(pill);
+      } else document.body.appendChild(pill);
+    }
 
     var overlay = el("div", "spw-overlay");
     overlay.hidden = true;
@@ -571,7 +599,7 @@
     box.innerHTML = "";
     box.appendChild(el("h2", null, "Conecte sua carteira Ronin"));
     box.appendChild(el("p", "spw-muted",
-      "Assim que você entra, o Spectria pede a conexão para enxergar seus NFTs: " +
+      "Conectar é opcional e o site funciona sem carteira. Ao conectar, o Spectria enxerga seus NFTs: " +
       "Spectrins, ovos, itens, passe — e, se você tiver casa/land NFT, mostrar a sua casa. " +
       "Conectar não assina transação nenhuma e não gasta nada: é só leitura na rede de teste Saigon, sem dinheiro real."));
     var status = el("p", "spw-status", ui.status || "");
@@ -803,18 +831,11 @@
         }
       } catch (e) { /* segue para o pedido de conexao */ }
     }
-    // Pedido de Marcus: ao entrar no site, pede a carteira. Nao esconder
-    // por sessao: se nao conectou, o login aparece de novo na entrada.
-    openPrompt(false);
-    if (provider) {
-      connectWallet().then(function () { openPanel(); }).catch(function (e) {
-        setStatus(e && e.code === 4001
-          ? "Você cancelou na carteira. Nada foi assinado — conecte quando quiser pelo botão."
-          : "⚠️ " + ((e && e.message) || e));
-      });
-    } else {
-      setStatus("Ronin Wallet não encontrada neste navegador. Abra a extensão/app da Ronin Wallet e recarregue a página.");
-    }
+    // Sem popup ao entrar (Marcus, 2026-12-22): quem nao tem carteira
+    // navega livremente; conectar e opcional, pelo botao no topo ao
+    // lado do Discord. Conta ja autorizada entra silenciosamente acima.
+    closeOverlay();
+    renderPill();
   }
 
   global.SpectriaWallet = {
