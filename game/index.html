@@ -710,6 +710,7 @@
         <span id="onlineCap" style="opacity:.85"></span>
         <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <select id="spectrimSelect" hidden aria-label="Escolher seu Spectrim da carteira" style="padding:8px;border-radius:10px"></select>
+          <button class="plain-btn" id="homeBtn" type="button" hidden>🏠 Minha casa</button>
           <button class="plain-btn" id="walletBtn" type="button">Conectar carteira Saigon</button>
         </span>
       </div>
@@ -1276,6 +1277,7 @@ var LAND_PLOTS=[];
 /* grade 100x100: olhar as lands das celulas vizinhas (3x3), porque o
    empurrao para longe do coletor pode cruzar a borda da parcela */
 var LAND_BY_SLOT={}; LAND_PLOTS.forEach(function(L){ LAND_BY_SLOT[L.slot]=L; });
+var OWNED_HOUSES={}; /* tokenId -> land da carteira conectada */
 function candidateLands(x,y){
   var col=Math.floor(x/(WORLD_W/100)), row=Math.floor(y/(WORLD_H/100)), out=[];
   for(var r=row-1;r<=row+1;r++)for(var c=col-1;c<=col+1;c++){
@@ -2371,9 +2373,10 @@ function drawLands(t){
     ctx.beginPath(); ctx.roundRect(sx-signW/2,sy,signW,signH,9); ctx.fill();
     ctx.strokeStyle="#b45309"; ctx.lineWidth=4;
     ctx.beginPath(); ctx.roundRect(sx-signW/2,sy,signW,signH,9); ctx.stroke();
-    ctx.fillStyle="#b91c1c";
+    var mine=!!OWNED_HOUSES[L.number];
+    ctx.fillStyle=mine?"#047857":"#b91c1c";
     ctx.font="800 27px 'Chakra Petch',sans-serif"; ctx.textAlign="center";
-    ctx.fillText("FOR SALE",sx,sy+33);
+    ctx.fillText(mine?"MY HOME":"FOR SALE",sx,sy+33);
     labelRects.push({x:sx-signW/2,y:sy,w:signW,h:signH});
   });
 }
@@ -2399,8 +2402,12 @@ function drawMinimap(t){
   ctx.stroke();
   /* lands: retângulozinho na cor da raridade */
   LAND_PLOTS.forEach(function(L){
-    ctx.fillStyle=LAND_TIER_STYLE[L.tier].border;
+    ctx.fillStyle=OWNED_HOUSES[L.number]?"#34d399":LAND_TIER_STYLE[L.tier].border;
     ctx.fillRect(mx+L.x*k,my+L.y*k,Math.max(2.4,L.width*k),Math.max(2.4,L.height*k));
+    if(OWNED_HOUSES[L.number]){
+      ctx.strokeStyle="#ecfdf5"; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.arc(mx+L.cx*k,my+L.cy*k,5.5,0,6.29); ctx.stroke();
+    }
   });
   /* altar */
   ctx.fillStyle="#5ff2c0";
@@ -3543,11 +3550,46 @@ $("walletBtn").onclick=function(){
     toast(e&&e.message?e.message:"Não foi possível conectar a carteira.");
   });
 };
-/* Carteira pedida ao entrar no site (assets/wallet-nfts.js): a conta
+/* Carteira opcional pelo botao do topo (assets/wallet-nfts.js): a conta
    conectada la ja entra no jogo com o Spectrim dela, sem conectar de novo. */
 window.addEventListener("spectria:wallet",function(e){
   if(e.detail&&e.detail.account) useWalletAccount(e.detail.account);
 });
+/* Casa da carteira no mapa: plaquinha MY HOME, destaque no minimapa e
+   botao para ir ate a frente da casa (sem atravessar a land). */
+window.addEventListener("spectria:nfts",function(e){
+  OWNED_HOUSES={};
+  var houses=(e.detail&&e.detail.houses)||[];
+  houses.forEach(function(h){
+    if(!h||!h.land) return;
+    OWNED_HOUSES[h.land.number]=h.land;
+    var plot=LAND_PLOTS[h.land.number-1];
+    if(plot&&h.land.variant) plot.variant=h.land.variant;
+  });
+  var btn=$("homeBtn");
+  if(houses.length){
+    btn.hidden=false;
+    btn.textContent="🏠 Minha casa "+houses[0].land.id;
+    toast("Sua casa "+houses[0].land.id+" está marcada no mapa: MY HOME.");
+  }else btn.hidden=true;
+});
+$("homeBtn").onclick=function(){
+  var ids=Object.keys(OWNED_HOUSES);
+  if(!ids.length) return;
+  var L=LAND_PLOTS[Number(ids[0])-1];
+  if(!L) return;
+  if(typeof online!=="undefined"&&online.on){
+    toast("Sua casa é a "+L.id+", parcela "+L.parcelNumber.toLocaleString("pt-BR")+". Abrindo o interior 3D…");
+    window.open("../casa/","_blank");
+    return;
+  }
+  player.x=L.cx; player.y=Math.min(WORLD_H-90,L.y+L.height+150);
+  player.vx=0; player.vy=0;
+  cam.x=Math.max(0,Math.min(WORLD_W-W,player.x-W/2));
+  cam.y=Math.max(0,Math.min(WORLD_H-H,player.y-H/2));
+  toast("Você chegou na frente da sua casa "+L.id+".");
+  focusGame(true);
+};
 onlineConnect();
 
 
@@ -3565,7 +3607,7 @@ setTimeout(function(){ toast("Bem-vindo a Spectria! Outros jogadores já estão 
 requestAnimationFrame(frame);
 })();
 </script>
-<script src="../assets/wallet-nfts.js?v=20261222-fechar"></script>
-<script>if(!window.SpectriaWallet){var s=document.createElement("script");s.src="../wallet-nfts.js?v=20261222-fechar";document.body.appendChild(s);}</script>
+<script src="../assets/wallet-nfts.js?v=20261222-topo-sem-popup"></script>
+<script>if(!window.SpectriaWallet){var s=document.createElement("script");s.src="../wallet-nfts.js?v=20261222-topo-sem-popup";document.body.appendChild(s);}</script>
 </body>
 </html>
